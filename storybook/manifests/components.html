@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">9/23 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">11/23 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">4/23 without API description</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">9/83 story errors</a><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">1/83 incomplete snippets</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">9/24 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">11/24 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">4/24 without API description</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">9/96 story errors</a><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">1/96 incomplete snippets</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>1.6s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>2.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -792,6 +792,449 @@ import { BusPicture, BusPictureFrame } from 'hathor';</code></pre>
   </div>
 </article>
 <article
+  id="components-busview"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="BusView">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> BusView</h2>
+      <div class="badges">
+        <label for="c-1-components-busview-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-1-components-busview-stories" class="badge ok as-toggle">11 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/components/bus-picture/BusView.stories.tsx">components-busview · ./src/components/bus-picture/BusView.stories.tsx</div>
+    
+    <div class="hint">The form page&#39;s picture with a Bitmap | 3D switch. 3D flies one short ∞, then orbits.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-1-components-busview-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-1-components-busview-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/components/bus-picture/components/BusView.tsx::BusView</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Outer dims in metres; what is missing or can&#39;t be drawn comes from the standard bus.
+ */
+dims: Partial&lt;Record&lt;BusDim, number | null&gt;&gt;
+
+/**
+ * Anything but a bus, a coach, a trolleybus or no mode gets a line of text, no picture.
+ */
+mode?: TransportMode | null
+
+paint: &#39;vehicleType&#39; | &#39;vehicle&#39;
+
+/**
+ * Stands in the full-size box instead of the bus, e.g. &quot;Select type&quot; (#285).
+ */
+placeholder?: string
+
+/**
+ * Whether the 3D bus starts on a street (a road, houses and flats); the reader can
+ *  switch it. Default on.
+ */
+scenery?: boolean
+
+/**
+ * The bitmap&#39;s capture size in css px; a card&#39;s 400×250 by default. Drawn to cover the
+ *  picture area, so match its shape and size to avoid a crop or a blur.
+ */
+shotSize?: { w: number; h: number }
+
+/**
+ * Shape facts beyond the outer dims; what is missing is the standard bus&#39;s.
+ */
+spec?: BusSpec</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Box } from '@mui/material';
+import { BusView } from 'hathor';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Full Dims</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">All three outer dims, no facts: the standard shape at the record&#39;s size.</div>
+              <pre><code>const FullDims = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">No Dims</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">No dims at all: the standard bus, and a note naming all three.</div>
+              <pre><code>const NoDims = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">No Height</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">One dim missing: only that one is standard.</div>
+              <pre><code>const NoHeight = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Out Of Range</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A 74 m train can&#39;t be drawn as a bus: standard length, said so.</div>
+              <pre><code>const OutOfRange = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Vehicle</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A vehicle is red.</div>
+              <pre><code>const Vehicle = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Articulated</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">An 18 m articulated bus: two sections behind bellows, three axles, doors 2+2+2.</div>
+              <pre><code>const Articulated = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Three Axles</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A rigid three-axle coach with a tag axle.</div>
+              <pre><code>const ThreeAxles = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Double Decker</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Two decks: an upper window band.</div>
+              <pre><code>const DoubleDecker = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bad Spec</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Facts that can&#39;t be drawn (an articulated double-decker): the standard shape, said so.</div>
+              <pre><code>const BadSpec = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Unsupported</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Not a bus or coach: a line of text, no switch.</div>
+              <pre><code>const Unsupported = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Placeholder</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Nothing to draw yet: the placeholder, no switch.</div>
+              <pre><code>const Placeholder = ({
+  length,
+  width,
+  height,
+  axles,
+  doors,
+  decks,
+  articulated,
+  lowFloor,
+  shotW,
+  shotH,
+  ...rest
+}) =&gt; (
+  &lt;Box sx={{ height: COLUMN_H }}&gt;
+    &lt;BusView
+      {...rest}
+      dims={{ length, width, height }}
+      spec={{ axles, doors, decks, articulated, lowFloor }}
+      shotSize={shotW &amp;&amp; shotH ? { w: shotW, h: shotH } : undefined}
+    /&gt;
+  &lt;/Box&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
   id="components-button"
   class="card 
   has-error
@@ -806,9 +1249,9 @@ import { BusPicture, BusPictureFrame } from 'hathor';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Button</h2>
       <div class="badges">
-        <label for="c-1-components-button-err" class="badge err as-toggle">API error</label>
-        <label for="c-1-components-button-info" class="badge info as-toggle">1 info</label>
-        <label for="c-1-components-button-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-2-components-button-err" class="badge err as-toggle">API error</label>
+        <label for="c-2-components-button-info" class="badge info as-toggle">1 info</label>
+        <label for="c-2-components-button-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -820,9 +1263,9 @@ import { BusPicture, BusPictureFrame } from 'hathor';</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-1-components-button-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-1-components-button-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-1-components-button-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-2-components-button-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-2-components-button-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-2-components-button-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -925,9 +1368,9 @@ Code:
     <div class="title">
       <h2><span class="status-dot dot-err"></span> deck-plans</h2>
       <div class="badges">
-        <label for="c-2-components-editorframe-fullpage-deck-plans-err" class="badge err as-toggle">API error</label>
-        <label for="c-2-components-editorframe-fullpage-deck-plans-info" class="badge info as-toggle">1 info</label>
-        <label for="c-2-components-editorframe-fullpage-deck-plans-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-3-components-editorframe-fullpage-deck-plans-err" class="badge err as-toggle">API error</label>
+        <label for="c-3-components-editorframe-fullpage-deck-plans-info" class="badge info as-toggle">1 info</label>
+        <label for="c-3-components-editorframe-fullpage-deck-plans-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -939,9 +1382,9 @@ Code:
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-2-components-editorframe-fullpage-deck-plans-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-2-components-editorframe-fullpage-deck-plans-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-2-components-editorframe-fullpage-deck-plans-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-3-components-editorframe-fullpage-deck-plans-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-3-components-editorframe-fullpage-deck-plans-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-3-components-editorframe-fullpage-deck-plans-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1143,9 +1586,9 @@ export const Create: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DeckRendering</h2>
       <div class="badges">
-        <label for="c-3-data-deck-plans-deckrendering-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-4-data-deck-plans-deckrendering-props" class="badge ok as-toggle">4 prop types</label>
         
-        <label for="c-3-data-deck-plans-deckrendering-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-4-data-deck-plans-deckrendering-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -1177,10 +1620,10 @@ Styling is applied after insertion and cannot fail the rendering — see
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-3-data-deck-plans-deckrendering-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-4-data-deck-plans-deckrendering-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-3-data-deck-plans-deckrendering-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-4-data-deck-plans-deckrendering-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -1292,9 +1735,9 @@ eight seats fit a narrow column, where the native orientation overflows.</div>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Demo</h2>
       <div class="badges">
-        <label for="c-4-components-entitycollection-vehicle-types-err" class="badge err as-toggle">API error</label>
-        <label for="c-4-components-entitycollection-vehicle-types-info" class="badge info as-toggle">1 info</label>
-        <label for="c-4-components-entitycollection-vehicle-types-stories" class="badge err as-toggle">5/5 story errors</label>
+        <label for="c-5-components-entitycollection-vehicle-types-err" class="badge err as-toggle">API error</label>
+        <label for="c-5-components-entitycollection-vehicle-types-info" class="badge info as-toggle">1 info</label>
+        <label for="c-5-components-entitycollection-vehicle-types-stories" class="badge err as-toggle">5/5 story errors</label>
         
         
       </div>
@@ -1306,9 +1749,9 @@ eight seats fit a narrow column, where the native orientation overflows.</div>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-4-components-entitycollection-vehicle-types-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-4-components-entitycollection-vehicle-types-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-4-components-entitycollection-vehicle-types-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-5-components-entitycollection-vehicle-types-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-5-components-entitycollection-vehicle-types-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5-components-entitycollection-vehicle-types-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1564,9 +2007,9 @@ import { VehicleTypeCollection } from 'hathor';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Demo</h2>
       <div class="badges">
-        <label for="c-5-components-entitycollection-deck-plans-err" class="badge err as-toggle">API error</label>
-        <label for="c-5-components-entitycollection-deck-plans-info" class="badge info as-toggle">1 info</label>
-        <label for="c-5-components-entitycollection-deck-plans-stories" class="badge err as-toggle">2/2 story errors</label>
+        <label for="c-6-components-entitycollection-deck-plans-err" class="badge err as-toggle">API error</label>
+        <label for="c-6-components-entitycollection-deck-plans-info" class="badge info as-toggle">1 info</label>
+        <label for="c-6-components-entitycollection-deck-plans-stories" class="badge err as-toggle">2/2 story errors</label>
         
         
       </div>
@@ -1578,9 +2021,9 @@ import { VehicleTypeCollection } from 'hathor';</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-5-components-entitycollection-deck-plans-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-5-components-entitycollection-deck-plans-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-5-components-entitycollection-deck-plans-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-6-components-entitycollection-deck-plans-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-6-components-entitycollection-deck-plans-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-components-entitycollection-deck-plans-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1748,9 +2191,9 @@ import { Typography } from '@mui/material';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Demo</h2>
       <div class="badges">
-        <label for="c-6-components-entitycollection-vehicles-err" class="badge err as-toggle">API error</label>
-        <label for="c-6-components-entitycollection-vehicles-info" class="badge info as-toggle">1 info</label>
-        <label for="c-6-components-entitycollection-vehicles-stories" class="badge err as-toggle">2/2 story errors</label>
+        <label for="c-7-components-entitycollection-vehicles-err" class="badge err as-toggle">API error</label>
+        <label for="c-7-components-entitycollection-vehicles-info" class="badge info as-toggle">1 info</label>
+        <label for="c-7-components-entitycollection-vehicles-stories" class="badge err as-toggle">2/2 story errors</label>
         
         
       </div>
@@ -1762,9 +2205,9 @@ import { Typography } from '@mui/material';</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-6-components-entitycollection-vehicles-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-6-components-entitycollection-vehicles-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-6-components-entitycollection-vehicles-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-7-components-entitycollection-vehicles-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-7-components-entitycollection-vehicles-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7-components-entitycollection-vehicles-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1953,9 +2396,9 @@ import { VehicleCollection } from 'hathor';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Demo</h2>
       <div class="badges">
-        <label for="c-7-components-form-layout-formsections-props" class="badge ok as-toggle">6 prop types</label>
+        <label for="c-8-components-form-layout-formsections-props" class="badge ok as-toggle">6 prop types</label>
         
-        <label for="c-7-components-form-layout-formsections-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-8-components-form-layout-formsections-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -1976,10 +2419,10 @@ form, its `footer` sticking to the bottom, scrolls (#293).</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-7-components-form-layout-formsections-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-8-components-form-layout-formsections-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-7-components-form-layout-formsections-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-8-components-form-layout-formsections-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -2147,9 +2590,9 @@ import { deckPlanFields, deckPlanLayout } from '../../data/deck-plans/types/deck
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> EditFooter</h2>
       <div class="badges">
-        <label for="c-8-components-form-layout-editfooter-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-9-components-form-layout-editfooter-props" class="badge ok as-toggle">10 prop types</label>
         
-        <label for="c-8-components-form-layout-editfooter-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-9-components-form-layout-editfooter-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -2163,10 +2606,10 @@ import { deckPlanFields, deckPlanLayout } from '../../data/deck-plans/types/deck
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-8-components-form-layout-editfooter-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-9-components-form-layout-editfooter-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-8-components-form-layout-editfooter-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-9-components-form-layout-editfooter-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -2361,9 +2804,9 @@ import { fn } from 'storybook/test';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> FormFields</h2>
       <div class="badges">
-        <label for="c-9-components-form-layout-formfields-err" class="badge err as-toggle">API error</label>
-        <label for="c-9-components-form-layout-formfields-info" class="badge info as-toggle">1 info</label>
-        <label for="c-9-components-form-layout-formfields-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-10-components-form-layout-formfields-err" class="badge err as-toggle">API error</label>
+        <label for="c-10-components-form-layout-formfields-info" class="badge info as-toggle">1 info</label>
+        <label for="c-10-components-form-layout-formfields-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -2375,9 +2818,9 @@ import { fn } from 'storybook/test';</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-9-components-form-layout-formfields-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-9-components-form-layout-formfields-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-9-components-form-layout-formfields-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-10-components-form-layout-formfields-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-10-components-form-layout-formfields-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-10-components-form-layout-formfields-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2591,7 +3034,7 @@ import { FormCheckboxField, FormNumberField, FormSelectField, FormTextField } fr
       <div class="badges">
         <span class="badge">no API description</span>
         
-        <label for="c-10-pages-home-stories" class="badge ok as-toggle">3 stories · 1 incomplete</label>
+        <label for="c-11-pages-home-stories" class="badge ok as-toggle">3 stories · 1 incomplete</label>
         
         
       </div>
@@ -2612,7 +3055,7 @@ the nav-rail MenuIcon sprite, mounted globally in `.storybook/preview.tsx`.</div
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-10-pages-home-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-11-pages-home-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2689,8 +3132,8 @@ the collection, Edit its form page — on the e2e fixtures.</div>
       <h2><span class="status-dot dot-ok"></span> Menu</h2>
       <div class="badges">
         <span class="badge">no API description</span>
-        <label for="c-11-components-menu-info" class="badge info as-toggle">1 info</label>
-        <label for="c-11-components-menu-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-12-components-menu-info" class="badge info as-toggle">1 info</label>
+        <label for="c-12-components-menu-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -2703,8 +3146,8 @@ the collection, Edit its form page — on the e2e fixtures.</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-11-components-menu-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-11-components-menu-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-12-components-menu-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-12-components-menu-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2780,9 +3223,9 @@ import { Menu, NavRailProvider } from 'hathor';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> MenuIcon</h2>
       <div class="badges">
-        <label for="c-12-components-icons-menuicon-props" class="badge ok as-toggle">2 prop types</label>
-        <label for="c-12-components-icons-menuicon-info" class="badge info as-toggle">1 info</label>
-        <label for="c-12-components-icons-menuicon-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-13-components-icons-menuicon-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-13-components-icons-menuicon-info" class="badge info as-toggle">1 info</label>
+        <label for="c-13-components-icons-menuicon-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -2795,11 +3238,11 @@ import { Menu, NavRailProvider } from 'hathor';</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-12-components-icons-menuicon-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-12-components-icons-menuicon-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-13-components-icons-menuicon-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-13-components-icons-menuicon-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-12-components-icons-menuicon-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-13-components-icons-menuicon-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -2937,9 +3380,9 @@ import { MenuIcon } from 'hathor';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> MultiImport</h2>
       <div class="badges">
-        <label for="c-13-vehicle-imports-multiimport-err" class="badge err as-toggle">API error</label>
-        <label for="c-13-vehicle-imports-multiimport-info" class="badge info as-toggle">1 info</label>
-        <label for="c-13-vehicle-imports-multiimport-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-14-vehicle-imports-multiimport-err" class="badge err as-toggle">API error</label>
+        <label for="c-14-vehicle-imports-multiimport-info" class="badge info as-toggle">1 info</label>
+        <label for="c-14-vehicle-imports-multiimport-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -2951,9 +3394,9 @@ import { MenuIcon } from 'hathor';</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-13-vehicle-imports-multiimport-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-13-vehicle-imports-multiimport-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-13-vehicle-imports-multiimport-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-14-vehicle-imports-multiimport-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-14-vehicle-imports-multiimport-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-14-vehicle-imports-multiimport-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3122,9 +3565,9 @@ import { MultiImportColumnMapper, MultiImportReviewInput } from 'hathor';</code>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> NetexId</h2>
       <div class="badges">
-        <label for="c-14-components-netexid-props" class="badge ok as-toggle">5 prop types</label>
+        <label for="c-15-components-netexid-props" class="badge ok as-toggle">5 prop types</label>
         
-        <label for="c-14-components-netexid-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-15-components-netexid-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -3140,10 +3583,10 @@ legibility; outlined outer + filled inner so the version reads as a badge.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-14-components-netexid-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-15-components-netexid-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-14-components-netexid-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-15-components-netexid-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -3294,7 +3737,7 @@ font all scale proportionally.</div>
       <div class="badges">
         <span class="badge">no API description</span>
         
-        <label for="c-15-pages-shell-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-16-pages-shell-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -3312,7 +3755,7 @@ and centres itself.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-15-pages-shell-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-16-pages-shell-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3428,9 +3871,9 @@ import { Paper, Typography } from '@mui/material';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> SectionToc</h2>
       <div class="badges">
-        <label for="c-16-components-form-layout-sectiontoc-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-17-components-form-layout-sectiontoc-props" class="badge ok as-toggle">7 prop types</label>
         
-        <label for="c-16-components-form-layout-sectiontoc-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-17-components-form-layout-sectiontoc-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -3444,10 +3887,10 @@ import { Paper, Typography } from '@mui/material';</code></pre>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-16-components-form-layout-sectiontoc-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-17-components-form-layout-sectiontoc-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-16-components-form-layout-sectiontoc-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-17-components-form-layout-sectiontoc-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -3575,9 +4018,9 @@ import { fn } from 'storybook/test';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> SiteNavCards</h2>
       <div class="badges">
-        <label for="c-17-components-sitenavcards-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-18-components-sitenavcards-props" class="badge ok as-toggle">3 prop types</label>
         
-        <label for="c-17-components-sitenavcards-stories" class="badge ok as-toggle">11 stories</label>
+        <label for="c-18-components-sitenavcards-stories" class="badge ok as-toggle">11 stories</label>
         
         
       </div>
@@ -3592,10 +4035,10 @@ here, before any layout sees them.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-17-components-sitenavcards-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-18-components-sitenavcards-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-17-components-sitenavcards-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-18-components-sitenavcards-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -3770,9 +4213,9 @@ breakpoint, so the combo cards stack in a single column.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> SquareButton</h2>
       <div class="badges">
-        <label for="c-18-components-squarebutton-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-19-components-squarebutton-props" class="badge ok as-toggle">4 prop types</label>
         
-        <label for="c-18-components-squarebutton-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-19-components-squarebutton-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -3788,10 +4231,10 @@ square only. Disabled: a dashed grey square.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-18-components-squarebutton-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-19-components-squarebutton-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-18-components-squarebutton-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-19-components-squarebutton-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -3891,9 +4334,9 @@ import { Stack } from '@mui/material';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> TransportModeIcon</h2>
       <div class="badges">
-        <label for="c-19-components-icons-transportmodeicon-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-20-components-icons-transportmodeicon-props" class="badge ok as-toggle">2 prop types</label>
         
-        <label for="c-19-components-icons-transportmodeicon-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-20-components-icons-transportmodeicon-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -3916,10 +4359,10 @@ the locale bundle is the single source of truth.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-19-components-icons-transportmodeicon-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-20-components-icons-transportmodeicon-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-19-components-icons-transportmodeicon-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-20-components-icons-transportmodeicon-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -4050,7 +4493,7 @@ confirming sprite coverage.</div>
       <div class="badges">
         <span class="badge">no API description</span>
         
-        <label for="c-20-components-icons-transportmodesprite-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-21-components-icons-transportmodesprite-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -4064,7 +4507,7 @@ confirming sprite coverage.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-20-components-icons-transportmodesprite-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-21-components-icons-transportmodesprite-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -4154,9 +4597,9 @@ against each other.</div>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> vehicle-types</h2>
       <div class="badges">
-        <label for="c-21-components-editorframe-fullpage-vehicle-types-err" class="badge err as-toggle">API error</label>
-        <label for="c-21-components-editorframe-fullpage-vehicle-types-info" class="badge info as-toggle">1 info</label>
-        <label for="c-21-components-editorframe-fullpage-vehicle-types-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-22-components-editorframe-fullpage-vehicle-types-err" class="badge err as-toggle">API error</label>
+        <label for="c-22-components-editorframe-fullpage-vehicle-types-info" class="badge info as-toggle">1 info</label>
+        <label for="c-22-components-editorframe-fullpage-vehicle-types-stories" class="badge ok as-toggle">5 stories</label>
         
         
       </div>
@@ -4168,9 +4611,9 @@ against each other.</div>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-21-components-editorframe-fullpage-vehicle-types-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-21-components-editorframe-fullpage-vehicle-types-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-21-components-editorframe-fullpage-vehicle-types-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-22-components-editorframe-fullpage-vehicle-types-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-22-components-editorframe-fullpage-vehicle-types-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-22-components-editorframe-fullpage-vehicle-types-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -4246,8 +4689,12 @@ const vtForm = createFormState&lt;VehicleType, VehicleType&gt;({
   formFromSource: vt =&gt; vt ?? { id: &#39;&#39;, version: 0 },
 });
 
-/** `VehicleTypeDetails` on its form page, with the in-memory store in place of Sobek. */
-function StoryVehicleTypeDetails(host: EntityEditorHostProps) {
+/** `VehicleTypeDetails` on its form page, with the in-memory store in place of Sobek; with
+ *  `failWith`, every save fails with that message. */
+function StoryVehicleTypeDetails({
+  failWith,
+  ...host
+}: EntityEditorHostProps &amp; { failWith?: string }) {
   const editor = useEntityEditor({
     ...host,
     fetchById: async id =&gt; store.get(id) ?? null,
@@ -4255,6 +4702,7 @@ function StoryVehicleTypeDetails(host: EntityEditorHostProps) {
     write: form =&gt;
       new Promise(done =&gt;
         setTimeout(() =&gt; {
+          if (failWith) return done({ error: failWith, newId: null });
           const id = form.id || CREATED_ID;
           store.set(id, { ...form, id });
           done({ error: null, newId: id });
@@ -4295,6 +4743,37 @@ const vtEditor = (host: EntityEditorHostProps) =&gt; &lt;StoryVehicleTypeDetails
  *  Save with nothing to save until a field changes; Save settles after a beat and keeps editing. */
 export const Edit: Story = {
   render: () =&gt; &lt;FormPage entity=&quot;vehicle-types&quot; id={VT.id} renderEditor={vtEditor} /&gt;,
+};
+
+/** A failed save: every save fails, so the save-error feedback shows (#435 E1). */
+export const SaveError: Story = {
+  render: () =&gt; (
+    &lt;FormPage
+      entity=&quot;vehicle-types&quot;
+      id={VT.id}
+      renderEditor={host =&gt; (
+        &lt;StoryVehicleTypeDetails {...host} failWith=&quot;Sobek refused the save: 403 Forbidden&quot; /&gt;
+      )}
+    /&gt;
+  ),
+  play: async ({ canvasElement }) =&gt; {
+    const canvas = within(canvasElement);
+    await userEvent.type(await canvas.findByLabelText(/^Name/), &#39; (edited)&#39;);
+    await userEvent.click(canvas.getByRole(&#39;button&#39;, { name: &#39;Save&#39; }));
+    await expect(await canvas.findByRole(&#39;alert&#39;)).toHaveTextContent(&#39;403 Forbidden&#39;);
+  },
+};
+
+/** A save that lands: the footer says &quot;All changes saved&quot; and the success toast shows for
+ *  6 s, paused while hovered or focused (#435 E1). */
+export const SaveSuccess: Story = {
+  render: () =&gt; &lt;FormPage entity=&quot;vehicle-types&quot; id={VT.id} renderEditor={vtEditor} /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const canvas = within(canvasElement);
+    await userEvent.type(await canvas.findByLabelText(/^Name/), &#39; (edited)&#39;);
+    await userEvent.click(canvas.getByRole(&#39;button&#39;, { name: &#39;Save&#39; }));
+    await expect(await canvas.findByRole(&#39;alert&#39;)).toBeVisible();
+  },
 };
 
 /** After a confirmed Deactivate: red &quot;Deactivated&quot; in the title row, fields frozen, no footer. */
@@ -4351,6 +4830,35 @@ export const Create: Story = {
             </div>
             <div class="note ok">
               <div class="row">
+                <span class="ex-name">Save Error</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A failed save: every save fails, so the save-error feedback shows (#435 E1).</div>
+              <pre><code>const SaveError = () =&gt; (
+  &lt;FormPage
+    entity=&quot;vehicle-types&quot;
+    id={VT.id}
+    renderEditor={host =&gt; (
+      &lt;StoryVehicleTypeDetails {...host} failWith=&quot;Sobek refused the save: 403 Forbidden&quot; /&gt;
+    )}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Save Success</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A save that lands: the footer says &quot;All changes saved&quot; and the success toast shows for
+ 6 s, paused while hovered or focused (#435 E1).</div>
+              <pre><code>const SaveSuccess = () =&gt; &lt;FormPage entity=&quot;vehicle-types&quot; id={VT.id} renderEditor={vtEditor} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
                 <span class="ex-name">Deactivated</span>
                 <span class="badge ok">story ok</span>
               </div>
@@ -4389,9 +4897,9 @@ export const Create: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> vehicles</h2>
       <div class="badges">
-        <label for="c-22-components-editorframe-fullpage-vehicles-err" class="badge err as-toggle">API error</label>
-        <label for="c-22-components-editorframe-fullpage-vehicles-info" class="badge info as-toggle">1 info</label>
-        <label for="c-22-components-editorframe-fullpage-vehicles-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-23-components-editorframe-fullpage-vehicles-err" class="badge err as-toggle">API error</label>
+        <label for="c-23-components-editorframe-fullpage-vehicles-info" class="badge info as-toggle">1 info</label>
+        <label for="c-23-components-editorframe-fullpage-vehicles-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -4403,9 +4911,9 @@ export const Create: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-22-components-editorframe-fullpage-vehicles-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-22-components-editorframe-fullpage-vehicles-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-22-components-editorframe-fullpage-vehicles-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-23-components-editorframe-fullpage-vehicles-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-23-components-editorframe-fullpage-vehicles-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-23-components-editorframe-fullpage-vehicles-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -5250,7 +5758,7 @@ import { MultiImportColumnMapper, MultiImportReviewInput } from 'hathor';</code>
       <div class="badges">
         <label for="c-error-3-components-editorframe-fullpage-vehicle-types-err" class="badge err as-toggle">API error</label>
         <label for="c-error-3-components-editorframe-fullpage-vehicle-types-info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-3-components-editorframe-fullpage-vehicle-types-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-error-3-components-editorframe-fullpage-vehicle-types-stories" class="badge ok as-toggle">5 stories</label>
         
         
       </div>
@@ -5340,8 +5848,12 @@ const vtForm = createFormState&lt;VehicleType, VehicleType&gt;({
   formFromSource: vt =&gt; vt ?? { id: &#39;&#39;, version: 0 },
 });
 
-/** `VehicleTypeDetails` on its form page, with the in-memory store in place of Sobek. */
-function StoryVehicleTypeDetails(host: EntityEditorHostProps) {
+/** `VehicleTypeDetails` on its form page, with the in-memory store in place of Sobek; with
+ *  `failWith`, every save fails with that message. */
+function StoryVehicleTypeDetails({
+  failWith,
+  ...host
+}: EntityEditorHostProps &amp; { failWith?: string }) {
   const editor = useEntityEditor({
     ...host,
     fetchById: async id =&gt; store.get(id) ?? null,
@@ -5349,6 +5861,7 @@ function StoryVehicleTypeDetails(host: EntityEditorHostProps) {
     write: form =&gt;
       new Promise(done =&gt;
         setTimeout(() =&gt; {
+          if (failWith) return done({ error: failWith, newId: null });
           const id = form.id || CREATED_ID;
           store.set(id, { ...form, id });
           done({ error: null, newId: id });
@@ -5389,6 +5902,37 @@ const vtEditor = (host: EntityEditorHostProps) =&gt; &lt;StoryVehicleTypeDetails
  *  Save with nothing to save until a field changes; Save settles after a beat and keeps editing. */
 export const Edit: Story = {
   render: () =&gt; &lt;FormPage entity=&quot;vehicle-types&quot; id={VT.id} renderEditor={vtEditor} /&gt;,
+};
+
+/** A failed save: every save fails, so the save-error feedback shows (#435 E1). */
+export const SaveError: Story = {
+  render: () =&gt; (
+    &lt;FormPage
+      entity=&quot;vehicle-types&quot;
+      id={VT.id}
+      renderEditor={host =&gt; (
+        &lt;StoryVehicleTypeDetails {...host} failWith=&quot;Sobek refused the save: 403 Forbidden&quot; /&gt;
+      )}
+    /&gt;
+  ),
+  play: async ({ canvasElement }) =&gt; {
+    const canvas = within(canvasElement);
+    await userEvent.type(await canvas.findByLabelText(/^Name/), &#39; (edited)&#39;);
+    await userEvent.click(canvas.getByRole(&#39;button&#39;, { name: &#39;Save&#39; }));
+    await expect(await canvas.findByRole(&#39;alert&#39;)).toHaveTextContent(&#39;403 Forbidden&#39;);
+  },
+};
+
+/** A save that lands: the footer says &quot;All changes saved&quot; and the success toast shows for
+ *  6 s, paused while hovered or focused (#435 E1). */
+export const SaveSuccess: Story = {
+  render: () =&gt; &lt;FormPage entity=&quot;vehicle-types&quot; id={VT.id} renderEditor={vtEditor} /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const canvas = within(canvasElement);
+    await userEvent.type(await canvas.findByLabelText(/^Name/), &#39; (edited)&#39;);
+    await userEvent.click(canvas.getByRole(&#39;button&#39;, { name: &#39;Save&#39; }));
+    await expect(await canvas.findByRole(&#39;alert&#39;)).toBeVisible();
+  },
 };
 
 /** After a confirmed Deactivate: red &quot;Deactivated&quot; in the title row, fields frozen, no footer. */
@@ -5441,6 +5985,35 @@ export const Create: Story = {
               <div class="hint">A record opens ready to edit: Back / Deactivate in the title row; at the form&#39;s end Cancel inert and
  Save with nothing to save until a field changes; Save settles after a beat and keeps editing.</div>
               <pre><code>const Edit = () =&gt; &lt;FormPage entity=&quot;vehicle-types&quot; id={VT.id} renderEditor={vtEditor} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Save Error</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A failed save: every save fails, so the save-error feedback shows (#435 E1).</div>
+              <pre><code>const SaveError = () =&gt; (
+  &lt;FormPage
+    entity=&quot;vehicle-types&quot;
+    id={VT.id}
+    renderEditor={host =&gt; (
+      &lt;StoryVehicleTypeDetails {...host} failWith=&quot;Sobek refused the save: 403 Forbidden&quot; /&gt;
+    )}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Save Success</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A save that lands: the footer says &quot;All changes saved&quot; and the success toast shows for
+ 6 s, paused while hovered or focused (#435 E1).</div>
+              <pre><code>const SaveSuccess = () =&gt; &lt;FormPage entity=&quot;vehicle-types&quot; id={VT.id} renderEditor={vtEditor} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">

@@ -589,6 +589,221 @@
       ],
       "import": "import { Box } from '@mui/material';\nimport { BusPicture, BusPictureFrame } from 'hathor';"
     },
+    "components-busview": {
+      "id": "components-busview",
+      "name": "BusView",
+      "path": "./src/components/bus-picture/BusView.stories.tsx",
+      "jsDocTags": {},
+      "description": "The form page's picture with a Bitmap | 3D switch. 3D flies one short ∞, then orbits.",
+      "reactDocgen": {
+        "description": "A record drawn as a bus with a Bitmap | 3D switch above it, for a form page's picture\ncolumn. Bitmap is the shot `BusPicture` shows; 3D a live canvas that flies one short ∞\nand is then the reader's to orbit (a grab ends the flight at once). A placeholder, a\nmode the package can't draw, or a shot that can't be made (no WebGL) gets\n`BusPictureFrame`'s text instead, with no switch.\n\n@param {BusViewProps} props dims, paint and spec, as `toBusInput`; mode and placeholder,\n  as `BusPictureFrame`; shotSize, the bitmap's\n@returns {JSX.Element} the switch and the bus, or the text",
+        "methods": [],
+        "displayName": "BusView",
+        "definedInFile": "/home/runner/work/hathor/hathor/src/components/bus-picture/components/BusView.tsx",
+        "actualName": "BusView",
+        "exportName": "BusView",
+        "props": {
+          "dims": {
+            "required": true,
+            "tsType": {
+              "name": "Partial",
+              "elements": [
+                {
+                  "name": "Record",
+                  "elements": [
+                    {
+                      "name": "union",
+                      "raw": "'length' | 'width' | 'height'",
+                      "elements": [
+                        {
+                          "name": "literal",
+                          "value": "'length'"
+                        },
+                        {
+                          "name": "literal",
+                          "value": "'width'"
+                        },
+                        {
+                          "name": "literal",
+                          "value": "'height'"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "union",
+                      "raw": "number | null",
+                      "elements": [
+                        {
+                          "name": "number"
+                        },
+                        {
+                          "name": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "raw": "Record<BusDim, number | null>"
+                }
+              ],
+              "raw": "Partial<Record<BusDim, number | null>>"
+            },
+            "description": "Outer dims in metres; what is missing or can't be drawn comes from the standard bus."
+          },
+          "paint": {
+            "required": true,
+            "tsType": {
+              "name": "union",
+              "raw": "'vehicleType' | 'vehicle'",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "'vehicleType'"
+                },
+                {
+                  "name": "literal",
+                  "value": "'vehicle'"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "mode": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "TransportMode | null",
+              "elements": [
+                {
+                  "name": "unknown[number]",
+                  "raw": "(typeof TRANSPORT_MODES)[number]"
+                },
+                {
+                  "name": "null"
+                }
+              ]
+            },
+            "description": "Anything but a bus, a coach, a trolleybus or no mode gets a line of text, no picture."
+          },
+          "spec": {
+            "required": false,
+            "tsType": {
+              "name": "BusSpec"
+            },
+            "description": "Shape facts beyond the outer dims; what is missing is the standard bus's."
+          },
+          "placeholder": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "Stands in the full-size box instead of the bus, e.g. \"Select type\" (#285)."
+          },
+          "shotSize": {
+            "required": false,
+            "tsType": {
+              "name": "signature",
+              "type": "object",
+              "raw": "{ w: number; h: number }",
+              "signature": {
+                "properties": [
+                  {
+                    "key": "w",
+                    "value": {
+                      "name": "number",
+                      "required": true
+                    }
+                  },
+                  {
+                    "key": "h",
+                    "value": {
+                      "name": "number",
+                      "required": true
+                    }
+                  }
+                ]
+              }
+            },
+            "description": "The bitmap's capture size in css px; a card's 400×250 by default. Drawn to cover the\n picture area, so match its shape and size to avoid a crop or a blur."
+          },
+          "scenery": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "Whether the 3D bus starts on a street (a road, houses and flats); the reader can\n switch it. Default on."
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "components-busview--full-dims",
+          "name": "Full Dims",
+          "snippet": "const FullDims = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "All three outer dims, no facts: the standard shape at the record's size."
+        },
+        {
+          "id": "components-busview--no-dims",
+          "name": "No Dims",
+          "snippet": "const NoDims = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "No dims at all: the standard bus, and a note naming all three."
+        },
+        {
+          "id": "components-busview--no-height",
+          "name": "No Height",
+          "snippet": "const NoHeight = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "One dim missing: only that one is standard."
+        },
+        {
+          "id": "components-busview--out-of-range",
+          "name": "Out Of Range",
+          "snippet": "const OutOfRange = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "A 74 m train can't be drawn as a bus: standard length, said so."
+        },
+        {
+          "id": "components-busview--vehicle",
+          "name": "Vehicle",
+          "snippet": "const Vehicle = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "A vehicle is red."
+        },
+        {
+          "id": "components-busview--articulated",
+          "name": "Articulated",
+          "snippet": "const Articulated = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "An 18 m articulated bus: two sections behind bellows, three axles, doors 2+2+2."
+        },
+        {
+          "id": "components-busview--three-axles",
+          "name": "Three Axles",
+          "snippet": "const ThreeAxles = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "A rigid three-axle coach with a tag axle."
+        },
+        {
+          "id": "components-busview--double-decker",
+          "name": "Double Decker",
+          "snippet": "const DoubleDecker = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "Two decks: an upper window band."
+        },
+        {
+          "id": "components-busview--bad-spec",
+          "name": "Bad Spec",
+          "snippet": "const BadSpec = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "Facts that can't be drawn (an articulated double-decker): the standard shape, said so."
+        },
+        {
+          "id": "components-busview--unsupported",
+          "name": "Unsupported",
+          "snippet": "const Unsupported = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "Not a bus or coach: a line of text, no switch."
+        },
+        {
+          "id": "components-busview--placeholder",
+          "name": "Placeholder",
+          "snippet": "const Placeholder = ({\n  length,\n  width,\n  height,\n  axles,\n  doors,\n  decks,\n  articulated,\n  lowFloor,\n  shotW,\n  shotH,\n  ...rest\n}) => (\n  <Box sx={{ height: COLUMN_H }}>\n    <BusView\n      {...rest}\n      dims={{ length, width, height }}\n      spec={{ axles, doors, decks, articulated, lowFloor }}\n      shotSize={shotW && shotH ? { w: shotW, h: shotH } : undefined}\n    />\n  </Box>\n);",
+          "description": "Nothing to draw yet: the placeholder, no switch."
+        }
+      ],
+      "import": "import { Box } from '@mui/material';\nimport { BusView } from 'hathor';"
+    },
     "components-entitycollection-vehicle-types": {
       "id": "components-entitycollection-vehicle-types",
       "name": "Demo",
@@ -1198,7 +1413,7 @@
       "jsDocTags": {},
       "error": {
         "name": "No component found",
-        "message": "We could not detect the component from your story file. Specify meta.component.\n  14 | const CREATED_ID = 'NMR:VehicleType:2';\n  15 |\n> 16 | const meta: Meta = {\n     | ^\n  17 |   title: 'components/editorFrame/fullpage/vehicle-types',\n  18 |   parameters: {\n  19 |     layout: 'fullscreen',\n\n./src/components/sidebar/EditorFramePage.stories.tsx:\nimport type { Meta, StoryObj } from '@storybook/react-vite';\nimport { expect, screen, userEvent, within } from 'storybook/test';\nimport EditorFrame from './EditorFrame.tsx';\nimport { FormPage, STORY_SAVE_MS } from './formPageStory.tsx';\nimport { withOrganisations } from '../../contexts/mockOrganisations.tsx';\nimport { withSobekUrl } from '../../contexts/mockSobek.tsx';\nimport { useEntityEditor, type EntityEditorHostProps } from '../../hooks/useEntityEditor.ts';\nimport { createFormState } from '../../hooks/useFormState.ts';\nimport VehicleTypeSections, {\n  VehicleTypeSectionsSkeleton,\n} from '../../data/vehicle-types/components/VehicleTypeSections.tsx';\nimport type { VehicleType } from '../../data/vehicle-types/types/vehicleTypeTypes.ts';\n\nconst CREATED_ID = 'NMR:VehicleType:2';\n\nconst meta: Meta = {\n  title: 'components/editorFrame/fullpage/vehicle-types',\n  parameters: {\n    layout: 'fullscreen',\n    docs: {\n      description: {\n        component:\n          '`EditorFrame` on a form page (#280): `PageShell` → `EntityDetailsShell` (`EditorHostContext` = page) → the frame around the real `VehicleTypeSections`. The record read and save hit an in-memory store, not Sobek. Vehicles: `…/fullpage/vehicles`; the sidebar version is `components/editorFrame/modal`.',\n      },\n    },\n  },\n  // EntityDetailsShell keys its editor on the current organisation; the read needs a base URL.\n  decorators: [withSobekUrl(), withOrganisations()],\n};\nexport default meta;\n\ntype Story = StoryObj;\n\nconst VT: VehicleType = {\n  id: 'NMR:VehicleType:1',\n  version: 3,\n  name: { value: 'Solaris Urbino 18 electric articulated, Ruter 2024 series' },\n  shortName: { value: 'Urbino 12e' },\n  transportMode: 'BUS',\n  length: 12,\n  width: 2.55,\n  height: 3.3,\n  lowFloor: true,\n  propulsionTypes: ['ELECTRIC'],\n  fuelTypes: ['BATTERY'],\n  passengerCapacity: { totalCapacity: 90, seatingCapacity: 30, standingCapacity: 60 },\n};\n/** Stands in for Sobek: a save lands here, so a create's redirect reads it back. */\nconst store = new Map([[VT.id, VT]]);\n\nconst vtForm = createFormState<VehicleType, VehicleType>({\n  blank: { id: '', version: 0 },\n  formFromSource: vt => vt ?? { id: '', version: 0 },\n});\n\n/** `VehicleTypeDetails` on its form page, with the in-memory store in place of Sobek. */\nfunction StoryVehicleTypeDetails(host: EntityEditorHostProps) {\n  const editor = useEntityEditor({\n    ...host,\n    fetchById: async id => store.get(id) ?? null,\n    formState: vtForm,\n    write: form =>\n      new Promise(done =>\n        setTimeout(() => {\n          const id = form.id || CREATED_ID;\n          store.set(id, { ...form, id });\n          done({ error: null, newId: id });\n        }, STORY_SAVE_MS)\n      ),\n    withNewId: (form, id) => ({ ...form, id, version: 1 }),\n    deactivateRequest: async () => {},\n  });\n  const { form } = editor;\n  return (\n    <EditorFrame\n      editor={editor}\n      entity={form}\n      testId=\"vehicle-type\"\n      copy={{\n        title: 'vehicleType.detailsTitle',\n        notFound: 'vehicleType.notFound',\n        saved: 'vehicleType.saveSuccess',\n        deactivateTitle: 'vehicleType.deactivateConfirmTitle',\n        deactivateMessage: 'vehicleType.deactivateConfirmMessage',\n      }}\n      skeleton={<VehicleTypeSectionsSkeleton />}\n    >\n      <VehicleTypeSections\n        value={form}\n        onChange={editor.setForm}\n        mode={editor.actions.mode}\n        euroClasses={[]}\n        isCreate={editor.isCreate}\n      />\n    </EditorFrame>\n  );\n}\n\nconst vtEditor = (host: EntityEditorHostProps) => <StoryVehicleTypeDetails {...host} />;\n\n/** A record opens ready to edit: Back / Deactivate in the title row; at the form's end Cancel inert and\n *  Save with nothing to save until a field changes; Save settles after a beat and keeps editing. */\nexport const Edit: Story = {\n  render: () => <FormPage entity=\"vehicle-types\" id={VT.id} renderEditor={vtEditor} />,\n};\n\n/** After a confirmed Deactivate: red \"Deactivated\" in the title row, fields frozen, no footer. */\nexport const Deactivated: Story = {\n  render: () => <FormPage entity=\"vehicle-types\" id={VT.id} renderEditor={vtEditor} />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(await canvas.findByTestId('editor-page-deactivate'));\n    const dialog = within(await screen.findByRole('dialog'));\n    await userEvent.click(dialog.getByRole('button', { name: 'Deactivate' }));\n    await expect(await canvas.findByTestId('editor-page-deactivated')).toBeVisible();\n  },\n};\n\n/** A create at `/new`: blank form, no Vehicles section, no NetexId; Save redirects to the new id. */\nexport const Create: Story = {\n  render: () => <FormPage entity=\"vehicle-types\" id=\"new\" renderEditor={vtEditor} />,\n};\n"
+        "message": "We could not detect the component from your story file. Specify meta.component.\n  14 | const CREATED_ID = 'NMR:VehicleType:2';\n  15 |\n> 16 | const meta: Meta = {\n     | ^\n  17 |   title: 'components/editorFrame/fullpage/vehicle-types',\n  18 |   parameters: {\n  19 |     layout: 'fullscreen',\n\n./src/components/sidebar/EditorFramePage.stories.tsx:\nimport type { Meta, StoryObj } from '@storybook/react-vite';\nimport { expect, screen, userEvent, within } from 'storybook/test';\nimport EditorFrame from './EditorFrame.tsx';\nimport { FormPage, STORY_SAVE_MS } from './formPageStory.tsx';\nimport { withOrganisations } from '../../contexts/mockOrganisations.tsx';\nimport { withSobekUrl } from '../../contexts/mockSobek.tsx';\nimport { useEntityEditor, type EntityEditorHostProps } from '../../hooks/useEntityEditor.ts';\nimport { createFormState } from '../../hooks/useFormState.ts';\nimport VehicleTypeSections, {\n  VehicleTypeSectionsSkeleton,\n} from '../../data/vehicle-types/components/VehicleTypeSections.tsx';\nimport type { VehicleType } from '../../data/vehicle-types/types/vehicleTypeTypes.ts';\n\nconst CREATED_ID = 'NMR:VehicleType:2';\n\nconst meta: Meta = {\n  title: 'components/editorFrame/fullpage/vehicle-types',\n  parameters: {\n    layout: 'fullscreen',\n    docs: {\n      description: {\n        component:\n          '`EditorFrame` on a form page (#280): `PageShell` → `EntityDetailsShell` (`EditorHostContext` = page) → the frame around the real `VehicleTypeSections`. The record read and save hit an in-memory store, not Sobek. Vehicles: `…/fullpage/vehicles`; the sidebar version is `components/editorFrame/modal`.',\n      },\n    },\n  },\n  // EntityDetailsShell keys its editor on the current organisation; the read needs a base URL.\n  decorators: [withSobekUrl(), withOrganisations()],\n};\nexport default meta;\n\ntype Story = StoryObj;\n\nconst VT: VehicleType = {\n  id: 'NMR:VehicleType:1',\n  version: 3,\n  name: { value: 'Solaris Urbino 18 electric articulated, Ruter 2024 series' },\n  shortName: { value: 'Urbino 12e' },\n  transportMode: 'BUS',\n  length: 12,\n  width: 2.55,\n  height: 3.3,\n  lowFloor: true,\n  propulsionTypes: ['ELECTRIC'],\n  fuelTypes: ['BATTERY'],\n  passengerCapacity: { totalCapacity: 90, seatingCapacity: 30, standingCapacity: 60 },\n};\n/** Stands in for Sobek: a save lands here, so a create's redirect reads it back. */\nconst store = new Map([[VT.id, VT]]);\n\nconst vtForm = createFormState<VehicleType, VehicleType>({\n  blank: { id: '', version: 0 },\n  formFromSource: vt => vt ?? { id: '', version: 0 },\n});\n\n/** `VehicleTypeDetails` on its form page, with the in-memory store in place of Sobek; with\n *  `failWith`, every save fails with that message. */\nfunction StoryVehicleTypeDetails({\n  failWith,\n  ...host\n}: EntityEditorHostProps & { failWith?: string }) {\n  const editor = useEntityEditor({\n    ...host,\n    fetchById: async id => store.get(id) ?? null,\n    formState: vtForm,\n    write: form =>\n      new Promise(done =>\n        setTimeout(() => {\n          if (failWith) return done({ error: failWith, newId: null });\n          const id = form.id || CREATED_ID;\n          store.set(id, { ...form, id });\n          done({ error: null, newId: id });\n        }, STORY_SAVE_MS)\n      ),\n    withNewId: (form, id) => ({ ...form, id, version: 1 }),\n    deactivateRequest: async () => {},\n  });\n  const { form } = editor;\n  return (\n    <EditorFrame\n      editor={editor}\n      entity={form}\n      testId=\"vehicle-type\"\n      copy={{\n        title: 'vehicleType.detailsTitle',\n        notFound: 'vehicleType.notFound',\n        saved: 'vehicleType.saveSuccess',\n        deactivateTitle: 'vehicleType.deactivateConfirmTitle',\n        deactivateMessage: 'vehicleType.deactivateConfirmMessage',\n      }}\n      skeleton={<VehicleTypeSectionsSkeleton />}\n    >\n      <VehicleTypeSections\n        value={form}\n        onChange={editor.setForm}\n        mode={editor.actions.mode}\n        euroClasses={[]}\n        isCreate={editor.isCreate}\n      />\n    </EditorFrame>\n  );\n}\n\nconst vtEditor = (host: EntityEditorHostProps) => <StoryVehicleTypeDetails {...host} />;\n\n/** A record opens ready to edit: Back / Deactivate in the title row; at the form's end Cancel inert and\n *  Save with nothing to save until a field changes; Save settles after a beat and keeps editing. */\nexport const Edit: Story = {\n  render: () => <FormPage entity=\"vehicle-types\" id={VT.id} renderEditor={vtEditor} />,\n};\n\n/** A failed save: every save fails, so the save-error feedback shows (#435 E1). */\nexport const SaveError: Story = {\n  render: () => (\n    <FormPage\n      entity=\"vehicle-types\"\n      id={VT.id}\n      renderEditor={host => (\n        <StoryVehicleTypeDetails {...host} failWith=\"Sobek refused the save: 403 Forbidden\" />\n      )}\n    />\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.type(await canvas.findByLabelText(/^Name/), ' (edited)');\n    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));\n    await expect(await canvas.findByRole('alert')).toHaveTextContent('403 Forbidden');\n  },\n};\n\n/** A save that lands: the footer says \"All changes saved\" and the success toast shows for\n *  6 s, paused while hovered or focused (#435 E1). */\nexport const SaveSuccess: Story = {\n  render: () => <FormPage entity=\"vehicle-types\" id={VT.id} renderEditor={vtEditor} />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.type(await canvas.findByLabelText(/^Name/), ' (edited)');\n    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));\n    await expect(await canvas.findByRole('alert')).toBeVisible();\n  },\n};\n\n/** After a confirmed Deactivate: red \"Deactivated\" in the title row, fields frozen, no footer. */\nexport const Deactivated: Story = {\n  render: () => <FormPage entity=\"vehicle-types\" id={VT.id} renderEditor={vtEditor} />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(await canvas.findByTestId('editor-page-deactivate'));\n    const dialog = within(await screen.findByRole('dialog'));\n    await userEvent.click(dialog.getByRole('button', { name: 'Deactivate' }));\n    await expect(await canvas.findByTestId('editor-page-deactivated')).toBeVisible();\n  },\n};\n\n/** A create at `/new`: blank form, no Vehicles section, no NetexId; Save redirects to the new id. */\nexport const Create: Story = {\n  render: () => <FormPage entity=\"vehicle-types\" id=\"new\" renderEditor={vtEditor} />,\n};\n"
       },
       "stories": [
         {
@@ -1206,6 +1421,18 @@
           "name": "Edit",
           "snippet": "const Edit = () => <FormPage entity=\"vehicle-types\" id={VT.id} renderEditor={vtEditor} />;",
           "description": "A record opens ready to edit: Back / Deactivate in the title row; at the form's end Cancel inert and\n Save with nothing to save until a field changes; Save settles after a beat and keeps editing."
+        },
+        {
+          "id": "components-editorframe-fullpage-vehicle-types--save-error",
+          "name": "Save Error",
+          "snippet": "const SaveError = () => (\n  <FormPage\n    entity=\"vehicle-types\"\n    id={VT.id}\n    renderEditor={host => (\n      <StoryVehicleTypeDetails {...host} failWith=\"Sobek refused the save: 403 Forbidden\" />\n    )}\n  />\n);",
+          "description": "A failed save: every save fails, so the save-error feedback shows (#435 E1)."
+        },
+        {
+          "id": "components-editorframe-fullpage-vehicle-types--save-success",
+          "name": "Save Success",
+          "snippet": "const SaveSuccess = () => <FormPage entity=\"vehicle-types\" id={VT.id} renderEditor={vtEditor} />;",
+          "description": "A save that lands: the footer says \"All changes saved\" and the success toast shows for\n 6 s, paused while hovered or focused (#435 E1)."
         },
         {
           "id": "components-editorframe-fullpage-vehicle-types--deactivated",
@@ -1826,6 +2053,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 1650
+    "durationMs": 2136
   }
 }

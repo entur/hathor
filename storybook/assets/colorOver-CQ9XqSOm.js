@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{c as t,h as n,i as r,s as i}from"./colorManipulator-CMlCUMI_.js";var a,o;function s(){return(s=e((()=>{t(),a=e=>r(e.trim().startsWith(`hsl`)?i(e):e).values,o=(e,t)=>{try{let r=a(e),i=a(t),o=i[3]??1,s=[0,1,2].map(e=>Math.round(r[e]*(1-o)+i[e]*o));return n({type:`rgb`,values:s})}catch{return t}}})))()}export{o as n,s as t};
