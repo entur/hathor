@@ -14,7 +14,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { SR_ONLY } from '../../../utils/srOnly.ts';
-import { PRESSED_FILL } from '../../../theme/createThemeFromConfig.ts';
+import { HOVER_FILL, PRESSED_FILL } from '../../../theme/createThemeFromConfig.ts';
 import { pageSizesFor, type CollectionLabels, type CollectionQuery } from '../types.ts';
 
 // Linje's pager sizes (tokens named on the right).
@@ -22,6 +22,7 @@ const PAGE_PX = 32, // --space-extra-large
   ELLIPSIS_FONT_PX = 24, // --font-sizes-extra-large2
   FOCUS_PX = 2, // outlines.focus, outlineOffsets.focus
   FAST_S = 0.1; // timings.fast
+const PAGE_BORDER = '#54568c66'; // menu/Pagination/Standard/Border-Unselected
 
 const PAGE_SX = {
   appearance: 'none',
@@ -32,7 +33,7 @@ const PAGE_SX = {
   minWidth: PAGE_PX,
   mx: '2px',
   px: '4px',
-  border: '1px solid transparent',
+  border: `1px solid ${PAGE_BORDER}`,
   borderRadius: 1,
   bgcolor: 'transparent',
   color: 'primary.main',
@@ -41,7 +42,7 @@ const PAGE_SX = {
   cursor: 'pointer',
   userSelect: 'none',
   transition: `background ${FAST_S}s ease-out, border-color ${FAST_S}s ease-out`,
-  '&:hover': { bgcolor: 'action.hover' },
+  '&:hover': { bgcolor: HOVER_FILL }, // menu/Pagination/Standard/Hover
   '&:focus-visible': {
     outline: `${FOCUS_PX}px solid`,
     outlineColor: 'primary.main',
@@ -79,6 +80,25 @@ export interface CollectionPagerProps {
   onQuery: (patch: Partial<CollectionQuery>) => void;
   labels: CollectionLabels;
 }
+
+/**
+ * The rows a page shows, as the pager words it ("Showing rows 1–25 of 120"); `empty` at none.
+ *
+ * @param {CollectionLabels} labels the collection's strings
+ * @param {number} total rows after filter + search
+ * @param {number} page zero-based page
+ * @param {number} pageSize rows per page
+ * @returns {string} the range text
+ */
+export const rowsText = (
+  labels: CollectionLabels,
+  total: number,
+  page: number,
+  pageSize: number
+): string =>
+  total === 0
+    ? labels.empty
+    : labels.showingRows(page * pageSize + 1, Math.min((page + 1) * pageSize, total), total);
 
 /**
  * Render the pager; nothing when there are no rows.
@@ -156,9 +176,7 @@ export function CollectionPager({ total, page, pageSize, onQuery, labels }: Coll
             </MenuItem>
           ))}
         </Menu>
-        <Typography variant="body2">
-          {labels.showingRows(page * pageSize + 1, Math.min((page + 1) * pageSize, total), total)}
-        </Typography>
+        <Typography variant="body2">{rowsText(labels, total, page, pageSize)}</Typography>
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {items.map(({ type, page: n, selected, disabled, onClick }, i) => {
