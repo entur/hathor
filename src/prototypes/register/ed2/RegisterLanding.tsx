@@ -4,10 +4,10 @@
  * a row. Story-only: no route, no Sobek, data comes in as `rows`. Norwegian text straight from
  * the sketch, not i18n. The look is the sketch's (`registerStyle.ts`), scoped to this page.
  *
- * Closes the gaps the Figma review of the 1st edition found: the sketch's column widths, an
+ * Closes the gaps the Figma review of the first build (1st edition, removed) found: the sketch's column widths, an
  * initial sort on Reg.nr., no header separators, the sketch's search field, segmented
  * control, buttons, checkboxes and cell padding, "Flere filtre", text-only transport mode.
- * Left as in the 1st edition: the pager under the card (the product's), "Velg kolonner"
+ * Left as in the first build: the pager under the card (the product's), "Velg kolonner"
  * below its button (the designer's call).
  */
 import { useMemo, useState } from 'react';
