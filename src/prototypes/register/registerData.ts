@@ -68,8 +68,8 @@ export const REGISTER_ROWS: RegisterRow[] = Array.from({ length: 40 }, (_, i) =>
   };
 });
 
-/** Counts on the segmented control, as the sketch has them. */
-export const REGISTER_COUNTS = { vehicles: REGISTER_ROWS.length, fleets: 5, contractual: 3 };
+/** The views the prototype doesn't build yet: their counts on the segmented control. */
+export const REGISTER_COUNTS = { fleets: 5, contractual: 3 };
 
 /** The filter chips over the table: what each filters on, and its choices. */
 export const REGISTER_FILTERS = [
