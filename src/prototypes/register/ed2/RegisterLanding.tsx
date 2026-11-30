@@ -31,7 +31,6 @@ import {
 import { transportModeLabelKey } from '../../../data/netex/transportMode.ts';
 import { useCollectionLabels } from '../../../hooks/useCollectionLabels.ts';
 import CollectionShell from '../../../pages/shell/CollectionShell.tsx';
-import { SR_ONLY } from '../../../utils/srOnly.ts';
 import { ColumnPicker, type PickerGroup } from './ColumnPicker.tsx';
 import { FilterChip } from './FilterChip.tsx';
 import { FleetChips } from './FleetChips.tsx';
@@ -156,8 +155,9 @@ const INITIAL_QUERY: CollectionQuery = {
 };
 
 type View = 'vehicles' | 'fleets' | 'contractual';
-const VIEWS: { value: View; label: string; count: number }[] = [
-  { value: 'vehicles', label: 'Kjøretøy', count: REGISTER_COUNTS.vehicles },
+/** The switch's views; the vehicle count is the page's own rows (0 while empty or loading). */
+const views = (vehicles: number): { value: View; label: string; count: number }[] => [
+  { value: 'vehicles', label: 'Kjøretøy', count: vehicles },
   { value: 'fleets', label: 'Flåter', count: REGISTER_COUNTS.fleets },
   { value: 'contractual', label: 'Kontraktskjøretøy', count: REGISTER_COUNTS.contractual },
 ];
@@ -165,6 +165,8 @@ const VIEWS: { value: View; label: string; count: number }[] = [
 /** "Flere filtre": the chip after the named ones, with filters the sketch keeps folded. */
 const NO_FLEET = 'Uten flåte';
 const MORE = { key: 'more', label: 'Flere filtre', options: [NO_FLEET] } as const;
+/** Every chip over the table, in order. */
+const CHIPS = [...REGISTER_FILTERS, MORE];
 
 type Filters = Record<RegisterFilterKey | 'more', string[]>;
 const NO_FILTERS: Filters = { fleet: [], model: [], transportMode: [], owner: [], more: [] };
@@ -312,7 +314,7 @@ export function RegisterLanding({ rows, loading = false, error = null }: Registe
               aria-label="Vis i registeret"
               sx={SEGMENT_SX}
             >
-              {VIEWS.map(v => (
+              {views(rows.length).map(v => (
                 <ToggleButton key={v.value} value={v.value}>
                   {v.label}
                   <Box
@@ -342,7 +344,7 @@ export function RegisterLanding({ rows, loading = false, error = null }: Registe
                   slotProps={{ inputLabel: { shrink: true } }}
                   sx={{ width: { xs: '100%', sm: 260 }, mr: 2.5 }}
                 />
-                {REGISTER_FILTERS.map(f => (
+                {CHIPS.map(f => (
                   <FilterChip
                     key={f.key}
                     label={f.label}
@@ -351,12 +353,6 @@ export function RegisterLanding({ rows, loading = false, error = null }: Registe
                     onChange={next => setFilters(prev => ({ ...prev, [f.key]: next }))}
                   />
                 ))}
-                <FilterChip
-                  label={MORE.label}
-                  options={MORE.options}
-                  selected={filters.more}
-                  onChange={next => setFilters(prev => ({ ...prev, more: next }))}
-                />
                 <Box sx={{ flexGrow: 1 }} />
                 <ColumnPicker
                   fixed={FIXED}
@@ -366,14 +362,10 @@ export function RegisterLanding({ rows, loading = false, error = null }: Registe
                   onChange={setVisible}
                 />
               </Stack>
-              {/* Not shown (the subtitle has the total), but announced when filters or search
-                  change the count (WCAG 4.1.3). */}
-              <Typography role="status" sx={SR_ONLY}>
-                {shownRows.length === rows.length
-                  ? `${rows.length} kjøretøy`
-                  : `${shownRows.length} av ${rows.length} kjøretøy`}
-              </Typography>
               <Collection
+                // A new column set remounts the grid: its widths come from `initialState`, read
+                // only on mount. Sort and page are in `query`, so they stay.
+                key={visible.join()}
                 rows={shownRows}
                 columns={columns}
                 labels={labels}

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { ButtonBase, Checkbox, ListItemText, Menu, MenuItem } from '@mui/material';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import { CAN_HOVER } from '../../../theme/createThemeFromConfig.ts';
 import { P } from '../registerStyle.ts';
 
 export interface FilterChipProps {
@@ -47,7 +48,8 @@ export function FilterChip({ label, options, selected, onChange }: FilterChipPro
           fontSize: 14,
           lineHeight: '20px',
           whiteSpace: 'nowrap',
-          '&:hover': { bgcolor: P.primaryWeak },
+          // Pointer hover only: a tap would leave the fill stuck, so an off chip looks on.
+          [CAN_HOVER]: { '&:hover': { bgcolor: P.primaryWeak } },
         }}
       >
         {on ? `${label} · ${selected.length}` : label}
@@ -60,23 +62,26 @@ export function FilterChip({ label, options, selected, onChange }: FilterChipPro
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
       >
-        {options.map(o => (
-          <MenuItem
-            key={o}
-            onClick={() => toggle(o)}
-            role="menuitemcheckbox"
-            aria-checked={selected.includes(o)}
-          >
-            {/* Drawn only: the menu item is the checkbox (role + aria-checked). */}
-            <Checkbox
-              checked={selected.includes(o)}
-              size="small"
-              sx={{ p: 0, mr: 1 }}
-              slotProps={{ input: { tabIndex: -1, 'aria-hidden': true } }}
-            />
-            <ListItemText>{o}</ListItemText>
-          </MenuItem>
-        ))}
+        {options.map(o => {
+          const checked = selected.includes(o);
+          return (
+            <MenuItem
+              key={o}
+              onClick={() => toggle(o)}
+              role="menuitemcheckbox"
+              aria-checked={checked}
+            >
+              {/* Drawn only: the menu item is the checkbox (role + aria-checked). */}
+              <Checkbox
+                checked={checked}
+                size="small"
+                sx={{ p: 0, mr: 1 }}
+                slotProps={{ input: { tabIndex: -1, 'aria-hidden': true } }}
+              />
+              <ListItemText>{o}</ListItemText>
+            </MenuItem>
+          );
+        })}
       </Menu>
     </>
   );

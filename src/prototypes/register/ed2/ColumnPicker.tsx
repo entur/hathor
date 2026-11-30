@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useState } from 'react';
 import {
   Box,
   Button,
@@ -35,6 +35,9 @@ export interface ColumnPickerProps {
   onChange: (next: string[]) => void;
 }
 
+/** The column panel is never shorter: its title, a few rows and its buttons stay usable. */
+const MIN_PANEL_PX = 280;
+
 // Sketch 01c: one row of the list — 34 px, 14 px Regular label, 10 px from box to label.
 const ROW_SX = {
   m: 0,
@@ -64,6 +67,19 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
   // Room under the button: the panel never taller, so it opens below the button, not over it.
   const [maxHeight, setMaxHeight] = useState(0);
   const [find, setFind] = useState('');
+  // Measured before the panel paints, and again on resize. Never below MIN_PANEL_PX: on a
+  // short or zoomed screen the panel then reaches past the bottom (or MUI moves it up)
+  // rather than shrinking to a sliver nobody can use.
+  useLayoutEffect(() => {
+    if (!anchor) return;
+    const fit = () =>
+      setMaxHeight(
+        Math.max(MIN_PANEL_PX, window.innerHeight - anchor.getBoundingClientRect().bottom - 32)
+      );
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [anchor]);
   const panelId = useId();
   const titleId = useId();
   const all = groups.flatMap(g => g.columns);
@@ -97,10 +113,7 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
         aria-haspopup="dialog"
         aria-expanded={anchor ? 'true' : 'false'}
         aria-controls={anchor ? panelId : undefined}
-        onClick={e => {
-          setMaxHeight(window.innerHeight - e.currentTarget.getBoundingClientRect().bottom - 32);
-          setAnchor(e.currentTarget);
-        }}
+        onClick={e => setAnchor(e.currentTarget)}
         // Sketch: 1.5 px border in primær, 8 px in front of the icon, 18 px after the text.
         sx={{
           borderWidth: '1.5px',
@@ -225,15 +238,10 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
           </Button>
           <Button
             variant="contained"
+            size="small" // the theme's small button: 32 px, radius 6, as the sketch
             disableElevation
             onClick={() => setAnchor(null)}
-            sx={{
-              height: 32,
-              minHeight: 32,
-              px: '14px !important',
-              fontSize: 14,
-              borderRadius: `${P.controlRadiusSmall}px`,
-            }}
+            sx={{ px: '14px !important' }}
           >
             Ferdig
           </Button>
