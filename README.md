@@ -46,6 +46,27 @@ unit tests, `npm version minor`, build, then a direct push of the bump commit an
 `v<version>` tag to `main`, which triggers deployment.
 No ruleset bypass or additional token is required.
 
+## Bus picture
+
+Vehicles and vehicle types are drawn as a 3D bus by
+[`@entur/iteru-3dbus`](https://github.com/entur/iteru-3dbus), part of the Vehicle registry UI
+project (feature flag `BusPictures`). Hathor never models the bus itself; it hands the package a
+bus input and gets back a `THREE.Group`:
+
+1. `toBusInput` (`src/components/bus-picture/utils/standardBus.ts`) turns a record's outer dims
+   (metres, from Sobek) into the package's input (millimetres). Anything GraphQL can't give yet
+   (axles, doors, tyres) comes from `STANDARD_BUS`, a 12 m city bus; `applySpec` (`busSpec.ts`)
+   layers optional facts on top.
+2. The package's `faces(input)` draws the side maps and `mkBus(input, maps)` returns the bus as a
+   `THREE.Group`.
+3. Hathor places that group on a package stage: `mkStageShot` (one shared off-screen WebGL
+   context) shoots the PNG on collection cards (`busShots.ts`, `BusPicture`); `mkStage` gives
+   the live, orbitable canvas on form pages (`BusView`).
+
+`three` is a peer dependency of the package and is listed in hathor's `package.json`. The
+package ships no types; `src/components/bus-picture/iteru3dbus.d.ts` declares the part hathor
+uses.
+
 ## Folder semantics
 
 Hathor's `src/` mixes two organizational styles. Before adding files, know which one you're touching.
