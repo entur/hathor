@@ -126,8 +126,20 @@ const WIDTHS: Partial<Record<RegisterField, number>> = {
   transportMode: 100,
   owner: 130,
   fleetList: 256,
-  changed: 110,
+  // The sketch has 110; 2 px less so the card's own border fits the 1344 px it has at 1440.
+  changed: 108,
 };
+/** A column the sketch doesn't size. */
+const DEFAULT_WIDTH = 140;
+const widthOf = (field: RegisterField) => WIDTHS[field] ?? DEFAULT_WIDTH;
+/** The checkbox column (the grid's) and the card's 1 px border on each side. */
+const CHECKBOX_COL_PX = 48, // the sketch's "Celle / Velg"; the grid's own is 50
+  CARD_BORDERS_PX = 2;
+/**
+ * The page is never narrower than this, so the toolbar (search, five chips, Velg kolonner)
+ * fits on one line even when few columns are shown.
+ */
+const MIN_PAGE_PX = 1080;
 
 /** A row's name for selection: the registration number. Module level, so stable. */
 const rowTitle = (r: RegisterRow) => r.registrationNumber;
@@ -140,10 +152,13 @@ const GRID_SLOTS: Props['slotProps'] = {
     // Fixed widths instead of the collection's equal shares, set once as the grid mounts.
     initialState: {
       columns: {
-        dimensions: Object.fromEntries(
-          // minWidth lowered too: the collection's 120 px floor would widen the narrow ones.
-          ALL_COLUMNS.map(c => [c.field, { width: WIDTHS[c.field] ?? 140, minWidth: 60, flex: 0 }])
-        ),
+        dimensions: {
+          __check__: { width: CHECKBOX_COL_PX, minWidth: CHECKBOX_COL_PX, flex: 0 },
+          ...Object.fromEntries(
+            // minWidth lowered too: the collection's 120 px floor would widen the narrow ones.
+            ALL_COLUMNS.map(c => [c.field, { width: widthOf(c.field), minWidth: 60, flex: 0 }])
+          ),
+        },
       },
     },
   },
@@ -274,6 +289,22 @@ export function RegisterLanding({ rows, loading = false, error = null }: Registe
     () => ALL_COLUMNS.filter((c, i) => i < FIXED.length || visible.includes(c.field)),
     [visible]
   );
+  // The table as wide as its columns: on a wide screen the card ends where the last column
+  // does, and the page (title, toolbar) ends with it, instead of an empty strip on the right.
+  const tableWidth = useMemo(
+    () => CHECKBOX_COL_PX + CARD_BORDERS_PX + columns.reduce((sum, c) => sum + widthOf(c.field), 0),
+    [columns]
+  );
+  const pageSx = useMemo(
+    () => [
+      PAGE_SX,
+      {
+        maxWidth: Math.max(tableWidth, MIN_PAGE_PX),
+        '& .MuiDataGrid-root': { maxWidth: tableWidth },
+      },
+    ],
+    [tableWidth]
+  );
 
   const actions = (
     <Stack direction="row" sx={{ gap: 1.5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -286,7 +317,7 @@ export function RegisterLanding({ rows, loading = false, error = null }: Registe
   );
 
   return (
-    <Box sx={PAGE_SX}>
+    <Box sx={pageSx}>
       <CollectionShell
         titleKey={TITLE_KEY}
         subtitle={`${rows.length} kjøretøy du har tilgang til`}
