@@ -196,9 +196,15 @@ const applyFilters = (rows: RegisterRow[], filters: Filters, search: string) => 
     }
     if (filters.more.includes(NO_FLEET) && r.fleets.length > 0) return false;
     if (!needle) return true;
-    return [r.id, r.registrationNumber, r.operationalNumber, r.model.name, r.model.id].some(v =>
-      v.toLowerCase().includes(needle)
-    );
+    // Fleet names too: users search for what they see in the table.
+    return [
+      r.id,
+      r.registrationNumber,
+      r.operationalNumber,
+      r.model.name,
+      r.model.id,
+      ...r.fleetList,
+    ].some(v => v.toLowerCase().includes(needle));
   });
 };
 
@@ -283,6 +289,8 @@ export function RegisterLanding({ rows, loading = false, error = null }: Registe
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [visible, setVisible] = useState<string[]>(DEFAULT_VISIBLE);
   const [query, setQuery] = useState<CollectionQuery>(INITIAL_QUERY);
+  // A new search or filter starts on the first page, not on a later one clamped to the end.
+  const toFirstPage = () => setQuery(q => (q.page === 0 ? q : { ...q, page: 0 }));
 
   const shownRows = useMemo(() => applyFilters(rows, filters, search), [rows, filters, search]);
   const columns = useMemo(
@@ -375,7 +383,10 @@ export function RegisterLanding({ rows, loading = false, error = null }: Registe
                   size="small"
                   label="Søk på NMR-ID, reg.nr. eller modell"
                   value={search}
-                  onChange={e => setSearch(e.target.value)}
+                  onChange={e => {
+                    setSearch(e.target.value);
+                    toFirstPage();
+                  }}
                   // The sketch keeps the label small at the top, empty or not.
                   slotProps={{ inputLabel: { shrink: true } }}
                   sx={{ width: { xs: '100%', sm: 260 }, mr: 2.5 }}
@@ -386,7 +397,10 @@ export function RegisterLanding({ rows, loading = false, error = null }: Registe
                     label={f.label}
                     options={f.options}
                     selected={filters[f.key]}
-                    onChange={next => setFilters(prev => ({ ...prev, [f.key]: next }))}
+                    onChange={next => {
+                      setFilters(prev => ({ ...prev, [f.key]: next }));
+                      toFirstPage();
+                    }}
                   />
                 ))}
                 <Box sx={{ flexGrow: 1 }} />
