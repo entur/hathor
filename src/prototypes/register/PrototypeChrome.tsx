@@ -55,6 +55,9 @@ function PrototypeChrome({ children, sideNav, sketchPadding }: ChromeProps) {
                   sx={{
                     bgcolor: P.page,
                     minHeight: 'calc(100vh - 64px)',
+                    // The page's inline padding, as a variable the page reads to centre itself on
+                    // the screen (MUI Container's own: 16 / 24 px, or the sketch's 48).
+                    '--page-inline-pad': { xs: '16px', sm: sketchPadding ? '48px' : '24px' },
                     ...(sketchPadding && {
                       '& .MuiContainer-root': { pt: '32px', pb: '64px', px: { sm: '48px' } },
                     }),

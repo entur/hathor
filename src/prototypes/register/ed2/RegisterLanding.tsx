@@ -300,6 +300,11 @@ export function RegisterLanding({ rows, loading = false, error = null }: Registe
       PAGE_SX,
       {
         maxWidth: Math.max(tableWidth, MIN_PAGE_PX),
+        // Centred on the whole screen, not just the room beside the side navigation: the left
+        // margin puts the page's middle at the screen's middle, and is never below 0, so where
+        // the side navigation is in the way the page moves right just enough to clear it.
+        // A fixed margin (not auto) keeps it filling the room up to maxWidth on a narrow screen.
+        ml: `max(0px, calc((100vw - ${Math.max(tableWidth, MIN_PAGE_PX)}px) / 2 - var(--nav-rail-width, 0px) - var(--page-inline-pad, 0px)))`,
         '& .MuiDataGrid-root': { maxWidth: tableWidth },
       },
     ],
