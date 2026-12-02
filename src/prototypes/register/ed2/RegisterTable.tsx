@@ -93,6 +93,14 @@ export interface RegisterTableProps<R, K extends string> {
   open?: { isOpen: (row: R) => boolean; onOpen: (row: R) => void };
   /** The details panel is open beside the table: make room (`config.panel`). */
   panelOpen?: boolean;
+  /** Ticked rows get a bar over the table (sketch 12), drawn by the page, which knows what
+   *  can be done to them. `rowId` is the id the grid keys the row by. */
+  selection?: {
+    rowId: (row: R) => string;
+    bar: (selected: readonly R[], clear: () => void) => ReactNode;
+    /** Ticked from the start (a story's starting point). */
+    initial?: readonly string[];
+  };
 }
 
 /**
@@ -107,6 +115,7 @@ export function RegisterTable<R, K extends string>({
   onWidth,
   open,
   panelOpen = false,
+  selection: selectable,
 }: RegisterTableProps<R, K>) {
   const labels = useCollectionLabels();
   const [search, setSearch] = useState('');
@@ -118,7 +127,11 @@ export function RegisterTable<R, K extends string>({
   const [visible, setVisible] = useState<string[]>(defaults);
   // Kept here, not in the grid: a new column set remounts the grid (below), and the ticked
   // rows must survive it.
-  const [selection, setSelection] = useState<GridRowSelectionModel>(NO_SELECTION);
+  const [selection, setSelection] = useState<GridRowSelectionModel>(() =>
+    selectable?.initial?.length
+      ? { type: 'include', ids: new Set(selectable.initial) }
+      : NO_SELECTION
+  );
   const [query, setQuery] = useState<CollectionQuery>(() => ({
     ...defaultCollectionQuery,
     sort: config.initialSort ?? null,
@@ -243,6 +256,19 @@ export function RegisterTable<R, K extends string>({
     }),
     [gridSlots, selection]
   );
+  // The ticked rows that are shown ("exclude": all but those ids, as the header checkbox
+  // ticks). Not the ones a search or filter hides: an action must not reach rows nobody sees.
+  // Cheap at the prototype's size, so not memoised.
+  const selected = selectable
+    ? shownRows.filter(
+        r => selection.ids.has(selectable.rowId(r)) === (selection.type === 'include')
+      )
+    : [];
+  const bar =
+    selectable && selected.length > 0
+      ? selectable.bar(selected, () => setSelection(NO_SELECTION))
+      : null;
+
   // Number columns read as text (alignLeft): header, arrow and cell to the left.
   const alignSx = useMemo(
     () =>
@@ -329,18 +355,25 @@ export function RegisterTable<R, K extends string>({
             bgcolor: P.muted,
             boxShadow: `inset 4px 0 0 ${P.text}`,
           },
+          // Ticked rows in primær-svak, as the sketch and the bar above them, not the grid's
+          // pale default. After the open row's rule: open and ticked keeps this fill and the bar.
+          '& .MuiDataGrid-root .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-root .MuiDataGrid-row.Mui-selected:hover':
+            { bgcolor: P.primaryWeak },
           ...alignSx,
           ...(onePage && { [`& nav[aria-label="${labels.pagination}"]`]: { display: 'none' } }),
-          // The card goes on below the grid: square bottom corners, no bottom border.
-          ...(footInCard && {
-            '& .MuiDataGrid-root': {
+          '& .MuiDataGrid-root': {
+            // The card goes on below the grid: square bottom corners, no bottom border.
+            ...(footInCard && {
               borderBottom: 0,
               borderBottomLeftRadius: 0,
               borderBottomRightRadius: 0,
-            },
-          }),
+            }),
+            // The selection bar is the card's top (sketch 12): square top corners.
+            ...(bar && { borderTopLeftRadius: 0, borderTopRightRadius: 0 }),
+          },
         }}
       >
+        {bar}
         <Collection
           // A new column set remounts the grid: its widths come from `initialState`, read only
           // on mount. Sort and page are in `query`, so they stay.

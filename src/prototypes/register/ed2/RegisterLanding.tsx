@@ -17,12 +17,22 @@ import { useMatch, useSearchParams } from 'react-router-dom';
 import CollectionShell from '../../../pages/shell/CollectionShell.tsx';
 import { RegisterTable } from './RegisterTable.tsx';
 import { openButtonSelector, RowOpenContext, type RowOpen } from './rowOpen.ts';
+import {
+  changeFleets,
+  fleetCounts,
+  restoreRows,
+  selectionKey,
+  type FleetMode,
+  type FleetStatus,
+} from './fleetActions.ts';
 import { PANEL_PX } from './panelStyle.ts';
+import { SR_ONLY } from '../../../utils/srOnly.ts';
+import { SelectionBar } from './SelectionBar.tsx';
 import { useMeasuredWidth } from './useMeasuredWidth.ts';
 import { VehicleDetails } from './VehicleDetails.tsx';
 import { VehicleFullView } from './VehicleFullView.tsx';
 import { CONTRACTS, FLEETS, VEHICLES } from './views.tsx';
-import type { ContractRow, FleetRow, RegisterRow } from '../registerData.ts';
+import type { ContractRow, FleetRow, RegisterFleet, RegisterRow } from '../registerData.ts';
 import { P } from '../registerStyle.ts';
 
 // CollectionShell translates its title by key; the prototype's key lives here, not in the
@@ -71,6 +81,10 @@ const PAGE_SX = {
   // its card, which then scrolled sideways.
   '& .MuiDataGrid-root .MuiDataGrid-cell:not(.MuiDataGrid-cellEmpty), & .MuiDataGrid-root .MuiDataGrid-columnHeader':
     { px: '12px' },
+  // The checkbox column (48 px) has no padding, its box centred, so the header's box lines up
+  // with the rows' and is not cut off at the right edge.
+  '& .MuiDataGrid-root .MuiDataGrid-columnHeaderCheckbox, & .MuiDataGrid-root .MuiDataGrid-cellCheckbox':
+    { px: 0, justifyContent: 'center' },
   // The sketch's checkbox: a 20 px box, 2 px kant-sterk border, ticked in primær.
   '& .MuiDataGrid-root .MuiCheckbox-root': {
     color: P.borderStrong,
@@ -117,6 +131,7 @@ const setParam = (prev: URLSearchParams, key: string, value: string | null) => {
   else p.set(key, value);
   return p;
 };
+const rowIdOf = (r: RegisterRow) => r.id;
 const isView = (v: string | null): v is View => v === 'fleets' || v === 'contractual';
 
 /** What the page shows around each view: its tab, subtitle, main action and empty text. */
@@ -151,6 +166,8 @@ export interface RegisterLandingProps {
   contracts: ContractRow[];
   loading?: boolean;
   error?: string | null;
+  /** Kjøretøy rows ticked from the start, by id: a story's starting point (sketch 12). */
+  selectedIds?: string[];
 }
 
 /**
@@ -161,21 +178,60 @@ export interface RegisterLandingProps {
  * @returns {JSX.Element} the page
  */
 export function RegisterLanding({
-  vehicles,
+  vehicles: givenVehicles,
   fleets,
   contracts,
   loading = false,
   error = null,
+  selectedIds,
 }: RegisterLandingProps) {
   const [params, setParams] = useSearchParams();
   const raw = params.get(VIEW_PARAM);
   const view: View = isView(raw) ? raw : 'vehicles';
+
+  // The vehicles as the prototype changes them (sketches 12, 12b): kept here, lost on reload.
+  // New ones given (a story's controls): those, and the changes go.
+  const [vehicles, setVehicles] = useState(givenVehicles);
+  const [given, setGiven] = useState(givenVehicles);
+  if (given !== givenVehicles) {
+    setGiven(givenVehicles);
+    setVehicles(givenVehicles);
+  }
+  const fleetSizes = useMemo(() => fleetCounts(vehicles), [vehicles]);
+  // The last change, until the next one, with its Undo (sketch 12c).
+  const [status, setStatus] = useState<FleetStatus | null>(null);
+  const statusSeq = useRef(0);
+  const announce = (next: Omit<FleetStatus, 'id'>) =>
+    setStatus({ ...next, id: ++statusSeq.current });
+  const changeFleetsOf = (
+    mode: FleetMode,
+    chosen: readonly RegisterRow[],
+    fleets: RegisterFleet[],
+    where: FleetStatus['where'],
+    focus?: FleetStatus['focus']
+  ) => {
+    const change = changeFleets(mode, vehicles, chosen, fleets);
+    const about = where === 'table' ? selectionKey(chosen) : undefined;
+    setVehicles(change.next);
+    announce({
+      text: change.text,
+      where,
+      about,
+      focus,
+      undo: () => {
+        setVehicles(now => restoreRows(now, change.before));
+        announce({ text: 'Endringen er angret.', where, about, focus: 'text' });
+      },
+    });
+  };
   // A new history entry per view, so Back returns to the view before. A new view closes the
   // panel: the open row belongs to the view it was opened in.
-  const show = (next: View) =>
+  const show = (next: View) => {
+    setStatus(null);
     setParams(prev =>
       setParam(setParam(prev, VIEW_PARAM, next === 'vehicles' ? null : next), ID_PARAM, null)
     );
+  };
 
   // The details panel (sketch 10), for vehicles so far.
   const openId = view === 'vehicles' ? params.get(ID_PARAM) : null;
@@ -183,7 +239,10 @@ export function RegisterLanding({
   const setOpenId = useCallback(
     (id: string | null) => {
       // The open row again: no second, identical history entry for Back to step through.
-      if (id !== openId) setParams(prev => setParam(prev, ID_PARAM, id));
+      if (id === openId) return;
+      // The panel's message was about the vehicle it showed.
+      setStatus(s => (s?.where === 'panel' ? null : s));
+      setParams(prev => setParam(prev, ID_PARAM, id));
     },
     [openId, setParams]
   );
@@ -284,6 +343,12 @@ export function RegisterLanding({
 
   return (
     <RowOpenContext.Provider value={rowOpen}>
+      {/* The page's one status region, always there, so a new message is read out
+          (WCAG 4.1.3); what is shown sits where the change was made. Before the row of list
+          and panel, so it takes no room in it. */}
+      <Box role="status" sx={SR_ONLY}>
+        {status?.text}
+      </Box>
       {/* Not stretched to the page's height: then the list would scroll inside itself. The
           page scrolls as a whole, and the panel stays in view while it does. */}
       <Box ref={wrap} sx={{ display: 'flex', alignItems: 'flex-start' }}>
@@ -333,6 +398,27 @@ export function RegisterLanding({
                   onWidth={setTableWidth}
                   open={vehicleOpen}
                   panelOpen={panelOpen && sideBySide}
+                  selection={{
+                    rowId: rowIdOf,
+                    initial: selectedIds,
+                    bar: (selected, clear) => (
+                      <SelectionBar
+                        selected={selected}
+                        counts={fleetSizes}
+                        // Only beside the rows it is about: tick others, and it goes.
+                        status={
+                          status?.where === 'table' && status.about === selectionKey(selected)
+                            ? status
+                            : null
+                        }
+                        onChange={(mode, fleets) => changeFleetsOf(mode, selected, fleets, 'table')}
+                        onClear={() => {
+                          setStatus(null);
+                          clear();
+                        }}
+                      />
+                    ),
+                  }}
                 />
               )}
               {view === 'fleets' && (
@@ -351,6 +437,11 @@ export function RegisterLanding({
             modelCount={vehicles.filter(v => v.model.id === openVehicle.model.id).length}
             onClose={() => setOpenId(null)}
             fullWidth={!sideBySide}
+            counts={fleetSizes}
+            status={status?.where === 'panel' ? status : null}
+            onChange={(mode, fleets, focus) =>
+              changeFleetsOf(mode, [openVehicle], fleets, 'panel', focus)
+            }
           />
         )}
       </Box>

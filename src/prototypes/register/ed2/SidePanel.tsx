@@ -168,7 +168,11 @@ export function SidePanel({
         )}
       </Stack>
       {actions && (
-        <Stack direction="row" sx={{ gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+        // Positioned: a button's panel (Legg i flåte) opens from this row's left edge.
+        <Stack
+          direction="row"
+          sx={{ gap: '12px', alignItems: 'center', flexWrap: 'wrap', position: 'relative' }}
+        >
           {actions}
         </Stack>
       )}

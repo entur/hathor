@@ -84,6 +84,15 @@ const TBG: RegisterFleet = {
   contract: 'Avtale AVT-2023-071',
   detail: 'Avtale AVT-2023-071 · ingen kontraktsflåte koblet ennå',
 };
+/** A fleet with an agreement that nothing is in yet (sketch 12). */
+const KRR: RegisterFleet = {
+  name: 'Kristiansand regionbuss',
+  contract: 'Avtale AVT-2025-115',
+  detail: 'Avtale AVT-2025-115 · ingen kontraktsflåte koblet ennå',
+};
+/** The operator's own fleets, the ones vehicles can be put in (sketch 12). Contract fleets
+ *  hold requirements, not vehicles, so they are not here. */
+export const OWN_FLEETS: readonly RegisterFleet[] = [KRS, KRR, RESERVE, TBG];
 // 0, 1 or 2 fleets, in a repeating pattern, as the sketch shows.
 const FLEET_SETS: RegisterFleet[][] = [[KRS], [KRS, RESERVE], [KRS], [], [RESERVE], [TBG], []];
 const DATES = ['2026-11-10', '2026-11-09', '2026-11-03', '2026-09-12', '2026-08-28'];
@@ -111,7 +120,7 @@ export const REGISTER_ROWS: RegisterRow[] = Array.from({ length: 40 }, (_, i) =>
 
 /** The Kjøretøy view's filter choices (sketch 01). */
 export const VEHICLE_FILTER_OPTIONS = {
-  fleet: [KRS.name, RESERVE.name, TBG.name],
+  fleet: OWN_FLEETS.map(f => f.name),
   model: MODELS.map(m => m.name),
   owner: OWNERS,
 };
@@ -288,3 +297,10 @@ export const contractFields = {
   changed: { kind: 'date', path: ['changed'] },
 } satisfies Record<string, FieldSpec>;
 export type ContractField = keyof typeof contractFields;
+
+/** The row with other fleets: `fleetList` (what search and the filter read) follows. */
+export const withFleets = (row: RegisterRow, fleets: RegisterFleet[]): RegisterRow => ({
+  ...row,
+  fleets,
+  fleetList: fleets.map(f => f.name),
+});

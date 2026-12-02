@@ -59,6 +59,50 @@ export const VehicleDetailsWithSideNav: Story = {
   parameters: { search: '?id=NMR:Vehicle:5132' },
 };
 
+/** Three vehicles ticked, as sketch 12: two in no fleet, one in Reserve Agder. */
+const SKETCH_12_IDS = ['NMR:Vehicle:5134', 'NMR:Vehicle:5137', 'NMR:Vehicle:5135'];
+
+/**
+ * Rows ticked (sketch 12): the bar over the table says how many and what can be done to them —
+ * Legg i flåte, Fjern fra flåte, Endre and Eksporter (the last two do nothing yet), Fjern valg.
+ */
+export const SelectedRows: Story = {
+  args: { selectedIds: SKETCH_12_IDS },
+  parameters: { sideNav: false },
+};
+
+/** "Legg i flåte" open (sketch 12): the own fleets as checkboxes, Reserve Agder ticked. The
+ *  button says where they go; a vehicle already in a fleet stays as it is. */
+export const AddToFleet: Story = {
+  ...SelectedRows,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Legg i flåte' }));
+    await userEvent.click(canvas.getByRole('checkbox', { name: /Reserve Agder/ }));
+  },
+};
+
+/** "Fjern fra flåte" open (sketch 12b): only the fleets the ticked vehicles are in; with one,
+ *  it is ticked already. */
+export const RemoveFromFleet: Story = {
+  ...SelectedRows,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Fjern fra flåte' }));
+  },
+};
+
+/**
+ * Removed, with Undo (sketch 12c). Not the sketch's toast, which goes away by itself before a
+ * keyboard or screen reader user reaches Undo (WCAG 2.2.1): the message stays in the bar until
+ * the next change, and is read out (WCAG 4.1.3).
+ */
+export const RemovedWithUndo: Story = {
+  ...SelectedRows,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Fjern fra flåte' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Fjern fra Reserve Agder' }));
+  },
+};
+
 /** Without the side navigation: the sketch's full width. */
 export const WithoutSideNav: Story = { parameters: { sideNav: false } };
 
