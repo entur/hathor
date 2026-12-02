@@ -39,7 +39,7 @@
     "@base-ui/react": "^1.9.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
-    "@entur/iteru-3dbus": "^0.3.1",
+    "@entur/iteru-3dbus": "^0.6.0",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@mui/utils": "^9.5.0",
@@ -56,33 +56,33 @@
     "papaparse": "^5.7.1",
     "react": "^19.1.0",
     "react-dom": "^19.3.1",
-    "react-i18next": "^15.5.2",
+    "react-i18next": "^18.0.3",
     "react-oidc-context": "^3.3.0",
     "react-router-dom": "^7.18.7",
-    "three": "^0.180.0"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.2.1",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "1.60.0",
+    "@playwright/test": "1.65.1",
     "@storybook/addon-a11y": "^10.6.9",
     "@storybook/addon-docs": "^10.6.9",
-    "@storybook/addon-mcp": "^0.6.0",
+    "@storybook/addon-mcp": "^10.6.9",
     "@storybook/addon-vitest": "^10.6.9",
     "@storybook/react-vite": "^10.6.9",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^22.15.12",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "@vitest/browser-playwright": "^4.1.11",
-    "@vitest/coverage-v8": "^4.1.11",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.15.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.0.1",
     "lint-staged": "^17.6.2",
     "ncp": "^2.0.0",
     "playwright": "1.65.1",
@@ -91,10 +91,10 @@
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^8.3.8",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "overrides": {
-    "@vitest/mocker": "4.1.11",
-    "@vitest/browser": "4.1.11"
+    "@vitest/mocker": "5.1.2",
+    "@vitest/browser": "5.1.2"
   }
 }

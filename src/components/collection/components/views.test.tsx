@@ -146,7 +146,7 @@ describe('CardsView', () => {
       expect(getComputedStyle(area).overflow).toBe('hidden');
       const media = getComputedStyle(area.querySelector('[data-card-media]')!);
       // Its own 16:10 at the card's width, on the bottom edge — not stretched to the area.
-      expect(media.getPropertyValue('aspect-ratio')).toBe('16/10');
+      expect(media.getPropertyValue('aspect-ratio')).toBe('16 / 10');
       expect(media.bottom).toBe('0px');
     }
   });
@@ -154,7 +154,7 @@ describe('CardsView', () => {
   it("sizes a card's picture area by the picture's shape when no height is reserved", () => {
     renderCards(ROWS, { media: () => null });
     const area = getComputedStyle(screen.getAllByRole('listitem')[0].firstElementChild!);
-    expect(area.getPropertyValue('aspect-ratio')).toBe('16/10');
+    expect(area.getPropertyValue('aspect-ratio')).toBe('16 / 10');
     expect(area.height).not.toMatch(/px$/); // no height reserved
   });
 
