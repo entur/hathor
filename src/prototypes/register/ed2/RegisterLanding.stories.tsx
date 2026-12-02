@@ -44,6 +44,21 @@ export const Fleets: Story = { parameters: { search: '?view=fleets' } };
 /** Kontraktskjøretøy (sketch 17), opened at `?view=contractual`. */
 export const ContractualVehicles: Story = { parameters: { search: '?view=contractual' } };
 
+/**
+ * Kjøretøy with a vehicle's details open (sketch 10), at `?id=…`. Without the side navigation,
+ * as the sketch: the panel beside the table. Open another by its Reg.nr. or a click on its row;
+ * Close, Escape or Back closes it and focus returns to the row.
+ */
+export const VehicleDetails: Story = {
+  parameters: { sideNav: false, search: '?id=NMR:Vehicle:5132' },
+};
+
+/** The same with the side navigation: below about 1560 px there is no room for both, so the
+ *  panel takes the list's place, with a way back (WCAG 1.4.10). */
+export const VehicleDetailsWithSideNav: Story = {
+  parameters: { search: '?id=NMR:Vehicle:5132' },
+};
+
 /** Without the side navigation: the sketch's full width. */
 export const WithoutSideNav: Story = { parameters: { sideNav: false } };
 

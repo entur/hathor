@@ -2,9 +2,40 @@
  *  "Koblet til" and "Brukes i". Components only, so fast refresh keeps working. */
 import { Box, ButtonBase, Stack, Typography } from '@mui/material';
 import LinkIcon from '@mui/icons-material/Link';
-import { CAN_HOVER } from '../../../theme/createThemeFromConfig.ts';
+import { CAN_HOVER, ring } from '../../../theme/createThemeFromConfig.ts';
 import type { ContractRow, FleetRow } from '../registerData.ts';
 import { P } from '../registerStyle.ts';
+import { useRowOpen } from './rowOpen.ts';
+
+/**
+ * The row's way into its details panel (sketch 10): the registration number as a button, so
+ * the panel opens by keyboard too, not only by clicking the row (Aksel Table: a row click
+ * alone is not keyboard accessible). Its name holds the visible text (WCAG 2.5.3);
+ * `aria-expanded` says whether its panel is open.
+ */
+export function OpenRowButton({ id, text }: { id: string; text: string }) {
+  const rowOpen = useRowOpen();
+  if (!rowOpen) return text;
+  const isOpen = rowOpen.openId === id;
+  return (
+    <ButtonBase
+      data-open-id={id}
+      aria-label={`Vis detaljer for ${text}`}
+      aria-expanded={isOpen}
+      aria-controls={isOpen ? rowOpen.panelId : undefined}
+      onClick={() => rowOpen.open(id)}
+      sx={{
+        font: 'inherit',
+        color: 'inherit',
+        borderRadius: '2px',
+        '&.Mui-focusVisible': ring(P.text, 2),
+        [CAN_HOVER]: { '&:hover': { textDecoration: 'underline' } },
+      }}
+    >
+      {text}
+    </ButtonBase>
+  );
+}
 
 /** One line, centred in the row like the two-line cells. */
 export function CentredText({

@@ -1,0 +1,178 @@
+/**
+ * The register's details panel (sketch 10): a non-modal column beside the table, not a dialog.
+ * The table stays usable; keyboard focus moves freely between the two (Aksel's Dialog drawer
+ * traps focus, so it is not used here). An `<aside>` named by its heading: the complementary
+ * landmark (WAI-ARIA APG, Landmark Regions).
+ *
+ * Focus: moves to the heading when the panel opens or shows another record (WCAG 2.4.3); Close
+ * and Escape hand back to the page, which returns focus to the row that opened it.
+ */
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { ButtonBase, IconButton, Stack, Typography } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+import { APP_HEADER_HEIGHT_PX } from '../../../components/Menu.tsx';
+import { P } from '../registerStyle.ts';
+import { PANEL_LINK_SX, PANEL_PX } from './panelStyle.ts';
+
+/** A section's small heading (sketch: "KJØRETØY"): written as a word, shown in capitals, so a
+ *  screen reader reads the word, not letters. */
+export function PanelSection({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <Stack component="section" aria-labelledby={id} sx={{ gap: '12px', width: '100%' }}>
+      <Typography
+        id={id}
+        component="h3"
+        sx={{
+          fontSize: 12,
+          lineHeight: '17px',
+          fontWeight: 500,
+          color: P.textSubdued,
+          textTransform: 'uppercase',
+        }}
+      >
+        {title}
+      </Typography>
+      {children}
+    </Stack>
+  );
+}
+
+export interface SidePanelProps {
+  /** The element id, for the open button's `aria-controls`. */
+  id: string;
+  title: string;
+  subtitle?: string;
+  /** The small third line (the record's NMR-ID). */
+  meta?: string;
+  /** The buttons and links under the title. */
+  actions?: ReactNode;
+  children: ReactNode;
+  onClose: () => void;
+  /** Narrow screens: the panel takes the page's place, with a way back to the list. */
+  fullWidth: boolean;
+}
+
+/**
+ * The panel frame: title block, close, actions and sections.
+ *
+ * @param {SidePanelProps} props what the panel shows, and how it closes
+ * @returns {JSX.Element} the panel
+ */
+export function SidePanel({
+  id,
+  title,
+  subtitle,
+  meta,
+  actions,
+  children,
+  onClose,
+  fullWidth,
+}: SidePanelProps) {
+  const headingId = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  // A new record (or the first): the heading takes focus, so a screen reader starts there.
+  useEffect(() => heading.current?.focus(), [title]);
+
+  return (
+    <Stack
+      component="aside"
+      id={id}
+      aria-labelledby={headingId}
+      onKeyDown={e => {
+        if (e.key === 'Escape' && !e.defaultPrevented) {
+          e.preventDefault();
+          onClose();
+        }
+      }}
+      sx={{
+        gap: '24px',
+        pt: '24px',
+        pb: '32px',
+        px: '28px',
+        bgcolor: P.surface,
+        color: P.text,
+        // Regular text, as the sketch; the page around it is Medium.
+        fontWeight: 400,
+        ...(fullWidth
+          ? {
+              flex: 1,
+              minWidth: 0,
+              // Lines short enough to read on a wide screen with the side navigation.
+              maxWidth: 720,
+              border: `1px solid ${P.borderLight}`,
+              borderRadius: '8px',
+            }
+          : {
+              width: PANEL_PX,
+              flexShrink: 0,
+              borderLeft: `1px solid ${P.borderLight}`,
+              // From the header to the screen's foot at its right edge, and there while the page
+              // scrolls. The page keeps room for it, so it never covers the list (WCAG 2.4.11).
+              position: 'fixed',
+              top: APP_HEADER_HEIGHT_PX,
+              right: 0,
+              bottom: 0,
+              zIndex: 1,
+              // Only when its content is taller than the screen: a fixed panel cannot grow
+              // the page, so it scrolls on its own then.
+              overflowY: 'auto',
+            }),
+      }}
+    >
+      {fullWidth && (
+        <ButtonBase onClick={onClose} sx={{ ...PANEL_LINK_SX, alignSelf: 'flex-start' }}>
+          ← Tilbake til listen
+        </ButtonBase>
+      )}
+      <Stack direction="row" sx={{ gap: '12px', alignItems: 'flex-start' }}>
+        <Stack sx={{ gap: '2px', flex: 1, minWidth: 0 }}>
+          <Typography
+            ref={heading}
+            id={headingId}
+            component="h2"
+            tabIndex={-1}
+            sx={{
+              fontSize: 22,
+              lineHeight: '32px',
+              fontWeight: 600,
+              color: P.text,
+              // Focus lands here only to start the reader at the title; a heading is not a
+              // control, so no ring (WCAG 2.4.7 asks it of the controls).
+              '&:focus': { outline: 'none' },
+            }}
+          >
+            {title}
+          </Typography>
+          {subtitle && (
+            <Typography sx={{ fontSize: 14, lineHeight: '20px', color: P.textSubdued }}>
+              {subtitle}
+            </Typography>
+          )}
+          {meta && (
+            <Typography
+              sx={{ fontSize: 12, lineHeight: '17px', fontWeight: 500, color: P.textSubdued }}
+            >
+              {meta}
+            </Typography>
+          )}
+        </Stack>
+        {!fullWidth && (
+          <IconButton
+            onClick={onClose}
+            aria-label="Lukk detaljene"
+            sx={{ color: P.textSubdued, mt: '-6px', mr: '-8px' }}
+          >
+            <CloseIcon sx={{ fontSize: 20 }} />
+          </IconButton>
+        )}
+      </Stack>
+      {actions && (
+        <Stack direction="row" sx={{ gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+          {actions}
+        </Stack>
+      )}
+      {children}
+    </Stack>
+  );
+}

@@ -8,6 +8,7 @@ import {
   CentredText,
   KindBadge,
   LinkCell,
+  OpenRowButton,
   RequirementsCell,
   TwoLines,
   UsedInCell,
@@ -28,12 +29,11 @@ import {
   type ContractRow,
   type FleetField,
   type FleetRow,
+  norwegianDate,
   type RegisterField,
   type RegisterRow,
 } from '../registerData.ts';
 
-/** ISO date → 10.11.2026, the Norwegian format. Sort still reads the ISO value. */
-const norwegianDate = (iso: string) => iso.split('-').reverse().join('.');
 const modeText = (mode: TransportMode) => i18next.t(transportModeLabelKey(mode));
 const uniq = (values: readonly string[]) => [...new Set(values)];
 
@@ -67,7 +67,12 @@ export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
   Collection: createEntityCollection(registerFields),
   columns: [
     { field: 'nmrId', label: 'NMR-ID' },
-    { field: 'registrationNumber', label: 'Reg.nr.' },
+    {
+      field: 'registrationNumber',
+      label: 'Reg.nr.',
+      // Opens the details panel (sketch 10).
+      render: r => <OpenRowButton id={r.id} text={r.registrationNumber} />,
+    },
     { field: 'operationalNumber', label: 'Driftsnr.' },
     { field: 'model', label: 'Modell' },
     { field: 'modelId', label: 'Modell-ID' },
@@ -164,6 +169,14 @@ export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
     },
   ],
   rowTitle: r => r.registrationNumber,
+  // Sketch 10: with the panel open, the columns step aside that do not fit, those the panel
+  // shows itself first (Modell-ID, transport mode, owner). At 1440 px all four go, as the
+  // sketch; Modell widens and Flåter fills what is left. A filter in use stays.
+  panel: {
+    hides: ['modelId', 'transportMode', 'owner', 'changed'],
+    grows: 'fleetList',
+    widths: { model: 260 },
+  },
 };
 
 // ─── Flåter (sketch 02) ───────────────────────────────────────────────────────────────────

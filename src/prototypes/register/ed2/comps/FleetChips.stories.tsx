@@ -3,8 +3,12 @@ import { Box, Stack } from '@mui/material';
 import { FleetBadge, FleetChips } from '../FleetChips.tsx';
 import { P } from '../../registerStyle.ts';
 
-const KRS = { name: 'Kristiansand bybuss', contract: 'Avtale AVT-2025-114' };
-const RESERVE = { name: 'Reserve Agder' };
+const KRS = {
+  name: 'Kristiansand bybuss',
+  contract: 'Avtale AVT-2025-114',
+  detail: 'Avtale AVT-2025-114 · koblet til kontraktsflåten Bybuss Kristiansand',
+};
+const RESERVE = { name: 'Reserve Agder', detail: 'Lokal flåte – ingen avtale' };
 
 /** The fleet cell of the register table: badges, and a "+N" button that opens the white box. */
 const meta: Meta<typeof FleetChips> = {

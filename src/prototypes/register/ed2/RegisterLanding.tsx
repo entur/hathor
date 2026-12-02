@@ -10,12 +10,17 @@
  * moves between views. Each view is a {@link RegisterTable} with its config from `views.tsx`.
  * The page is as wide as the shown view's table and centred on the screen.
  */
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import i18next from 'i18next';
 import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
-import { useSearchParams } from 'react-router-dom';
+import { useMatch, useSearchParams } from 'react-router-dom';
 import CollectionShell from '../../../pages/shell/CollectionShell.tsx';
 import { RegisterTable } from './RegisterTable.tsx';
+import { openButtonSelector, RowOpenContext, type RowOpen } from './rowOpen.ts';
+import { PANEL_PX } from './panelStyle.ts';
+import { useMeasuredWidth } from './useMeasuredWidth.ts';
+import { VehicleDetails } from './VehicleDetails.tsx';
+import { VehicleFullView } from './VehicleFullView.tsx';
 import { CONTRACTS, FLEETS, VEHICLES } from './views.tsx';
 import type { ContractRow, FleetRow, RegisterRow } from '../registerData.ts';
 import { P } from '../registerStyle.ts';
@@ -62,9 +67,10 @@ const PAGE_SX = {
   '& .MuiDataGrid-columnSeparator': { display: 'none !important' },
   '& .MuiDataGrid-columnHeaderTitle': { color: P.textSubdued, fontWeight: 500 },
   // Through the grid root: the grid's own padding rule outranks a plain one.
-  '& .MuiDataGrid-root .MuiDataGrid-cell, & .MuiDataGrid-root .MuiDataGrid-columnHeader': {
-    px: '12px',
-  },
+  // Not the empty filler cell after the last column: padded, it made the row 24 px wider than
+  // its card, which then scrolled sideways.
+  '& .MuiDataGrid-root .MuiDataGrid-cell:not(.MuiDataGrid-cellEmpty), & .MuiDataGrid-root .MuiDataGrid-columnHeader':
+    { px: '12px' },
   // The sketch's checkbox: a 20 px box, 2 px kant-sterk border, ticked in primær.
   '& .MuiDataGrid-root .MuiCheckbox-root': {
     color: P.borderStrong,
@@ -98,6 +104,19 @@ const SEGMENT_SX = {
 
 type View = 'vehicles' | 'fleets' | 'contractual';
 const VIEW_PARAM = 'view';
+/** The open row, in the address: a shared link opens the same panel, Back closes it. */
+const ID_PARAM = 'id';
+const PANEL_ID = 'register-details';
+/** Narrower than the panel plus this, and the panel takes the list's place (WCAG 1.4.10). */
+const MIN_LIST_PX = 600;
+/** Side by side when the room holds the panel and a usable list. */
+const fitsSideBySide = (px: number) => px >= PANEL_PX + MIN_LIST_PX;
+const setParam = (prev: URLSearchParams, key: string, value: string | null) => {
+  const p = new URLSearchParams(prev);
+  if (value === null) p.delete(key);
+  else p.set(key, value);
+  return p;
+};
 const isView = (v: string | null): v is View => v === 'fleets' || v === 'contractual';
 
 /** What the page shows around each view: its tab, subtitle, main action and empty text. */
@@ -151,14 +170,60 @@ export function RegisterLanding({
   const [params, setParams] = useSearchParams();
   const raw = params.get(VIEW_PARAM);
   const view: View = isView(raw) ? raw : 'vehicles';
-  // A new history entry per view, so Back returns to the view before.
+  // A new history entry per view, so Back returns to the view before. A new view closes the
+  // panel: the open row belongs to the view it was opened in.
   const show = (next: View) =>
-    setParams(prev => {
-      const p = new URLSearchParams(prev);
-      if (next === 'vehicles') p.delete(VIEW_PARAM);
-      else p.set(VIEW_PARAM, next);
-      return p;
-    });
+    setParams(prev =>
+      setParam(setParam(prev, VIEW_PARAM, next === 'vehicles' ? null : next), ID_PARAM, null)
+    );
+
+  // The details panel (sketch 10), for vehicles so far.
+  const openId = view === 'vehicles' ? params.get(ID_PARAM) : null;
+  const openVehicle = openId ? vehicles.find(v => v.id === openId) : undefined;
+  const setOpenId = useCallback(
+    (id: string | null) => {
+      // The open row again: no second, identical history entry for Back to step through.
+      if (id !== openId) setParams(prev => setParam(prev, ID_PARAM, id));
+    },
+    [openId, setParams]
+  );
+  const rowOpen = useMemo<RowOpen>(
+    () => ({ openId, panelId: PANEL_ID, open: setOpenId }),
+    [openId, setOpenId]
+  );
+  const vehicleOpen = useMemo(
+    () => ({
+      isOpen: (v: RegisterRow) => v.id === openId,
+      onOpen: (v: RegisterRow) => setOpenId(v.id),
+    }),
+    [openId, setOpenId]
+  );
+  // When the panel closes, by Close, Escape or Back, focus goes back to the row that opened it;
+  // if the row is gone from view (another page, filtered away), to the chosen view's segment,
+  // so focus never falls to the page's start (WCAG 2.4.3).
+  const lastOpen = useRef<string | null>(null);
+  const segments = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (openId) {
+      lastOpen.current = openId;
+      return;
+    }
+    const id = lastOpen.current;
+    lastOpen.current = null;
+    if (id)
+      requestAnimationFrame(() =>
+        (
+          document.querySelector<HTMLElement>(openButtonSelector(id)) ??
+          segments.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
+        )?.focus()
+      );
+  }, [openId]);
+
+  // Side by side when there is room for both; otherwise the panel takes the list's place.
+  const fullView = useMatch('/register/kjoretoy/:id');
+  const wrap = useRef<HTMLDivElement>(null);
+  const sideBySide = useMeasuredWidth(wrap, fitsSideBySide, Boolean(fullView));
+  const panelOpen = Boolean(openVehicle);
 
   const counts: Record<View, number> = {
     vehicles: vehicles.length,
@@ -185,6 +250,22 @@ export function RegisterLanding({
     ],
     [pageWidth]
   );
+  // With the panel beside it the page fills the room left, from the left edge.
+  const listSx = useMemo(() => {
+    if (!panelOpen) return [...pageSx, { flex: 1, minWidth: 0 }];
+    if (!sideBySide) return { display: 'none' };
+    return [
+      PAGE_SX,
+      {
+        flex: 1,
+        minWidth: 0,
+        // The sketch's 32 px page margin beside the panel, not the 48 of the page alone, so
+        // the table's columns fit; on the right, room for the panel fixed to the screen's edge.
+        ml: 'calc(32px - var(--page-inline-pad, 0px))',
+        mr: `calc(${PANEL_PX + 32}px - var(--page-inline-pad, 0px))`,
+      },
+    ];
+  }, [panelOpen, sideBySide, pageSx]);
 
   const actions = (
     <Stack direction="row" sx={{ gap: 1.5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -198,56 +279,81 @@ export function RegisterLanding({
     </Stack>
   );
 
+  if (fullView)
+    return <VehicleFullView vehicle={vehicles.find(v => v.id === fullView.params.id)} />;
+
   return (
-    <Box sx={pageSx}>
-      <CollectionShell
-        titleKey={TITLE_KEY}
-        subtitle={page.subtitle(count)}
-        loading={loading}
-        error={error}
-        actions={actions}
-        empty={
-          count === 0 ? (
-            <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
-              <Typography sx={{ color: P.textSubdued }}>{page.empty}</Typography>
-              {actions}
+    <RowOpenContext.Provider value={rowOpen}>
+      {/* Not stretched to the page's height: then the list would scroll inside itself. The
+          page scrolls as a whole, and the panel stays in view while it does. */}
+      <Box ref={wrap} sx={{ display: 'flex', alignItems: 'flex-start' }}>
+        <Box sx={listSx}>
+          <CollectionShell
+            titleKey={TITLE_KEY}
+            subtitle={page.subtitle(count)}
+            loading={loading}
+            error={error}
+            actions={actions}
+            empty={
+              count === 0 ? (
+                <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+                  <Typography sx={{ color: P.textSubdued }}>{page.empty}</Typography>
+                  {actions}
+                </Stack>
+              ) : undefined
+            }
+          >
+            <Stack sx={{ gap: '20px', flexGrow: 1, minHeight: 0 }}>
+              <Box>
+                <ToggleButtonGroup
+                  ref={segments}
+                  exclusive
+                  value={view}
+                  onChange={(_e, next: View | null) => next && show(next)}
+                  aria-label="Vis i registeret"
+                  sx={SEGMENT_SX}
+                >
+                  {(Object.keys(VIEW_PAGE) as View[]).map(v => (
+                    <ToggleButton key={v} value={v}>
+                      {VIEW_PAGE[v].label}
+                      <Box
+                        component="span"
+                        sx={{ ml: '6px', color: P.textSubdued, fontSize: 12, fontWeight: 500 }}
+                      >
+                        {counts[v]}
+                      </Box>
+                    </ToggleButton>
+                  ))}
+                </ToggleButtonGroup>
+              </Box>
+              {view === 'vehicles' && (
+                <RegisterTable
+                  config={VEHICLES}
+                  rows={vehicles}
+                  onWidth={setTableWidth}
+                  open={vehicleOpen}
+                  panelOpen={panelOpen && sideBySide}
+                />
+              )}
+              {view === 'fleets' && (
+                <RegisterTable config={FLEETS} rows={fleets} onWidth={setTableWidth} />
+              )}
+              {view === 'contractual' && (
+                <RegisterTable config={CONTRACTS} rows={contracts} onWidth={setTableWidth} />
+              )}
             </Stack>
-          ) : undefined
-        }
-      >
-        <Stack sx={{ gap: '20px', flexGrow: 1, minHeight: 0 }}>
-          <Box>
-            <ToggleButtonGroup
-              exclusive
-              value={view}
-              onChange={(_e, next: View | null) => next && show(next)}
-              aria-label="Vis i registeret"
-              sx={SEGMENT_SX}
-            >
-              {(Object.keys(VIEW_PAGE) as View[]).map(v => (
-                <ToggleButton key={v} value={v}>
-                  {VIEW_PAGE[v].label}
-                  <Box
-                    component="span"
-                    sx={{ ml: '6px', color: P.textSubdued, fontSize: 12, fontWeight: 500 }}
-                  >
-                    {counts[v]}
-                  </Box>
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </Box>
-          {view === 'vehicles' && (
-            <RegisterTable config={VEHICLES} rows={vehicles} onWidth={setTableWidth} />
-          )}
-          {view === 'fleets' && (
-            <RegisterTable config={FLEETS} rows={fleets} onWidth={setTableWidth} />
-          )}
-          {view === 'contractual' && (
-            <RegisterTable config={CONTRACTS} rows={contracts} onWidth={setTableWidth} />
-          )}
-        </Stack>
-      </CollectionShell>
-    </Box>
+          </CollectionShell>
+        </Box>
+        {openVehicle && (
+          <VehicleDetails
+            id={PANEL_ID}
+            vehicle={openVehicle}
+            modelCount={vehicles.filter(v => v.model.id === openVehicle.model.id).length}
+            onClose={() => setOpenId(null)}
+            fullWidth={!sideBySide}
+          />
+        )}
+      </Box>
+    </RowOpenContext.Provider>
   );
 }
