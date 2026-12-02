@@ -69,7 +69,7 @@ jobs:
     # install` browser-download that hung and cancelled every run at the
     # 60-min timeout. Bumping playwright means bumping this tag in lockstep.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
       # Firefox/WebKit sandbox via user namespaces (clone()), which the default
       # container seccomp profile blocks → "CanCreateUserNamespace EPERM".
       # Relax seccomp so Firefox can launch; Chromium is unaffected.
