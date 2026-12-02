@@ -22,6 +22,7 @@ export const P = {
   borderStrong: FIELD_BORDER, // farge/kant-sterk: checkboxes, field border
   primaryWeak: HOVER_FILL, // farge/primær-svak: fleet chips, the Flåte badge
   contractWeak: '#fff4db', // farge/advarsel-svak: the Kontraktsflåte badge (sketch 02)
+  success: '#1a8e60', // the status dot "Oppfyller kravene" (sketch 10)
   chipRadius: 16, // radius/brikke
   controlRadius: BUTTON_RADIUS_PX, // radius/kontroll
   controlRadiusSmall: BUTTON_RADIUS_SMALL_PX, // radius/kontroll-liten

@@ -6,10 +6,17 @@
 import type { FieldSpec } from '../../components/collection/index.ts';
 import type { TransportMode } from '../../data/netex/transportMode.ts';
 
+/** An ISO date as Norwegians write it: 2026-11-09 → 09.11.2026. */
+export const norwegianDate = (iso: string) => iso.split('-').reverse().join('.');
+
 /** A fleet a vehicle is in; `contract` is the agreement it serves, if any. */
 export interface RegisterFleet {
   name: string;
   contract?: string;
+  /** The line under the fleet in the details panel (sketch 10): agreement and link. */
+  detail: string;
+  /** Set when the fleet has an agreement whose requirements the vehicle meets. */
+  meetsRequirements?: boolean;
 }
 
 /** One row of the register: a vehicle, its model and its fleets. */
@@ -20,7 +27,7 @@ export interface RegisterRow {
   nmrId: string;
   registrationNumber: string;
   operationalNumber: string;
-  model: { id: string; name: string };
+  model: RegisterModel;
   transportMode: TransportMode;
   owner: string;
   fleets: RegisterFleet[];
@@ -33,16 +40,50 @@ export interface RegisterRow {
   changed: string;
 }
 
-const MODELS = [
-  { id: 'NMR:VehicleType:2', name: 'Volvo 8900 LE' },
-  { id: 'NMR:VehicleType:5', name: 'Solaris Urbino 12 electric' },
-  { id: 'NMR:VehicleType:7', name: "MAN Lion's City 12 E" },
-  { id: 'NMR:VehicleType:9', name: 'Scania Citywide LF' },
+/** A model: what its vehicles share. `summary` is the details panel's one-line description. */
+export interface RegisterModel {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+const MODELS: RegisterModel[] = [
+  {
+    id: 'NMR:VehicleType:2',
+    name: 'Volvo 8900 LE',
+    summary:
+      'Buss · 12,0 m · Lavgulv · Forbrenningsmotor, HVO · Euro VI · 45 sitte- og 40 ståplasser',
+  },
+  {
+    id: 'NMR:VehicleType:5',
+    name: 'Solaris Urbino 12 electric',
+    summary: 'Buss · 12,0 m · Lavgulv · Elektrisk · 33 sitte- og 52 ståplasser',
+  },
+  {
+    id: 'NMR:VehicleType:7',
+    name: "MAN Lion's City 12 E",
+    summary: 'Buss · 12,2 m · Lavgulv · Elektrisk · 37 sitte- og 51 ståplasser',
+  },
+  {
+    id: 'NMR:VehicleType:9',
+    name: 'Scania Citywide LF',
+    summary:
+      'Buss · 12,0 m · Lavgulv · Forbrenningsmotor, biogass · Euro VI · 41 sitte- og 45 ståplasser',
+  },
 ];
 const OWNERS = ['Vy Buss AS', 'Tide Buss AS', 'Boreal Buss AS'];
-const KRS: RegisterFleet = { name: 'Kristiansand bybuss', contract: 'Avtale AVT-2025-114' };
-const RESERVE: RegisterFleet = { name: 'Reserve Agder' };
-const TBG: RegisterFleet = { name: 'Tønsberg by', contract: 'Avtale AVT-2023-071' };
+const KRS: RegisterFleet = {
+  name: 'Kristiansand bybuss',
+  contract: 'Avtale AVT-2025-114',
+  detail: 'Avtale AVT-2025-114 · koblet til kontraktsflåten Bybuss Kristiansand',
+  meetsRequirements: true,
+};
+const RESERVE: RegisterFleet = { name: 'Reserve Agder', detail: 'Lokal flåte – ingen avtale' };
+const TBG: RegisterFleet = {
+  name: 'Tønsberg by',
+  contract: 'Avtale AVT-2023-071',
+  detail: 'Avtale AVT-2023-071 · ingen kontraktsflåte koblet ennå',
+};
 // 0, 1 or 2 fleets, in a repeating pattern, as the sketch shows.
 const FLEET_SETS: RegisterFleet[][] = [[KRS], [KRS, RESERVE], [KRS], [], [RESERVE], [TBG], []];
 const DATES = ['2026-11-10', '2026-11-09', '2026-11-03', '2026-09-12', '2026-08-28'];

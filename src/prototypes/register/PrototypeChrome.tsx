@@ -1,18 +1,17 @@
 import type { ReactNode } from 'react';
 import type { Decorator } from '@storybook/react-vite';
-import { Box, Toolbar } from '@mui/material';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Box, Container, Toolbar } from '@mui/material';
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import i18n from '../../i18n';
 import '../../index.css'; // main.tsx's global styles: the nav-rail gutter
 import Header, { MAIN_CONTENT_ID } from '../../components/header/Header.tsx';
-import Menu from '../../components/Menu.tsx';
+import Menu, { PAGE_GUTTER_VAR } from '../../components/Menu.tsx';
 import { withAuth } from '../../auth/mockAuth.tsx';
 import { withOrganisations } from '../../contexts/mockOrganisations.tsx';
 import { CustomizationProvider } from '../../contexts/CustomizationContext.tsx';
 import { EditingProvider } from '../../contexts/EditingContext.tsx';
 import { NavRailProvider, NAV_DESKTOP_PX, RAIL_W } from '../../contexts/NavRailContext.tsx';
 import { SessionProvider } from '../../contexts/SessionContext.tsx';
-import PageShell from '../../pages/shell/PageShell.tsx';
 import { P } from './registerStyle.ts';
 
 interface ChromeProps {
@@ -26,7 +25,25 @@ interface ChromeProps {
 }
 
 /**
- * The app's chrome as `App.tsx` draws it — header, side navigation, the page shell — around
+ * The page frame: `PageShell`'s gutters, but no fixed height. The product's shell is as tall
+ * as the screen and its list scrolls inside itself (#278); the register lets the browser
+ * scroll the whole page instead, so nothing scrolls on its own and the details panel can
+ * stay put beside it.
+ */
+function PageFrame() {
+  return (
+    <Container
+      maxWidth={false}
+      // PageShell's gutters, as its variable too: a form page reaches out over them.
+      sx={{ [PAGE_GUTTER_VAR]: { xs: '16px', sm: '24px' }, px: `var(${PAGE_GUTTER_VAR})`, py: 3 }}
+    >
+      <Outlet />
+    </Container>
+  );
+}
+
+/**
+ * The app's chrome as `App.tsx` draws it — header, side navigation, a page frame — around
  * one page, without App's routes, so a prototype page needs no route in the product.
  */
 function PrototypeChrome({ children, sideNav, sketchPadding, search }: ChromeProps) {
@@ -61,13 +78,18 @@ function PrototypeChrome({ children, sideNav, sketchPadding, search }: ChromePro
                     // the screen (MUI Container's own: 16 / 24 px, or the sketch's 48).
                     '--page-inline-pad': { xs: '16px', sm: sketchPadding ? '48px' : '24px' },
                     ...(sketchPadding && {
-                      '& .MuiContainer-root': { pt: '32px', pb: '64px', px: { sm: '48px' } },
+                      // The gutter as PageShell's variable, so the padding and it agree.
+                      '& .MuiContainer-root': {
+                        pt: '32px',
+                        pb: '64px',
+                        [PAGE_GUTTER_VAR]: { sm: '48px' },
+                      },
                     }),
                   }}
                 >
                   <Routes>
-                    <Route element={<PageShell />}>
-                      <Route path="register" element={children} />
+                    <Route element={<PageFrame />}>
+                      <Route path="register/*" element={children} />
                     </Route>
                   </Routes>
                 </Box>

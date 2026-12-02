@@ -5,7 +5,7 @@
  * search, filter, column and paging state, and filters and searches the rows itself before the
  * collection sees them (the collection's own tools are off).
  */
-import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Box, Stack, TextField, Typography } from '@mui/material';
 import type { GridRowSelectionModel } from '@mui/x-data-grid';
 import {
@@ -19,6 +19,9 @@ import { useCollectionLabels } from '../../../hooks/useCollectionLabels.ts';
 import { ColumnPicker, type PickerColumn, type PickerGroup } from './ColumnPicker.tsx';
 import { FilterChip } from './FilterChip.tsx';
 import { P } from '../registerStyle.ts';
+import { useMeasuredWidth } from './useMeasuredWidth.ts';
+
+const asIs = (px: number) => px;
 
 /** A filter chip: its choices, and the values a row has for it (OR within, AND across). */
 export interface RegisterFilter<R> {
@@ -58,6 +61,11 @@ export interface RegisterViewConfig<R, K extends string> {
   rowTitle: (row: R) => string;
   /** A line under the table, inside the view (sketch: "«Koblet til» viser …"). */
   footnote?: ReactNode;
+  /** While the details panel is open (sketch 10). `hides`: the columns that may step aside to
+   *  make room, first to go first, and only as many as the room needs; a filter on a hidden
+   *  column steps aside with it. `grows`: the column that fills what room is left. `widths`:
+   *  widths that differ then. The reader's own column choice is kept for when it closes. */
+  panel?: { hides: K[]; grows?: K; widths?: Partial<Record<K, number>> };
 }
 
 const DEFAULT_WIDTH = 140;
@@ -73,12 +81,18 @@ const HEADER_PX = 40,
 const NO_SELECTION: GridRowSelectionModel = { type: 'include', ids: new Set() };
 /** The footnote's text, under the pager or inside the card. */
 const FOOTNOTE_SX = { fontSize: 13, lineHeight: '19px', color: P.textSubdued } as const;
+/** The open row's class (`getRowClassName`). */
+const ROW_OPEN = 'register-row-open';
 
 export interface RegisterTableProps<R, K extends string> {
   config: RegisterViewConfig<R, K>;
   rows: readonly R[];
   /** The table's width, so the page can match it (and centre). */
   onWidth: (px: number) => void;
+  /** Rows open a details panel: which row is open, and how a click opens one. */
+  open?: { isOpen: (row: R) => boolean; onOpen: (row: R) => void };
+  /** The details panel is open beside the table: make room (`config.panel`). */
+  panelOpen?: boolean;
 }
 
 /**
@@ -91,6 +105,8 @@ export function RegisterTable<R, K extends string>({
   config,
   rows,
   onWidth,
+  open,
+  panelOpen = false,
 }: RegisterTableProps<R, K>) {
   const labels = useCollectionLabels();
   const [search, setSearch] = useState('');
@@ -132,16 +148,43 @@ export function RegisterTable<R, K extends string>({
     });
   }, [rows, filters, search, config]);
 
-  const columns = useMemo(
+  // The room the view has, so the panel hides only the columns that do not fit.
+  const root = useRef<HTMLDivElement>(null);
+  const roomPx = useMeasuredWidth(root, asIs);
+
+  const widths = useMemo(
+    () => (panelOpen ? { ...config.widths, ...config.panel?.widths } : config.widths),
+    [panelOpen, config]
+  );
+  const chosen = useMemo(
     () => config.columns.filter((c, i) => i < config.fixed || visible.includes(c.field)),
     [config, visible]
   );
+  const extraPx = (config.selectable ? CHECKBOX_COL_PX : 0) + CARD_BORDERS_PX;
+  // With the panel open, the columns in `panel.hides` step aside one by one until the rest fit:
+  // as the sketch at 1440 px, more columns on a wider screen, never an empty strip.
+  const panelHides = useMemo(() => {
+    if (!panelOpen) return [];
+    let width = extraPx + chosen.reduce((sum, c) => sum + widthOf(widths, c.field), 0);
+    const hidden: K[] = [];
+    for (const key of config.panel?.hides ?? []) {
+      if (width <= roomPx) break;
+      if (!chosen.some(c => c.field === key)) continue;
+      hidden.push(key);
+      width -= widthOf(widths, key);
+    }
+    return hidden;
+  }, [panelOpen, chosen, widths, roomPx, extraPx, config]);
+  const columns = useMemo(
+    () => chosen.filter(c => !panelHides.includes(c.field)),
+    [chosen, panelHides]
+  );
+  const grows = panelOpen ? config.panel?.grows : undefined;
+  // Said under the table, so no one wonders where the columns went (sketch 10).
+  const hiddenByPanel = panelHides.length;
   // The table as wide as its columns: on a wide screen the card ends where the last column
   // does, instead of an empty strip on the right.
-  const tableWidth =
-    (config.selectable ? CHECKBOX_COL_PX : 0) +
-    CARD_BORDERS_PX +
-    columns.reduce((sum, c) => sum + widthOf(config.widths, c.field), 0);
+  const tableWidth = extraPx + columns.reduce((sum, c) => sum + widthOf(widths, c.field), 0);
   useLayoutEffect(() => onWidth(tableWidth), [onWidth, tableWidth]);
 
   const gridSlots = useMemo<EntityCollectionProps<R, K>['slotProps']>(
@@ -150,6 +193,18 @@ export function RegisterTable<R, K extends string>({
         checkboxSelection: config.selectable,
         columnHeaderHeight: HEADER_PX,
         rowHeight: config.rowHeight,
+        ...(open && {
+          // The open row: a bar on its left edge, not the checked rows' fill, so "open" and
+          // "selected" never look alike. The row's button says it in words (aria-expanded).
+          getRowClassName: p => (open.isOpen((p.row as { entity: R }).entity) ? ROW_OPEN : ''),
+          // A click anywhere on the row opens it too, a shortcut for the mouse; the button and
+          // the checkbox keep their own clicks.
+          onCellClick: (p, e) => {
+            if (p.field === '__check__') return;
+            if ((e.target as HTMLElement).closest('button, a, input')) return;
+            open.onOpen((p.row as { entity: R }).entity);
+          },
+        }),
         // Fixed widths instead of the collection's equal shares, read once as the grid mounts
         // (a new column set remounts it, below). minWidth lowered too: the collection's 120 px
         // floor would widen the narrow ones.
@@ -160,7 +215,14 @@ export function RegisterTable<R, K extends string>({
               ...Object.fromEntries(
                 config.columns.map(c => [
                   c.field,
-                  { width: widthOf(config.widths, c.field), minWidth: 60, flex: 0 },
+                  // The growing column fills the room left beside the panel, no narrower than set.
+                  c.field === grows
+                    ? {
+                        width: widthOf(widths, c.field),
+                        minWidth: widthOf(widths, c.field),
+                        flex: 1,
+                      }
+                    : { width: widthOf(widths, c.field), minWidth: 60, flex: 0 },
                 ])
               ),
             },
@@ -168,7 +230,7 @@ export function RegisterTable<R, K extends string>({
         },
       },
     }),
-    [config]
+    [config, widths, open, grows]
   );
   // The selection rides along with the grid's other props, so it survives a remount.
   const slots = useMemo<EntityCollectionProps<R, K>['slotProps']>(
@@ -217,7 +279,7 @@ export function RegisterTable<R, K extends string>({
   const footInCard = Boolean(config.footnote) && onePage;
 
   return (
-    <Stack sx={{ gap: '20px', flexGrow: 1, minHeight: 0 }}>
+    <Stack ref={root} sx={{ gap: '20px', flexGrow: 1, minHeight: 0 }}>
       <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap' }} role="search">
         <TextField
           variant="filled"
@@ -233,18 +295,21 @@ export function RegisterTable<R, K extends string>({
           // 8 + 12 = 20 px to the first chip, as the sketch (its 4 px 'Luft' and two gaps).
           sx={{ width: { xs: '100%', sm: 260 }, mr: 1.5 }}
         />
-        {config.filters.map(f => (
-          <FilterChip
-            key={f.key}
-            label={f.label}
-            options={typeof f.options === 'function' ? f.options() : f.options}
-            selected={filters[f.key] ?? []}
-            onChange={next => {
-              setFilters(prev => ({ ...prev, [f.key]: next }));
-              toFirstPage();
-            }}
-          />
-        ))}
+        {config.filters
+          // A filter in use stays, even when its column has stepped aside for the panel.
+          .filter(f => !panelHides.includes(f.key as K) || filters[f.key]?.length)
+          .map(f => (
+            <FilterChip
+              key={f.key}
+              label={f.label}
+              options={typeof f.options === 'function' ? f.options() : f.options}
+              selected={filters[f.key] ?? []}
+              onChange={next => {
+                setFilters(prev => ({ ...prev, [f.key]: next }));
+                toFirstPage();
+              }}
+            />
+          ))}
         <Box sx={{ flexGrow: 1 }} />
         <ColumnPicker
           fixed={fixed}
@@ -256,9 +321,14 @@ export function RegisterTable<R, K extends string>({
       </Stack>
       <Box
         sx={{
-          maxWidth: tableWidth,
+          // As wide as its columns; beside the panel, the growing column fills the room.
+          maxWidth: grows ? 'none' : tableWidth,
           '& [data-testid="collection-rows"]': { minHeight: rowsMinPx },
           '& .MuiDataGrid-root .MuiDataGrid-cell': { fontWeight: config.cellWeight },
+          [`& .MuiDataGrid-row.${ROW_OPEN}`]: {
+            bgcolor: P.muted,
+            boxShadow: `inset 4px 0 0 ${P.text}`,
+          },
           ...alignSx,
           ...(onePage && { [`& nav[aria-label="${labels.pagination}"]`]: { display: 'none' } }),
           // The card goes on below the grid: square bottom corners, no bottom border.
@@ -274,7 +344,7 @@ export function RegisterTable<R, K extends string>({
         <Collection
           // A new column set remounts the grid: its widths come from `initialState`, read only
           // on mount. Sort and page are in `query`, so they stay.
-          key={visible.join()}
+          key={`${panelOpen}:${columns.map(c => c.field).join()}`}
           rows={shownRows}
           columns={columns}
           labels={labels}
@@ -284,6 +354,12 @@ export function RegisterTable<R, K extends string>({
           query={query}
           onQueryChange={setQuery}
         />
+        {hiddenByPanel > 0 && (
+          <Typography sx={{ ...FOOTNOTE_SX, mt: 1.5 }}>
+            {hiddenByPanel === 1 ? '1 kolonne' : `${hiddenByPanel} kolonner`} er skjult mens
+            detaljene er åpne.
+          </Typography>
+        )}
         {config.footnote &&
           (footInCard ? (
             // The card's last row (sketch: inside the card, under the rows' own line).
