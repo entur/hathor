@@ -21,15 +21,17 @@ interface ChromeProps {
   sideNav: boolean;
   /** The sketch's page padding (32 top, 48 sides, 64 bottom) instead of the product's 24. */
   sketchPadding: boolean;
+  /** The address's query, e.g. `?view=fleets`: the story opens there. */
+  search: string;
 }
 
 /**
  * The app's chrome as `App.tsx` draws it — header, side navigation, the page shell — around
  * one page, without App's routes, so a prototype page needs no route in the product.
  */
-function PrototypeChrome({ children, sideNav, sketchPadding }: ChromeProps) {
+function PrototypeChrome({ children, sideNav, sketchPadding, search }: ChromeProps) {
   return (
-    <MemoryRouter initialEntries={['/register']}>
+    <MemoryRouter initialEntries={[`/register${search}`]}>
       <SessionProvider>
         <CustomizationProvider>
           <NavRailProvider>
@@ -85,6 +87,7 @@ export const PROTOTYPE_DECORATORS: Decorator[] = [
     <PrototypeChrome
       sideNav={parameters.sideNav !== false}
       sketchPadding={parameters.sketchPadding === true}
+      search={typeof parameters.search === 'string' ? parameters.search : ''}
     >
       <Story />
     </PrototypeChrome>

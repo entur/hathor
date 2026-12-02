@@ -1,0 +1,294 @@
+/**
+ * The three views of the register, as configs for {@link RegisterTable}: Kjøretøy (sketch 01,
+ * 01c), Flåter (sketch 02) and Kontraktskjøretøy (sketch 17). Module level, so each config —
+ * columns, filters, widths — is built once and stays stable.
+ */
+import i18next from 'i18next';
+import {
+  CentredText,
+  KindBadge,
+  LinkCell,
+  RequirementsCell,
+  TwoLines,
+  UsedInCell,
+} from './cells.tsx';
+import { createEntityCollection, type FieldEntry } from '../../../components/collection/index.ts';
+import { transportModeLabelKey, type TransportMode } from '../../../data/netex/transportMode.ts';
+import { FleetChips } from './FleetChips.tsx';
+import type { RegisterViewConfig } from './RegisterTable.tsx';
+import {
+  CONTRACT_ROWS,
+  contractFields,
+  FLEET_KINDS,
+  FLEET_ROWS,
+  fleetFields,
+  registerFields,
+  VEHICLE_FILTER_OPTIONS,
+  type ContractField,
+  type ContractRow,
+  type FleetField,
+  type FleetRow,
+  type RegisterField,
+  type RegisterRow,
+} from '../registerData.ts';
+
+/** ISO date → 10.11.2026, the Norwegian format. Sort still reads the ISO value. */
+const norwegianDate = (iso: string) => iso.split('-').reverse().join('.');
+const modeText = (mode: TransportMode) => i18next.t(transportModeLabelKey(mode));
+const uniq = (values: readonly string[]) => [...new Set(values)];
+
+/** The transport mode as text only, as the sketches (the product draws an icon beside it). */
+const modeEntry = <K extends string, R extends { transportMode: TransportMode }>(
+  field: K
+): FieldEntry<K, R> => ({
+  field,
+  label: 'Transportmodus',
+  render: r => modeText(r.transportMode),
+  text: r => modeText(r.transportMode),
+});
+
+/** The widths of sketches 02 and 17: six columns over the 1344 px card, in column order. */
+const SIX_COLUMNS = [250, 140, 330, 170, 170, 282] as const;
+const sixWide = <K extends string>(keys: readonly K[]) =>
+  Object.fromEntries(keys.map((k, i) => [k, SIX_COLUMNS[i]])) as Partial<Record<K, number>>;
+
+// ─── Kjøretøy (sketch 01, 01c) ────────────────────────────────────────────────────────────
+
+type VEntry = FieldEntry<RegisterField, RegisterRow>;
+const vDate = (field: 'changed' | 'buildDate' | 'registrationDate', label: string): VEntry => ({
+  field,
+  label,
+  render: r => norwegianDate(r[field]),
+  text: r => norwegianDate(r[field]),
+});
+const NO_FLEET = 'Uten flåte';
+
+export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
+  Collection: createEntityCollection(registerFields),
+  columns: [
+    { field: 'nmrId', label: 'NMR-ID' },
+    { field: 'registrationNumber', label: 'Reg.nr.' },
+    { field: 'operationalNumber', label: 'Driftsnr.' },
+    { field: 'model', label: 'Modell' },
+    { field: 'modelId', label: 'Modell-ID' },
+    modeEntry('transportMode'),
+    { field: 'owner', label: 'Eier' },
+    {
+      field: 'fleetList',
+      label: 'Flåter',
+      render: r => <FleetChips registrationNumber={r.registrationNumber} fleets={r.fleets} />,
+    },
+    vDate('changed', 'Sist endret'),
+    { field: 'chassisNumber', label: 'Understellsnr.' },
+    vDate('buildDate', 'Byggedato'),
+    vDate('registrationDate', 'Registreringsdato'),
+  ],
+  fixed: 2,
+  groups: [
+    {
+      label: 'Kjøretøy',
+      columns: [
+        'operationalNumber',
+        'owner',
+        'fleetList',
+        'changed',
+        'chassisNumber',
+        'buildDate',
+        'registrationDate',
+      ],
+    },
+    { label: 'Modell', columns: ['model', 'modelId', 'transportMode'] },
+  ],
+  defaults: [
+    'operationalNumber',
+    'model',
+    'modelId',
+    'transportMode',
+    'owner',
+    'fleetList',
+    'changed',
+  ],
+  widths: {
+    nmrId: 150,
+    registrationNumber: 100,
+    operationalNumber: 80,
+    model: 200,
+    modelId: 170,
+    transportMode: 100,
+    owner: 130,
+    fleetList: 256,
+    // The sketch has 110; 2 px less so the card's own border fits the 1344 px it has at 1440.
+    changed: 108,
+  },
+  selectable: true,
+  rowHeight: 44,
+  cellWeight: 500,
+  initialSort: { field: 'registrationNumber', dir: 'asc' },
+  searchLabel: 'Søk på NMR-ID, reg.nr. eller modell',
+  // Fleet names too: users search for what they see in the table.
+  searchText: r => [
+    r.id,
+    r.registrationNumber,
+    r.operationalNumber,
+    r.model.name,
+    r.model.id,
+    ...r.fleetList,
+  ],
+  filters: [
+    {
+      key: 'fleet',
+      label: 'Flåte',
+      options: VEHICLE_FILTER_OPTIONS.fleet,
+      values: r => r.fleetList,
+    },
+    {
+      key: 'model',
+      label: 'Modell',
+      options: VEHICLE_FILTER_OPTIONS.model,
+      values: r => [r.model.name],
+    },
+    {
+      key: 'transportMode',
+      label: 'Transportmodus',
+      // Translated when shown, as the rows' values are: the story switches language after import.
+      options: () => [modeText('BUS')],
+      values: r => [modeText(r.transportMode)],
+    },
+    { key: 'owner', label: 'Eier', options: VEHICLE_FILTER_OPTIONS.owner, values: r => [r.owner] },
+    // "Flere filtre": the filters the sketch keeps folded.
+    {
+      key: 'more',
+      label: 'Flere filtre',
+      options: [NO_FLEET],
+      values: r => (r.fleets.length === 0 ? [NO_FLEET] : []),
+    },
+  ],
+  rowTitle: r => r.registrationNumber,
+};
+
+// ─── Flåter (sketch 02) ───────────────────────────────────────────────────────────────────
+
+const FLEET_COLUMNS = [
+  'name',
+  'kind',
+  'agreementText',
+  'counterpartyText',
+  'content',
+  'link',
+] as const;
+
+export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
+  Collection: createEntityCollection(fleetFields),
+  columns: [
+    { field: 'name', label: 'Navn', render: r => <CentredText text={r.name} strong /> },
+    { field: 'kind', label: 'Type', render: r => <KindBadge kind={r.kind} /> },
+    {
+      field: 'agreementText',
+      label: 'Avtale',
+      render: r =>
+        r.agreement ? (
+          <TwoLines main={r.agreement.name} sub={r.agreement.number} />
+        ) : (
+          <CentredText text="Ingen avtale" subdued />
+        ),
+    },
+    { field: 'counterpartyText', label: 'Motpart', render: r => r.counterparty ?? '-' },
+    {
+      field: 'content',
+      label: 'Innhold',
+      render: r => `${r.content.count} ${r.content.of}`,
+      text: r => `${r.content.count} ${r.content.of}`,
+    },
+    { field: 'link', label: 'Koblet til', render: r => <LinkCell link={r.link} /> },
+  ],
+  fixed: 1,
+  groups: [{ label: 'Flåte', columns: FLEET_COLUMNS.slice(1) }],
+  widths: sixWide(FLEET_COLUMNS),
+  selectable: false,
+  rowHeight: 56,
+  cellWeight: 400,
+  alignLeft: ['content'],
+  searchLabel: 'Søk på flåte, avtale eller ID',
+  searchText: r => [r.name, r.id, r.agreementText],
+  filters: [
+    { key: 'kind', label: 'Type', options: FLEET_KINDS, values: r => [r.kind] },
+    {
+      key: 'counterparty',
+      label: 'Motpart',
+      options: uniq(FLEET_ROWS.flatMap(r => (r.counterparty ? [r.counterparty] : []))),
+      values: r => (r.counterparty ? [r.counterparty] : []),
+    },
+    {
+      key: 'agreement',
+      label: 'Avtale',
+      options: uniq(FLEET_ROWS.flatMap(r => (r.agreement ? [r.agreement.number] : []))),
+      values: r => (r.agreement ? [r.agreement.number] : []),
+    },
+  ],
+  rowTitle: r => r.name,
+  footnote:
+    '«Koblet til» viser flåten på den andre siden av samme avtale. Hvor godt kravene er oppfylt, ser du når du åpner avtalen.',
+};
+
+// ─── Kontraktskjøretøy (sketch 17) ────────────────────────────────────────────────────────
+
+const CONTRACT_COLUMNS = [
+  'name',
+  'transportMode',
+  'requirements',
+  'usedInText',
+  'createdBy',
+  'changed',
+] as const;
+
+export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
+  Collection: createEntityCollection(contractFields),
+  columns: [
+    { field: 'name', label: 'Navn', render: r => <TwoLines main={r.name} sub={r.id} /> },
+    modeEntry('transportMode'),
+    {
+      field: 'requirements',
+      label: 'Hovedkrav',
+      render: r => <RequirementsCell requirements={r.requirements} />,
+    },
+    { field: 'usedInText', label: 'Brukes i', render: r => <UsedInCell usedIn={r.usedIn} /> },
+    { field: 'createdBy', label: 'Opprettet av' },
+    {
+      field: 'changed',
+      label: 'Sist endret',
+      render: r => <TwoLines main={norwegianDate(r.changed)} sub={`av ${r.changedBy}`} />,
+      text: r => norwegianDate(r.changed),
+    },
+  ],
+  fixed: 1,
+  groups: [{ label: 'Kontraktskjøretøy', columns: CONTRACT_COLUMNS.slice(1) }],
+  widths: sixWide(CONTRACT_COLUMNS),
+  selectable: false,
+  rowHeight: 56,
+  cellWeight: 400,
+  searchLabel: 'Søk på navn, ID eller krav',
+  searchText: r => [r.name, r.id, r.requirements],
+  filters: [
+    {
+      key: 'transportMode',
+      label: 'Transportmodus',
+      options: () => uniq(CONTRACT_ROWS.map(r => modeText(r.transportMode))),
+      values: r => [modeText(r.transportMode)],
+    },
+    {
+      key: 'createdBy',
+      label: 'Opprettet av',
+      options: uniq(CONTRACT_ROWS.map(r => r.createdBy)),
+      values: r => [r.createdBy],
+    },
+    {
+      key: 'usedIn',
+      label: 'Brukes i avtale',
+      options: uniq(CONTRACT_ROWS.map(r => r.usedInText)),
+      values: r => [r.usedInText],
+    },
+  ],
+  rowTitle: r => r.name,
+  footnote:
+    'Kontraktskjøretøy er kravsett som gjenbrukes på tvers av avtaler. Antall settes i hver kontraktsflåte.',
+};
