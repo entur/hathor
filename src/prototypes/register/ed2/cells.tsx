@@ -1,0 +1,156 @@
+/** Cells of the register views (`views.tsx`): two-line values, the fleet kind badge,
+ *  "Koblet til" and "Brukes i". Components only, so fast refresh keeps working. */
+import { Box, ButtonBase, Stack, Typography } from '@mui/material';
+import LinkIcon from '@mui/icons-material/Link';
+import { CAN_HOVER } from '../../../theme/createThemeFromConfig.ts';
+import type { ContractRow, FleetRow } from '../registerData.ts';
+import { P } from '../registerStyle.ts';
+
+/** One line, centred in the row like the two-line cells. */
+export function CentredText({
+  text,
+  subdued = false,
+  strong = false,
+}: {
+  text: string;
+  subdued?: boolean;
+  /** Medium, for a name; Regular otherwise (sketches 02, 17). */
+  strong?: boolean;
+}) {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+      <Typography
+        sx={{
+          fontSize: 14,
+          fontWeight: strong ? 500 : 400,
+          color: subdued ? P.textSubdued : P.text,
+        }}
+      >
+        {text}
+      </Typography>
+    </Box>
+  );
+}
+
+/** A cell of two lines: the value, and a smaller subdued line under it (an id, a number). */
+export function TwoLines({
+  main,
+  sub,
+  strong = false,
+}: {
+  main: string;
+  sub?: string;
+  /** Medium first line, for a name; Regular otherwise (sketches 02, 17). */
+  strong?: boolean;
+}) {
+  return (
+    <Stack sx={{ justifyContent: 'center', gap: '2px', height: '100%', minWidth: 0 }}>
+      <Typography
+        sx={{ fontSize: 14, lineHeight: '20px', fontWeight: strong ? 500 : 400, color: P.text }}
+      >
+        {main}
+      </Typography>
+      {sub && (
+        <Typography
+          // Wraps rather than cuts: the row has room for a third line (sketch 17, Brukes i).
+          sx={{
+            fontSize: 12,
+            lineHeight: '17px',
+            fontWeight: 400,
+            color: P.textSubdued,
+            whiteSpace: 'normal',
+          }}
+        >
+          {sub}
+        </Typography>
+      )}
+    </Stack>
+  );
+}
+
+/** The fleet's kind as a badge: contract fleets in the sketch's yellow, fleets in lavender. */
+export function KindBadge({ kind }: { kind: FleetRow['kind'] }) {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+      <Box
+        component="span"
+        sx={{
+          px: '10px',
+          py: '3px',
+          borderRadius: '12px',
+          fontSize: 12,
+          lineHeight: '17px',
+          fontWeight: 500,
+          color: P.text,
+          bgcolor: kind === 'Kontraktsflåte' ? P.contractWeak : P.primaryWeak,
+        }}
+      >
+        {kind}
+      </Box>
+    </Box>
+  );
+}
+
+/** "Koblet til": the fleet on the other side of the agreement, or why there is none — and,
+ *  where it can be made, a button to make it. */
+export function LinkCell({ link }: { link: FleetRow['link'] }) {
+  if ('to' in link) {
+    return (
+      <Stack direction="row" sx={{ gap: 1, alignItems: 'center', height: '100%' }}>
+        <LinkIcon sx={{ fontSize: 16, color: P.text }} aria-hidden />
+        <TwoLines main={link.to} sub={`${link.kind} · ${link.owner}`} strong />
+      </Stack>
+    );
+  }
+  return (
+    <Stack sx={{ justifyContent: 'center', height: '100%' }}>
+      <Typography sx={{ fontSize: 12, lineHeight: '17px', color: P.textSubdued }}>
+        {link.none}
+      </Typography>
+      {link.action && (
+        // A real button that does nothing yet in the prototype, as "Ny flåte" above.
+        <ButtonBase
+          sx={{
+            alignSelf: 'flex-start',
+            mt: '2px',
+            fontSize: 14,
+            lineHeight: '20px',
+            fontWeight: 500,
+            color: P.text,
+            [CAN_HOVER]: { '&:hover': { textDecoration: 'underline' } },
+          }}
+        >
+          {link.action} →
+        </ButtonBase>
+      )}
+    </Stack>
+  );
+}
+
+/** "Hovedkrav": the requirements joined by " · ", each kept whole when the cell wraps. The
+ *  data stays plain text, so search still finds "Euro VI". */
+export function RequirementsCell({ requirements }: { requirements: string }) {
+  const parts = requirements.split(' · ');
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+      <Typography sx={{ fontSize: 14, lineHeight: '20px', color: P.text, whiteSpace: 'normal' }}>
+        {parts.map((part, i) => (
+          <span key={i}>
+            <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
+              {part}
+            </Box>
+            {i < parts.length - 1 && ' · '}
+          </span>
+        ))}
+      </Typography>
+    </Box>
+  );
+}
+
+/** "Brukes i": how many contract fleets, in which agreements — or not in use. */
+export function UsedInCell({ usedIn }: { usedIn: ContractRow['usedIn'] }) {
+  if (!usedIn) return <CentredText text="Ikke i bruk" />;
+  const fleets = `${usedIn.fleets} kontraktsflåte${usedIn.fleets === 1 ? '' : 'r'}`;
+  const others = usedIn.others ? ` + ${usedIn.others} du ikke er part i` : '';
+  return <TwoLines main={fleets} sub={`${usedIn.agreements}${others}`} />;
+}

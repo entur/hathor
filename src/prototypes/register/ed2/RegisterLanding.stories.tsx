@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { inNorwegian, PROTOTYPE_DECORATORS } from '../PrototypeChrome.tsx';
-import { REGISTER_ROWS } from '../registerData.ts';
+import { CONTRACT_ROWS, FLEET_ROWS, REGISTER_ROWS } from '../registerData.ts';
 import { RegisterLanding } from './RegisterLanding.tsx';
 
-/** The 2nd edition: the first build with the gaps the Figma review found closed. */
+/** The register landing page with its three views; the 2nd edition of the prototype. */
 const meta: Meta<typeof RegisterLanding> = {
   title: 'prototypes/Register landing (v7)/2nd edition',
   component: RegisterLanding,
@@ -14,17 +14,20 @@ const meta: Meta<typeof RegisterLanding> = {
     docs: {
       description: {
         component:
-          '2nd edition of the v7 sketch 01 prototype (#430), after a measured comparison with ' +
-          'Figma 280:10876, 280:11098 and 280:11090. New against the first build: the ' +
-          "sketch's column widths and page padding, Reg.nr. sorted, no header separators, the " +
-          "sketch's search field, segmented control, buttons, checkboxes, cell padding and " +
-          '"+N" fleets, "Flere filtre", text-only transport mode, and a column panel with ' +
-          'field search, groups, locked rows and the small "Ferdig". Still different: the pager ' +
-          "sits under the card (it is the product's), the column panel opens below its button, " +
-          'no drag-to-reorder, and Arial instead of the licensed Nationale.',
+          'The v7 register landing page (#430): one page, three views with their own URL — ' +
+          'Kjøretøy (sketch 01 / 01c), Flåter (02, `?view=fleets`) and Kontraktskjøretøy ' +
+          "(17, `?view=contractual`). The sketch's look and toolbar (search, filter chips, Velg " +
+          "kolonner) over hathor's grid and pager, the sketch's column widths, the page as wide " +
+          'as its table and centred on the screen. On one page the footnote closes the card, as ' +
+          'the sketch; across pages it goes under the pager. Still different: the pager is the ' +
+          "product's and sits under the card, the column panel opens below its " +
+          'button, no drag-to-reorder, and Arial instead of the licensed Nationale. Not in ' +
+          'Sobek yet: fleet kind, the link between fleets of one agreement, agreement names, ' +
+          'requirement summaries.',
       },
     },
   },
+  args: { vehicles: REGISTER_ROWS, fleets: FLEET_ROWS, contracts: CONTRACT_ROWS },
   decorators: PROTOTYPE_DECORATORS,
   beforeEach: inNorwegian,
 };
@@ -32,22 +35,32 @@ export default meta;
 
 type Story = StoryObj<typeof RegisterLanding>;
 
-/** The sketch: 40 vehicles in four models, with 0, 1 or 2 fleets each. */
-export const Default: Story = { args: { rows: REGISTER_ROWS } };
+/** Kjøretøy (sketch 01): 40 vehicles in four models, with 0, 1 or 2 fleets each. */
+export const Default: Story = {};
+
+/** Flåter (sketch 02), opened at `?view=fleets`. */
+export const Fleets: Story = { parameters: { search: '?view=fleets' } };
+
+/** Kontraktskjøretøy (sketch 17), opened at `?view=contractual`. */
+export const ContractualVehicles: Story = { parameters: { search: '?view=contractual' } };
 
 /** Without the side navigation: the sketch's full width. */
-export const WithoutSideNav: Story = {
-  args: { rows: REGISTER_ROWS },
-  parameters: { sideNav: false },
-};
+export const WithoutSideNav: Story = { parameters: { sideNav: false } };
 
-/** No vehicles yet. */
-export const Empty: Story = { args: { rows: [] } };
+/** Nothing in the register yet. */
+export const Empty: Story = { args: { vehicles: [], fleets: [], contracts: [] } };
 
 /** While the register loads. */
-export const Loading: Story = { args: { rows: [], loading: true } };
+export const Loading: Story = {
+  args: { vehicles: [], fleets: [], contracts: [], loading: true },
+};
 
 /** The register could not be read. */
 export const Failed: Story = {
-  args: { rows: [], error: 'Vi får ikke hentet registeret akkurat nå. Prøv igjen om litt.' },
+  args: {
+    vehicles: [],
+    fleets: [],
+    contracts: [],
+    error: 'Vi får ikke hentet registeret akkurat nå. Prøv igjen om litt.',
+  },
 };
