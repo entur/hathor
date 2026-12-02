@@ -2049,10 +2049,339 @@
         }
       ],
       "import": "import { CollectionShell, EntityDetailsShell, NewEntityFab, PageShell } from 'hathor';\nimport { MemoryRouter, Route, Routes } from 'react-router-dom';\nimport { Paper, Typography } from '@mui/material';"
+    },
+    "prototypes-register-landing-v7-2nd-edition": {
+      "id": "prototypes-register-landing-v7-2nd-edition",
+      "name": "RegisterLanding",
+      "path": "./src/prototypes/register/ed2/RegisterLanding.stories.tsx",
+      "jsDocTags": {},
+      "description": "The 2nd edition: the first build with the gaps the Figma review found closed.",
+      "reactDocgen": {
+        "description": "The register landing page: title, actions, the Kjøretøy / Flåter / Kontraktskjøretøy\nswitch, search, filter chips and \"Velg kolonner\" over hathor's grid and pager. Only the\nKjøretøy view is built; the other two say so.\n\n@param {RegisterLandingProps} props rows and load state\n@returns {JSX.Element} the page",
+        "methods": [],
+        "displayName": "RegisterLanding",
+        "definedInFile": "/home/runner/work/hathor/hathor/src/prototypes/register/ed2/RegisterLanding.tsx",
+        "actualName": "RegisterLanding",
+        "exportName": "RegisterLanding",
+        "props": {
+          "rows": {
+            "required": true,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "RegisterRow"
+                }
+              ],
+              "raw": "RegisterRow[]"
+            },
+            "description": ""
+          },
+          "loading": {
+            "required": false,
+            "tsType": {
+              "name": "boolean"
+            },
+            "description": "",
+            "defaultValue": {
+              "value": "false",
+              "computed": false
+            }
+          },
+          "error": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "string | null",
+              "elements": [
+                {
+                  "name": "string"
+                },
+                {
+                  "name": "null"
+                }
+              ]
+            },
+            "description": "",
+            "defaultValue": {
+              "value": "null",
+              "computed": false
+            }
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition--default",
+          "name": "Default",
+          "snippet": "const Default = () => <RegisterLanding rows={REGISTER_ROWS} />;",
+          "description": "The sketch: 40 vehicles in four models, with 0, 1 or 2 fleets each."
+        },
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition--without-side-nav",
+          "name": "Without Side Nav",
+          "snippet": "const WithoutSideNav = () => <RegisterLanding rows={REGISTER_ROWS} />;",
+          "description": "Without the side navigation: the sketch's full width."
+        },
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition--empty",
+          "name": "Empty",
+          "snippet": "const Empty = () => <RegisterLanding rows={[]} />;",
+          "description": "No vehicles yet."
+        },
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition--loading",
+          "name": "Loading",
+          "snippet": "const Loading = () => <RegisterLanding rows={[]} loading />;",
+          "description": "While the register loads."
+        },
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition--failed",
+          "name": "Failed",
+          "snippet": "const Failed = () => <RegisterLanding\n    rows={[]}\n    error=\"Vi får ikke hentet registeret akkurat nå. Prøv igjen om litt.\" />;",
+          "description": "The register could not be read."
+        }
+      ],
+      "import": "import { RegisterLanding } from 'hathor';\nimport { REGISTER_ROWS } from '../registerData.ts';"
+    },
+    "prototypes-register-landing-v7-2nd-edition-comps-columnpicker": {
+      "id": "prototypes-register-landing-v7-2nd-edition-comps-columnpicker",
+      "name": "ColumnPicker",
+      "path": "./src/prototypes/register/ed2/comps/ColumnPicker.stories.tsx",
+      "jsDocTags": {},
+      "description": "\"Velg kolonner\": the button and its panel of column checkboxes (sketch 01c).",
+      "reactDocgen": {
+        "description": "\"Velg kolonner\" (sketch 01c): a button that opens a panel of column checkboxes — the fixed\nones locked at the top, the rest in groups, a field to find a column. Every tick applies at\nonce; \"Ferdig\" only closes. Opens below its button (the designer's call; the sketch has it\nover the button). Left out of the sketch for now: dragging to reorder, and its\n\"Fremdrift og miljø\" group (the prototype has no such fields).\n\n@param {ColumnPickerProps} props the columns, the shown ones, the defaults and the handler\n@returns {JSX.Element} the button and its panel",
+        "methods": [],
+        "displayName": "ColumnPicker",
+        "definedInFile": "/home/runner/work/hathor/hathor/src/prototypes/register/ed2/ColumnPicker.tsx",
+        "actualName": "ColumnPicker",
+        "exportName": "ColumnPicker",
+        "props": {
+          "fixed": {
+            "required": true,
+            "tsType": {
+              "name": "unknown"
+            },
+            "description": "Shown always, ticked and locked (sketch: \"Alltid synlig\")."
+          },
+          "groups": {
+            "required": true,
+            "tsType": {
+              "name": "unknown"
+            },
+            "description": ""
+          },
+          "visible": {
+            "required": true,
+            "tsType": {
+              "name": "unknown"
+            },
+            "description": ""
+          },
+          "defaults": {
+            "required": true,
+            "tsType": {
+              "name": "unknown"
+            },
+            "description": "The columns shown before anyone picked: \"Tilbakestill til standard\"."
+          },
+          "onChange": {
+            "required": true,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(next: string[]) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Array",
+                      "elements": [
+                        {
+                          "name": "string"
+                        }
+                      ],
+                      "raw": "string[]"
+                    },
+                    "name": "next"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition-comps-columnpicker--default",
+          "name": "Default",
+          "snippet": "const Default = (args: ColumnPickerProps) => {\n    const [visible, setVisible] = useState<string[]>([...args.visible]);\n\n    return (\n        <Box\n            sx={{ display: 'flex', justifyContent: 'flex-end', width: 600, height: 560 }}>\n            <ColumnPicker\n                fixed={[\n                  { key: 'nmrId', label: 'NMR-ID' },\n                  { key: 'registrationNumber', label: 'Reg.nr.' },\n                ]}\n                groups={[\n                  {\n                    label: 'Kjøretøy',\n                    columns: [\n                      { key: 'operationalNumber', label: 'Driftsnr.' },\n                      { key: 'owner', label: 'Eier' },\n                      { key: 'fleetList', label: 'Flåter' },\n                      { key: 'changed', label: 'Sist endret' },\n                      { key: 'chassisNumber', label: 'Understellsnr.' },\n                    ],\n                  },\n                  {\n                    label: 'Modell',\n                    columns: [\n                      { key: 'model', label: 'Modell' },\n                      { key: 'modelId', label: 'Modell-ID' },\n                    ],\n                  },\n                ]}\n                defaults={['operationalNumber', 'owner', 'fleetList', 'changed', 'model', 'modelId']}\n                visible={visible}\n                onChange={setVisible} />\n        </Box>\n    );\n};",
+          "description": "Closed: click \"Velg kolonner\" to open the panel."
+        }
+      ],
+      "import": "import { Box } from '@mui/material';\nimport { ColumnPicker } from 'hathor';"
+    },
+    "prototypes-register-landing-v7-2nd-edition-comps-filterchip": {
+      "id": "prototypes-register-landing-v7-2nd-edition-comps-filterchip",
+      "name": "FilterChip",
+      "path": "./src/prototypes/register/ed2/comps/FilterChip.stories.tsx",
+      "jsDocTags": {},
+      "description": "One filter chip over the register table: a pill that opens a checkbox list.",
+      "reactDocgen": {
+        "description": "One filter chip over the table (sketch: \"Filter / Flåte\"): a pill button that opens a\ncheckbox list. Picks stay open, so several can be ticked in a row; the chip shows how\nmany are on. A button with `aria-haspopup` / `aria-expanded`, so a screen reader says\nit opens a list and whether it is open.\n\n@param {FilterChipProps} props label, choices, the ticked ones and the change handler\n@returns {JSX.Element} the chip and its menu",
+        "methods": [],
+        "displayName": "FilterChip",
+        "definedInFile": "/home/runner/work/hathor/hathor/src/prototypes/register/ed2/FilterChip.tsx",
+        "actualName": "FilterChip",
+        "exportName": "FilterChip",
+        "props": {
+          "label": {
+            "required": true,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "options": {
+            "required": true,
+            "tsType": {
+              "name": "unknown"
+            },
+            "description": ""
+          },
+          "selected": {
+            "required": true,
+            "tsType": {
+              "name": "unknown"
+            },
+            "description": ""
+          },
+          "onChange": {
+            "required": true,
+            "tsType": {
+              "name": "signature",
+              "type": "function",
+              "raw": "(next: string[]) => void",
+              "signature": {
+                "arguments": [
+                  {
+                    "type": {
+                      "name": "Array",
+                      "elements": [
+                        {
+                          "name": "string"
+                        }
+                      ],
+                      "raw": "string[]"
+                    },
+                    "name": "next"
+                  }
+                ],
+                "return": {
+                  "name": "void"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition-comps-filterchip--empty",
+          "name": "Empty",
+          "snippet": "const Empty = (args: FilterChipProps) => {\n    const [selected, setSelected] = useState<string[]>([...args.selected]);\n\n    return (\n        <FilterChip\n            label=\"Modell\"\n            options={['Volvo 8900 LE', 'Solaris Urbino 12 electric', \"MAN Lion's City 12 E\"]}\n            selected={selected}\n            onChange={setSelected} />\n    );\n};",
+          "description": "Nothing picked."
+        },
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition-comps-filterchip--two-picked",
+          "name": "Two Picked",
+          "snippet": "const TwoPicked = (args: FilterChipProps) => {\n    const [selected, setSelected] = useState<string[]>([...args.selected]);\n\n    return (\n        <FilterChip\n            label=\"Modell\"\n            options={['Volvo 8900 LE', 'Solaris Urbino 12 electric', \"MAN Lion's City 12 E\"]}\n            selected={selected}\n            onChange={setSelected} />\n    );\n};",
+          "description": "Two picked: the chip turns weak primary and counts them."
+        },
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition-comps-filterchip--more-filters",
+          "name": "More Filters",
+          "snippet": "const MoreFilters = (args: FilterChipProps) => {\n    const [selected, setSelected] = useState<string[]>([...args.selected]);\n\n    return (\n        <FilterChip\n            label=\"Flere filtre\"\n            options={['Uten flåte']}\n            selected={selected}\n            onChange={setSelected} />\n    );\n};",
+          "description": "\"Flere filtre\": the last chip, with the filters the sketch keeps folded."
+        }
+      ],
+      "import": "import { FilterChip } from 'hathor';"
+    },
+    "prototypes-register-landing-v7-2nd-edition-comps-fleetchips": {
+      "id": "prototypes-register-landing-v7-2nd-edition-comps-fleetchips",
+      "name": "FleetChips",
+      "path": "./src/prototypes/register/ed2/comps/FleetChips.stories.tsx",
+      "jsDocTags": {},
+      "description": "The fleet cell of the register table: badges, and a \"+N\" button that opens the white box.",
+      "reactDocgen": {
+        "description": "A vehicle's fleets in a grid cell: the first as a badge, the rest folded into \"+N\"\n({@link MoreFleets}), or \"Ingen flåte\".\n\n@param {FleetChipsProps} props the registration number and the fleets\n@returns {JSX.Element} the badges, or \"Ingen flåte\"",
+        "methods": [],
+        "displayName": "FleetChips",
+        "definedInFile": "/home/runner/work/hathor/hathor/src/prototypes/register/ed2/FleetChips.tsx",
+        "actualName": "FleetChips",
+        "exportName": "FleetChips",
+        "props": {
+          "registrationNumber": {
+            "required": true,
+            "tsType": {
+              "name": "string"
+            },
+            "description": "The vehicle's registration number, for the box's title."
+          },
+          "fleets": {
+            "required": true,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "RegisterFleet"
+                }
+              ],
+              "raw": "RegisterFleet[]"
+            },
+            "description": ""
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition-comps-fleetchips--one-fleet",
+          "name": "One Fleet",
+          "snippet": "const OneFleet = () => <FleetChips registrationNumber=\"EB 12341\" fleets={[KRS]} />;",
+          "description": "In one fleet: one badge.",
+          "warning": "Incomplete snippet: `KRS` could not be resolved statically."
+        },
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition-comps-fleetchips--two-fleets",
+          "name": "Two Fleets",
+          "snippet": "const TwoFleets = () => <FleetChips registrationNumber=\"EB 12347\" fleets={[KRS, RESERVE]} />;",
+          "description": "In two fleets: a badge and \"+1\". Hover or tab to \"+1\" to open the box.",
+          "warning": "Incomplete snippet: `KRS`, `RESERVE` could not be resolved statically."
+        },
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition-comps-fleetchips--no-fleet",
+          "name": "No Fleet",
+          "snippet": "const NoFleet = () => <FleetChips registrationNumber=\"EL 10490\" fleets={[]} />;",
+          "description": "In no fleet."
+        },
+        {
+          "id": "prototypes-register-landing-v7-2nd-edition-comps-fleetchips--badge",
+          "name": "Badge",
+          "snippet": "const Badge = () => (\n  <Stack sx={{ gap: 1 }}>\n    <FleetBadge name=\"Kristiansand bybuss\" />\n    <Box sx={{ width: 90, display: 'flex' }}>\n      <FleetBadge name=\"Kristiansand bybuss\" />\n    </Box>\n  </Stack>\n);",
+          "description": "The badge alone, full and in a narrow cell (ellipsis)."
+        }
+      ],
+      "import": "import { Box, Stack } from '@mui/material';\nimport { FleetBadge, FleetChips } from 'hathor';"
     }
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 2136
+    "durationMs": 2538
   }
 }

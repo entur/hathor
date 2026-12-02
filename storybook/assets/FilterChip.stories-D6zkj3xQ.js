@@ -1,0 +1,10 @@
+import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{t}from"./react-BWPDF9mI.js";import{t as n}from"./jsx-runtime-BB9-612F.js";import{n as r,t as i}from"./FilterChip-z7S12ThC.js";var a,o,s,c,l,u,d;function f(){return(f=e((()=>{a=t(),r(),o=n(),s={title:`prototypes/Register landing (v7)/2nd edition/comps/FilterChip`,component:i,parameters:{docs:{description:{component:`Built for the prototype (sketch "Filter / Flåte"). 32 px pill, opens a list whose items are checkboxes; picks stay open and the chip counts them ("Modell · 2"). Says it opens a list and whether it is open (aria-haspopup, aria-expanded).`}}},args:{label:`Modell`,options:[`Volvo 8900 LE`,`Solaris Urbino 12 electric`,`MAN Lion's City 12 E`],selected:[]},render:function(e){let[t,n]=(0,a.useState)([...e.selected]);return(0,o.jsx)(i,{...e,selected:t,onChange:n})}},c={},l={args:{selected:[`Volvo 8900 LE`,`MAN Lion's City 12 E`]}},u={args:{label:`Flere filtre`,options:[`Uten flåte`]}},d=[`Empty`,`TwoPicked`,`MoreFilters`],c.parameters={...c.parameters,docs:{...c.parameters?.docs,source:{originalSource:`{}`,...c.parameters?.docs?.source},description:{story:`Nothing picked.`,...c.parameters?.docs?.description}}},l.parameters={...l.parameters,docs:{...l.parameters?.docs,source:{originalSource:`{
+  args: {
+    selected: ['Volvo 8900 LE', "MAN Lion's City 12 E"]
+  }
+}`,...l.parameters?.docs?.source},description:{story:`Two picked: the chip turns weak primary and counts them.`,...l.parameters?.docs?.description}}},u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:`{
+  args: {
+    label: 'Flere filtre',
+    options: ['Uten flåte']
+  }
+}`,...u.parameters?.docs?.source},description:{story:`"Flere filtre": the last chip, with the filters the sketch keeps folded.`,...u.parameters?.docs?.description}}}})))()}f();export{c as Empty,u as MoreFilters,l as TwoPicked,d as __namedExportsOrder,s as default};

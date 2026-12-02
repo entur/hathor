@@ -620,13 +620,13 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">9/24 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">11/24 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">4/24 without API description</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">9/96 story errors</a><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">1/96 incomplete snippets</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">9/28 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">11/28 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">4/28 without API description</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">9/109 story errors</a><a class="filter-pill info" data-k="story-warnings" href="#filter-story-warnings">3/109 incomplete snippets</a></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>2.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>2.5s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -1354,6 +1354,135 @@ Code:
   </div>
 </article>
 <article
+  id="prototypes-register-landing-v7-2nd-edition-comps-columnpicker"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="ColumnPicker">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> ColumnPicker</h2>
+      <div class="badges">
+        <label for="c-3-prototypes-register-landing-v7-2nd-edition-comps-columnpicker-props" class="badge ok as-toggle">5 prop types</label>
+        
+        <label for="c-3-prototypes-register-landing-v7-2nd-edition-comps-columnpicker-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/prototypes/register/ed2/comps/ColumnPicker.stories.tsx">prototypes-register-landing-v7-2nd-edition-comps-columnpicker · ./src/prototypes/register/ed2/comps/ColumnPicker.stories.tsx</div>
+    
+    <div class="hint">&quot;Velg kolonner&quot;: the button and its panel of column checkboxes (sketch 01c).</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-3-prototypes-register-landing-v7-2nd-edition-comps-columnpicker-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-3-prototypes-register-landing-v7-2nd-edition-comps-columnpicker-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">5 prop types</span>
+            </div>
+            <pre><code>Component: src/prototypes/register/ed2/ColumnPicker.tsx::ColumnPicker</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * The columns shown before anyone picked: &quot;Tilbakestill til standard&quot;.
+ */
+defaults: unknown
+
+/**
+ * Shown always, ticked and locked (sketch: &quot;Alltid synlig&quot;).
+ */
+fixed: unknown
+
+groups: unknown
+
+onChange: (next: string[]) =&gt; void
+
+visible: unknown</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Box } from '@mui/material';
+import { ColumnPicker } from 'hathor';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Closed: click &quot;Velg kolonner&quot; to open the panel.</div>
+              <pre><code>const Default = (args: ColumnPickerProps) =&gt; {
+    const [visible, setVisible] = useState&lt;string[]&gt;([...args.visible]);
+
+    return (
+        &lt;Box
+            sx={{ display: &#39;flex&#39;, justifyContent: &#39;flex-end&#39;, width: 600, height: 560 }}&gt;
+            &lt;ColumnPicker
+                fixed={[
+                  { key: &#39;nmrId&#39;, label: &#39;NMR-ID&#39; },
+                  { key: &#39;registrationNumber&#39;, label: &#39;Reg.nr.&#39; },
+                ]}
+                groups={[
+                  {
+                    label: &#39;Kjøretøy&#39;,
+                    columns: [
+                      { key: &#39;operationalNumber&#39;, label: &#39;Driftsnr.&#39; },
+                      { key: &#39;owner&#39;, label: &#39;Eier&#39; },
+                      { key: &#39;fleetList&#39;, label: &#39;Flåter&#39; },
+                      { key: &#39;changed&#39;, label: &#39;Sist endret&#39; },
+                      { key: &#39;chassisNumber&#39;, label: &#39;Understellsnr.&#39; },
+                    ],
+                  },
+                  {
+                    label: &#39;Modell&#39;,
+                    columns: [
+                      { key: &#39;model&#39;, label: &#39;Modell&#39; },
+                      { key: &#39;modelId&#39;, label: &#39;Modell-ID&#39; },
+                    ],
+                  },
+                ]}
+                defaults={[&#39;operationalNumber&#39;, &#39;owner&#39;, &#39;fleetList&#39;, &#39;changed&#39;, &#39;model&#39;, &#39;modelId&#39;]}
+                visible={visible}
+                onChange={setVisible} /&gt;
+        &lt;/Box&gt;
+    );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
   id="components-editorframe-fullpage-deck-plans"
   class="card 
   has-error
@@ -1368,9 +1497,9 @@ Code:
     <div class="title">
       <h2><span class="status-dot dot-err"></span> deck-plans</h2>
       <div class="badges">
-        <label for="c-3-components-editorframe-fullpage-deck-plans-err" class="badge err as-toggle">API error</label>
-        <label for="c-3-components-editorframe-fullpage-deck-plans-info" class="badge info as-toggle">1 info</label>
-        <label for="c-3-components-editorframe-fullpage-deck-plans-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-4-components-editorframe-fullpage-deck-plans-err" class="badge err as-toggle">API error</label>
+        <label for="c-4-components-editorframe-fullpage-deck-plans-info" class="badge info as-toggle">1 info</label>
+        <label for="c-4-components-editorframe-fullpage-deck-plans-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -1382,9 +1511,9 @@ Code:
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-3-components-editorframe-fullpage-deck-plans-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-3-components-editorframe-fullpage-deck-plans-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-3-components-editorframe-fullpage-deck-plans-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-4-components-editorframe-fullpage-deck-plans-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-4-components-editorframe-fullpage-deck-plans-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-4-components-editorframe-fullpage-deck-plans-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1586,9 +1715,9 @@ export const Create: Story = {
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> DeckRendering</h2>
       <div class="badges">
-        <label for="c-4-data-deck-plans-deckrendering-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-5-data-deck-plans-deckrendering-props" class="badge ok as-toggle">4 prop types</label>
         
-        <label for="c-4-data-deck-plans-deckrendering-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-5-data-deck-plans-deckrendering-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -1620,10 +1749,10 @@ Styling is applied after insertion and cannot fail the rendering — see
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-4-data-deck-plans-deckrendering-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-5-data-deck-plans-deckrendering-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-4-data-deck-plans-deckrendering-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-5-data-deck-plans-deckrendering-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -1735,9 +1864,9 @@ eight seats fit a narrow column, where the native orientation overflows.</div>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Demo</h2>
       <div class="badges">
-        <label for="c-5-components-entitycollection-vehicle-types-err" class="badge err as-toggle">API error</label>
-        <label for="c-5-components-entitycollection-vehicle-types-info" class="badge info as-toggle">1 info</label>
-        <label for="c-5-components-entitycollection-vehicle-types-stories" class="badge err as-toggle">5/5 story errors</label>
+        <label for="c-6-components-entitycollection-vehicle-types-err" class="badge err as-toggle">API error</label>
+        <label for="c-6-components-entitycollection-vehicle-types-info" class="badge info as-toggle">1 info</label>
+        <label for="c-6-components-entitycollection-vehicle-types-stories" class="badge err as-toggle">5/5 story errors</label>
         
         
       </div>
@@ -1749,9 +1878,9 @@ eight seats fit a narrow column, where the native orientation overflows.</div>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-5-components-entitycollection-vehicle-types-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-5-components-entitycollection-vehicle-types-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-5-components-entitycollection-vehicle-types-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-6-components-entitycollection-vehicle-types-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-6-components-entitycollection-vehicle-types-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-components-entitycollection-vehicle-types-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2007,9 +2136,9 @@ import { VehicleTypeCollection } from 'hathor';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Demo</h2>
       <div class="badges">
-        <label for="c-6-components-entitycollection-deck-plans-err" class="badge err as-toggle">API error</label>
-        <label for="c-6-components-entitycollection-deck-plans-info" class="badge info as-toggle">1 info</label>
-        <label for="c-6-components-entitycollection-deck-plans-stories" class="badge err as-toggle">2/2 story errors</label>
+        <label for="c-7-components-entitycollection-deck-plans-err" class="badge err as-toggle">API error</label>
+        <label for="c-7-components-entitycollection-deck-plans-info" class="badge info as-toggle">1 info</label>
+        <label for="c-7-components-entitycollection-deck-plans-stories" class="badge err as-toggle">2/2 story errors</label>
         
         
       </div>
@@ -2021,9 +2150,9 @@ import { VehicleTypeCollection } from 'hathor';</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-6-components-entitycollection-deck-plans-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-6-components-entitycollection-deck-plans-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-6-components-entitycollection-deck-plans-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-7-components-entitycollection-deck-plans-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-7-components-entitycollection-deck-plans-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7-components-entitycollection-deck-plans-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2191,9 +2320,9 @@ import { Typography } from '@mui/material';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Demo</h2>
       <div class="badges">
-        <label for="c-7-components-entitycollection-vehicles-err" class="badge err as-toggle">API error</label>
-        <label for="c-7-components-entitycollection-vehicles-info" class="badge info as-toggle">1 info</label>
-        <label for="c-7-components-entitycollection-vehicles-stories" class="badge err as-toggle">2/2 story errors</label>
+        <label for="c-8-components-entitycollection-vehicles-err" class="badge err as-toggle">API error</label>
+        <label for="c-8-components-entitycollection-vehicles-info" class="badge info as-toggle">1 info</label>
+        <label for="c-8-components-entitycollection-vehicles-stories" class="badge err as-toggle">2/2 story errors</label>
         
         
       </div>
@@ -2205,9 +2334,9 @@ import { Typography } from '@mui/material';</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-7-components-entitycollection-vehicles-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-7-components-entitycollection-vehicles-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-7-components-entitycollection-vehicles-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-8-components-entitycollection-vehicles-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-8-components-entitycollection-vehicles-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-8-components-entitycollection-vehicles-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2396,9 +2525,9 @@ import { VehicleCollection } from 'hathor';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Demo</h2>
       <div class="badges">
-        <label for="c-8-components-form-layout-formsections-props" class="badge ok as-toggle">6 prop types</label>
+        <label for="c-9-components-form-layout-formsections-props" class="badge ok as-toggle">6 prop types</label>
         
-        <label for="c-8-components-form-layout-formsections-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-9-components-form-layout-formsections-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -2419,10 +2548,10 @@ form, its `footer` sticking to the bottom, scrolls (#293).</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-8-components-form-layout-formsections-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-9-components-form-layout-formsections-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-8-components-form-layout-formsections-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-9-components-form-layout-formsections-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -2590,9 +2719,9 @@ import { deckPlanFields, deckPlanLayout } from '../../data/deck-plans/types/deck
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> EditFooter</h2>
       <div class="badges">
-        <label for="c-9-components-form-layout-editfooter-props" class="badge ok as-toggle">10 prop types</label>
+        <label for="c-10-components-form-layout-editfooter-props" class="badge ok as-toggle">10 prop types</label>
         
-        <label for="c-9-components-form-layout-editfooter-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-10-components-form-layout-editfooter-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -2606,10 +2735,10 @@ import { deckPlanFields, deckPlanLayout } from '../../data/deck-plans/types/deck
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-9-components-form-layout-editfooter-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-10-components-form-layout-editfooter-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-9-components-form-layout-editfooter-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-10-components-form-layout-editfooter-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -2790,6 +2919,263 @@ import { fn } from 'storybook/test';</code></pre>
   </div>
 </article>
 <article
+  id="prototypes-register-landing-v7-2nd-edition-comps-filterchip"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="FilterChip">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> FilterChip</h2>
+      <div class="badges">
+        <label for="c-11-prototypes-register-landing-v7-2nd-edition-comps-filterchip-props" class="badge ok as-toggle">4 prop types</label>
+        
+        <label for="c-11-prototypes-register-landing-v7-2nd-edition-comps-filterchip-stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/prototypes/register/ed2/comps/FilterChip.stories.tsx">prototypes-register-landing-v7-2nd-edition-comps-filterchip · ./src/prototypes/register/ed2/comps/FilterChip.stories.tsx</div>
+    
+    <div class="hint">One filter chip over the register table: a pill that opens a checkbox list.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-11-prototypes-register-landing-v7-2nd-edition-comps-filterchip-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-11-prototypes-register-landing-v7-2nd-edition-comps-filterchip-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">4 prop types</span>
+            </div>
+            <pre><code>Component: src/prototypes/register/ed2/FilterChip.tsx::FilterChip</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>label: string
+
+onChange: (next: string[]) =&gt; void
+
+options: unknown
+
+selected: unknown</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { FilterChip } from 'hathor';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Empty</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Nothing picked.</div>
+              <pre><code>const Empty = (args: FilterChipProps) =&gt; {
+    const [selected, setSelected] = useState&lt;string[]&gt;([...args.selected]);
+
+    return (
+        &lt;FilterChip
+            label=&quot;Modell&quot;
+            options={[&#39;Volvo 8900 LE&#39;, &#39;Solaris Urbino 12 electric&#39;, &quot;MAN Lion&#39;s City 12 E&quot;]}
+            selected={selected}
+            onChange={setSelected} /&gt;
+    );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Two Picked</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Two picked: the chip turns weak primary and counts them.</div>
+              <pre><code>const TwoPicked = (args: FilterChipProps) =&gt; {
+    const [selected, setSelected] = useState&lt;string[]&gt;([...args.selected]);
+
+    return (
+        &lt;FilterChip
+            label=&quot;Modell&quot;
+            options={[&#39;Volvo 8900 LE&#39;, &#39;Solaris Urbino 12 electric&#39;, &quot;MAN Lion&#39;s City 12 E&quot;]}
+            selected={selected}
+            onChange={setSelected} /&gt;
+    );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">More Filters</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">&quot;Flere filtre&quot;: the last chip, with the filters the sketch keeps folded.</div>
+              <pre><code>const MoreFilters = (args: FilterChipProps) =&gt; {
+    const [selected, setSelected] = useState&lt;string[]&gt;([...args.selected]);
+
+    return (
+        &lt;FilterChip
+            label=&quot;Flere filtre&quot;
+            options={[&#39;Uten flåte&#39;]}
+            selected={selected}
+            onChange={setSelected} /&gt;
+    );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="prototypes-register-landing-v7-2nd-edition-comps-fleetchips"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  has-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="FleetChips">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> FleetChips</h2>
+      <div class="badges">
+        <label for="c-12-prototypes-register-landing-v7-2nd-edition-comps-fleetchips-props" class="badge ok as-toggle">2 prop types</label>
+        
+        <label for="c-12-prototypes-register-landing-v7-2nd-edition-comps-fleetchips-stories" class="badge ok as-toggle">4 stories · 2 incomplete</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/prototypes/register/ed2/comps/FleetChips.stories.tsx">prototypes-register-landing-v7-2nd-edition-comps-fleetchips · ./src/prototypes/register/ed2/comps/FleetChips.stories.tsx</div>
+    
+    <div class="hint">The fleet cell of the register table: badges, and a &quot;+N&quot; button that opens the white box.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-12-prototypes-register-landing-v7-2nd-edition-comps-fleetchips-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-12-prototypes-register-landing-v7-2nd-edition-comps-fleetchips-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">2 prop types</span>
+            </div>
+            <pre><code>Component: src/prototypes/register/ed2/FleetChips.tsx::FleetChips</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>fleets: RegisterFleet[]
+
+/**
+ * The vehicle&#39;s registration number, for the box&#39;s title.
+ */
+registrationNumber: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Box, Stack } from '@mui/material';
+import { FleetBadge, FleetChips } from 'hathor';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">One Fleet</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              <div class="hint">In one fleet: one badge.</div>
+              <pre><code>const OneFleet = () =&gt; &lt;FleetChips registrationNumber=&quot;EB 12341&quot; fleets={[KRS]} /&gt;;</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `KRS` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Two Fleets</span>
+                <span class="badge info">incomplete example</span>
+              </div>
+              
+              <div class="hint">In two fleets: a badge and &quot;+1&quot;. Hover or tab to &quot;+1&quot; to open the box.</div>
+              <pre><code>const TwoFleets = () =&gt; &lt;FleetChips registrationNumber=&quot;EB 12347&quot; fleets={[KRS, RESERVE]} /&gt;;</code></pre>
+              <div class="snippet-warning">Incomplete snippet: `KRS`, `RESERVE` could not be resolved statically.</div>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">No Fleet</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">In no fleet.</div>
+              <pre><code>const NoFleet = () =&gt; &lt;FleetChips registrationNumber=&quot;EL 10490&quot; fleets={[]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Badge</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">The badge alone, full and in a narrow cell (ellipsis).</div>
+              <pre><code>const Badge = () =&gt; (
+  &lt;Stack sx={{ gap: 1 }}&gt;
+    &lt;FleetBadge name=&quot;Kristiansand bybuss&quot; /&gt;
+    &lt;Box sx={{ width: 90, display: &#39;flex&#39; }}&gt;
+      &lt;FleetBadge name=&quot;Kristiansand bybuss&quot; /&gt;
+    &lt;/Box&gt;
+  &lt;/Stack&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
   id="components-form-layout-formfields"
   class="card 
   has-error
@@ -2804,9 +3190,9 @@ import { fn } from 'storybook/test';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> FormFields</h2>
       <div class="badges">
-        <label for="c-10-components-form-layout-formfields-err" class="badge err as-toggle">API error</label>
-        <label for="c-10-components-form-layout-formfields-info" class="badge info as-toggle">1 info</label>
-        <label for="c-10-components-form-layout-formfields-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-13-components-form-layout-formfields-err" class="badge err as-toggle">API error</label>
+        <label for="c-13-components-form-layout-formfields-info" class="badge info as-toggle">1 info</label>
+        <label for="c-13-components-form-layout-formfields-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -2818,9 +3204,9 @@ import { fn } from 'storybook/test';</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-10-components-form-layout-formfields-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-10-components-form-layout-formfields-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-10-components-form-layout-formfields-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-13-components-form-layout-formfields-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-13-components-form-layout-formfields-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-13-components-form-layout-formfields-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3034,7 +3420,7 @@ import { FormCheckboxField, FormNumberField, FormSelectField, FormTextField } fr
       <div class="badges">
         <span class="badge">no API description</span>
         
-        <label for="c-11-pages-home-stories" class="badge ok as-toggle">3 stories · 1 incomplete</label>
+        <label for="c-14-pages-home-stories" class="badge ok as-toggle">3 stories · 1 incomplete</label>
         
         
       </div>
@@ -3055,7 +3441,7 @@ the nav-rail MenuIcon sprite, mounted globally in `.storybook/preview.tsx`.</div
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-11-pages-home-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-14-pages-home-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3132,8 +3518,8 @@ the collection, Edit its form page — on the e2e fixtures.</div>
       <h2><span class="status-dot dot-ok"></span> Menu</h2>
       <div class="badges">
         <span class="badge">no API description</span>
-        <label for="c-12-components-menu-info" class="badge info as-toggle">1 info</label>
-        <label for="c-12-components-menu-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-15-components-menu-info" class="badge info as-toggle">1 info</label>
+        <label for="c-15-components-menu-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -3146,8 +3532,8 @@ the collection, Edit its form page — on the e2e fixtures.</div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-12-components-menu-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-12-components-menu-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-15-components-menu-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-15-components-menu-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3223,9 +3609,9 @@ import { Menu, NavRailProvider } from 'hathor';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> MenuIcon</h2>
       <div class="badges">
-        <label for="c-13-components-icons-menuicon-props" class="badge ok as-toggle">2 prop types</label>
-        <label for="c-13-components-icons-menuicon-info" class="badge info as-toggle">1 info</label>
-        <label for="c-13-components-icons-menuicon-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-16-components-icons-menuicon-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-16-components-icons-menuicon-info" class="badge info as-toggle">1 info</label>
+        <label for="c-16-components-icons-menuicon-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -3238,11 +3624,11 @@ import { Menu, NavRailProvider } from 'hathor';</code></pre>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
-  <input id="c-13-components-icons-menuicon-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-13-components-icons-menuicon-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-16-components-icons-menuicon-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-16-components-icons-menuicon-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-13-components-icons-menuicon-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-16-components-icons-menuicon-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -3380,9 +3766,9 @@ import { MenuIcon } from 'hathor';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> MultiImport</h2>
       <div class="badges">
-        <label for="c-14-vehicle-imports-multiimport-err" class="badge err as-toggle">API error</label>
-        <label for="c-14-vehicle-imports-multiimport-info" class="badge info as-toggle">1 info</label>
-        <label for="c-14-vehicle-imports-multiimport-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-17-vehicle-imports-multiimport-err" class="badge err as-toggle">API error</label>
+        <label for="c-17-vehicle-imports-multiimport-info" class="badge info as-toggle">1 info</label>
+        <label for="c-17-vehicle-imports-multiimport-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -3394,9 +3780,9 @@ import { MenuIcon } from 'hathor';</code></pre>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-14-vehicle-imports-multiimport-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-14-vehicle-imports-multiimport-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-14-vehicle-imports-multiimport-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-17-vehicle-imports-multiimport-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-17-vehicle-imports-multiimport-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-17-vehicle-imports-multiimport-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3565,9 +3951,9 @@ import { MultiImportColumnMapper, MultiImportReviewInput } from 'hathor';</code>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> NetexId</h2>
       <div class="badges">
-        <label for="c-15-components-netexid-props" class="badge ok as-toggle">5 prop types</label>
+        <label for="c-18-components-netexid-props" class="badge ok as-toggle">5 prop types</label>
         
-        <label for="c-15-components-netexid-stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-18-components-netexid-stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -3583,10 +3969,10 @@ legibility; outlined outer + filled inner so the version reads as a badge.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-15-components-netexid-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-18-components-netexid-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-15-components-netexid-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-18-components-netexid-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -3737,7 +4123,7 @@ font all scale proportionally.</div>
       <div class="badges">
         <span class="badge">no API description</span>
         
-        <label for="c-16-pages-shell-stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-19-pages-shell-stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -3755,7 +4141,7 @@ and centres itself.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-16-pages-shell-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-19-pages-shell-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3857,6 +4243,132 @@ import { Paper, Typography } from '@mui/material';</code></pre>
   </div>
 </article>
 <article
+  id="prototypes-register-landing-v7-2nd-edition"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="RegisterLanding">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> RegisterLanding</h2>
+      <div class="badges">
+        <label for="c-20-prototypes-register-landing-v7-2nd-edition-props" class="badge ok as-toggle">3 prop types</label>
+        
+        <label for="c-20-prototypes-register-landing-v7-2nd-edition-stories" class="badge ok as-toggle">5 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/prototypes/register/ed2/RegisterLanding.stories.tsx">prototypes-register-landing-v7-2nd-edition · ./src/prototypes/register/ed2/RegisterLanding.stories.tsx</div>
+    
+    <div class="hint">The 2nd edition: the first build with the gaps the Figma review found closed.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-20-prototypes-register-landing-v7-2nd-edition-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-20-prototypes-register-landing-v7-2nd-edition-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">3 prop types</span>
+            </div>
+            <pre><code>Component: src/prototypes/register/ed2/RegisterLanding.tsx::RegisterLanding</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>error?: string | null = null
+
+loading?: boolean = false
+
+rows: RegisterRow[]</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { RegisterLanding } from 'hathor';
+import { REGISTER_ROWS } from '../registerData.ts';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">The sketch: 40 vehicles in four models, with 0, 1 or 2 fleets each.</div>
+              <pre><code>const Default = () =&gt; &lt;RegisterLanding rows={REGISTER_ROWS} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Without Side Nav</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Without the side navigation: the sketch&#39;s full width.</div>
+              <pre><code>const WithoutSideNav = () =&gt; &lt;RegisterLanding rows={REGISTER_ROWS} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Empty</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">No vehicles yet.</div>
+              <pre><code>const Empty = () =&gt; &lt;RegisterLanding rows={[]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Loading</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">While the register loads.</div>
+              <pre><code>const Loading = () =&gt; &lt;RegisterLanding rows={[]} loading /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Failed</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">The register could not be read.</div>
+              <pre><code>const Failed = () =&gt; &lt;RegisterLanding
+    rows={[]}
+    error=&quot;Vi får ikke hentet registeret akkurat nå. Prøv igjen om litt.&quot; /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
   id="components-form-layout-sectiontoc"
   class="card 
   no-error
@@ -3871,9 +4383,9 @@ import { Paper, Typography } from '@mui/material';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> SectionToc</h2>
       <div class="badges">
-        <label for="c-17-components-form-layout-sectiontoc-props" class="badge ok as-toggle">7 prop types</label>
+        <label for="c-21-components-form-layout-sectiontoc-props" class="badge ok as-toggle">7 prop types</label>
         
-        <label for="c-17-components-form-layout-sectiontoc-stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-21-components-form-layout-sectiontoc-stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -3887,10 +4399,10 @@ import { Paper, Typography } from '@mui/material';</code></pre>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-17-components-form-layout-sectiontoc-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-21-components-form-layout-sectiontoc-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-17-components-form-layout-sectiontoc-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-21-components-form-layout-sectiontoc-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -4018,9 +4530,9 @@ import { fn } from 'storybook/test';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> SiteNavCards</h2>
       <div class="badges">
-        <label for="c-18-components-sitenavcards-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-22-components-sitenavcards-props" class="badge ok as-toggle">3 prop types</label>
         
-        <label for="c-18-components-sitenavcards-stories" class="badge ok as-toggle">11 stories</label>
+        <label for="c-22-components-sitenavcards-stories" class="badge ok as-toggle">11 stories</label>
         
         
       </div>
@@ -4035,10 +4547,10 @@ here, before any layout sees them.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-18-components-sitenavcards-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-22-components-sitenavcards-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-18-components-sitenavcards-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-22-components-sitenavcards-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -4213,9 +4725,9 @@ breakpoint, so the combo cards stack in a single column.</div>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> SquareButton</h2>
       <div class="badges">
-        <label for="c-19-components-squarebutton-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-23-components-squarebutton-props" class="badge ok as-toggle">4 prop types</label>
         
-        <label for="c-19-components-squarebutton-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-23-components-squarebutton-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -4231,10 +4743,10 @@ square only. Disabled: a dashed grey square.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-19-components-squarebutton-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-23-components-squarebutton-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-19-components-squarebutton-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-23-components-squarebutton-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -4334,9 +4846,9 @@ import { Stack } from '@mui/material';</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> TransportModeIcon</h2>
       <div class="badges">
-        <label for="c-20-components-icons-transportmodeicon-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-24-components-icons-transportmodeicon-props" class="badge ok as-toggle">2 prop types</label>
         
-        <label for="c-20-components-icons-transportmodeicon-stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-24-components-icons-transportmodeicon-stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -4359,10 +4871,10 @@ the locale bundle is the single source of truth.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-20-components-icons-transportmodeicon-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-24-components-icons-transportmodeicon-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
-  <input id="c-20-components-icons-transportmodeicon-props" class="tg tg-props" type="checkbox" hidden />
+  <input id="c-24-components-icons-transportmodeicon-props" class="tg tg-props" type="checkbox" hidden />
 
   <div class="panels">
     
@@ -4493,7 +5005,7 @@ confirming sprite coverage.</div>
       <div class="badges">
         <span class="badge">no API description</span>
         
-        <label for="c-21-components-icons-transportmodesprite-stories" class="badge ok as-toggle">1 story</label>
+        <label for="c-25-components-icons-transportmodesprite-stories" class="badge ok as-toggle">1 story</label>
         
         
       </div>
@@ -4507,7 +5019,7 @@ confirming sprite coverage.</div>
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
   
   
-  <input id="c-21-components-icons-transportmodesprite-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-25-components-icons-transportmodesprite-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -4597,9 +5109,9 @@ against each other.</div>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> vehicle-types</h2>
       <div class="badges">
-        <label for="c-22-components-editorframe-fullpage-vehicle-types-err" class="badge err as-toggle">API error</label>
-        <label for="c-22-components-editorframe-fullpage-vehicle-types-info" class="badge info as-toggle">1 info</label>
-        <label for="c-22-components-editorframe-fullpage-vehicle-types-stories" class="badge ok as-toggle">5 stories</label>
+        <label for="c-26-components-editorframe-fullpage-vehicle-types-err" class="badge err as-toggle">API error</label>
+        <label for="c-26-components-editorframe-fullpage-vehicle-types-info" class="badge info as-toggle">1 info</label>
+        <label for="c-26-components-editorframe-fullpage-vehicle-types-stories" class="badge ok as-toggle">5 stories</label>
         
         
       </div>
@@ -4611,9 +5123,9 @@ against each other.</div>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-22-components-editorframe-fullpage-vehicle-types-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-22-components-editorframe-fullpage-vehicle-types-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-22-components-editorframe-fullpage-vehicle-types-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-26-components-editorframe-fullpage-vehicle-types-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-26-components-editorframe-fullpage-vehicle-types-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-26-components-editorframe-fullpage-vehicle-types-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -4897,9 +5409,9 @@ export const Create: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> vehicles</h2>
       <div class="badges">
-        <label for="c-23-components-editorframe-fullpage-vehicles-err" class="badge err as-toggle">API error</label>
-        <label for="c-23-components-editorframe-fullpage-vehicles-info" class="badge info as-toggle">1 info</label>
-        <label for="c-23-components-editorframe-fullpage-vehicles-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-27-components-editorframe-fullpage-vehicles-err" class="badge err as-toggle">API error</label>
+        <label for="c-27-components-editorframe-fullpage-vehicles-info" class="badge info as-toggle">1 info</label>
+        <label for="c-27-components-editorframe-fullpage-vehicles-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -4911,9 +5423,9 @@ export const Create: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-23-components-editorframe-fullpage-vehicles-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-23-components-editorframe-fullpage-vehicles-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-23-components-editorframe-fullpage-vehicles-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-27-components-editorframe-fullpage-vehicles-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-27-components-editorframe-fullpage-vehicles-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-27-components-editorframe-fullpage-vehicles-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
