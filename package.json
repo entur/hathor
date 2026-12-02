@@ -39,7 +39,7 @@
     "@base-ui/react": "^1.9.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
-    "@entur/iteru-3dbus": "^0.3.1",
+    "@entur/iteru-3dbus": "^0.6.0",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@mui/utils": "^9.5.0",
@@ -59,7 +59,7 @@
     "react-i18next": "^15.5.2",
     "react-oidc-context": "^3.3.0",
     "react-router-dom": "^7.18.7",
-    "three": "^0.180.0"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.2.1",
