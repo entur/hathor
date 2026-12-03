@@ -136,7 +136,7 @@ export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
   },
   selectable: true,
   rowHeight: 44,
-  cellWeight: 500,
+  cellWeight: 400,
   initialSort: { field: 'registrationNumber', dir: 'asc' },
   searchLabel: 'Søk i kjøretøy',
   searchHint: 'Reg.nr., modell eller NMR-ID',

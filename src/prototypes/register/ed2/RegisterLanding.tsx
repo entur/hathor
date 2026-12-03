@@ -12,7 +12,20 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import i18next from 'i18next';
-import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  IconButton,
+  Menu,
+  MenuItem,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+  useMediaQuery,
+  type Theme,
+} from '@mui/material';
+import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import { useMatch, useSearchParams } from 'react-router-dom';
 import CollectionShell from '../../../pages/shell/CollectionShell.tsx';
 import { RegisterTable } from './RegisterTable.tsx';
@@ -162,7 +175,8 @@ const VIEW_PAGE: Record<
   fleets: {
     label: 'Flåter',
     subtitle: n => `${n} flåter du har tilgang til`,
-    primary: 'Registrer kjøretøy',
+    // The view's own thing, as the other two views and its empty text ("Lag en flåte").
+    primary: 'Ny flåte',
     empty: 'Du har ingen flåter ennå. Lag en flåte for å samle kjøretøy som brukes sammen.',
   },
   contractual: {
@@ -181,6 +195,41 @@ export interface RegisterLandingProps {
   error?: string | null;
   /** Kjøretøy rows ticked from the start, by id: a story's starting point (sketch 12). */
   selectedIds?: string[];
+}
+
+/**
+ * The secondary actions behind one button on a phone (NN/g complex apps #6: less in sight,
+ * nothing taken away). A menu button: Arrow keys move in the menu, Escape closes it and focus
+ * goes back to the button (MUI Menu).
+ */
+function MoreActions({ actions }: { actions: string[] }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  return (
+    <>
+      <IconButton
+        aria-label="Flere handlinger"
+        aria-haspopup="menu"
+        aria-expanded={Boolean(anchor)}
+        aria-controls={anchor ? 'register-more-actions' : undefined}
+        onClick={e => setAnchor(e.currentTarget)}
+        sx={{ border: `1px solid ${P.text}`, borderRadius: `${P.controlRadius}px`, color: P.text }}
+      >
+        <MoreHorizIcon />
+      </IconButton>
+      <Menu
+        id="register-more-actions"
+        anchorEl={anchor}
+        open={Boolean(anchor)}
+        onClose={() => setAnchor(null)}
+      >
+        {actions.map(a => (
+          <MenuItem key={a} onClick={() => setAnchor(null)}>
+            {a}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  );
 }
 
 /**
@@ -304,6 +353,8 @@ export function RegisterLanding({
   };
   const page = VIEW_PAGE[view];
   const count = counts[view];
+  // A phone: the view's main action alone, the rest in a menu, so the list starts higher up.
+  const phone = useMediaQuery((t: Theme) => t.breakpoints.down('sm'));
 
   // Each view its own title, so a tab, a bookmark and a screen reader say where you are
   // (WCAG 2.4.2). The app's own title is put back when the page goes.
@@ -352,19 +403,26 @@ export function RegisterLanding({
     ];
   }, [panelOpen, sideBySide, pageSx]);
 
+  // Importer kjøretøy in every view (the designer's call, though sketch 17 has none); Ny flåte
+  // too, except in Flåter, where it is the main action. Buttons that do nothing yet.
+  const secondary = ['Importer kjøretøy', 'Ny flåte'].filter(a => a !== page.primary);
   const actions = (
     <Stack
       direction="row"
       // From the left under the title on a phone, to the right beside it otherwise.
       sx={{ gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}
     >
-      {/* Importer and Ny flåte in every view; Importer too in Kontraktskjøretøy, though sketch
-          17 has none (the designer's call). Buttons that do nothing yet in the prototype. */}
-      <Button variant="outlined">Importer</Button>
-      <Button variant="outlined">Ny flåte</Button>
+      {!phone &&
+        secondary.map(a => (
+          <Button key={a} variant="outlined">
+            {a}
+          </Button>
+        ))}
       <Button variant="contained" disableElevation>
         {page.primary}
       </Button>
+      {/* On a phone the main action first, the menu after it: read and tabbed in that order. */}
+      {phone && <MoreActions actions={secondary} />}
     </Stack>
   );
 
@@ -450,9 +508,10 @@ export function RegisterLanding({
                   selection={{
                     rowId: rowIdOf,
                     initial: selectedIds,
-                    bar: (selected, clear) => (
+                    bar: (selected, clear, onlyTicked) => (
                       <SelectionBar
                         selected={selected}
+                        onlyTicked={onlyTicked}
                         counts={fleetSizes}
                         // Only beside the rows it is about: tick others, and it goes.
                         status={

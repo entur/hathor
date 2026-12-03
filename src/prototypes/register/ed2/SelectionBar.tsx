@@ -1,7 +1,7 @@
 /**
  * The bar over the table while rows are ticked (sketches 12, 12b, 12c): how many, what can be
- * done to them, the last change with Undo, and "Fjern valg". Endre and Eksporter do nothing
- * yet in the prototype.
+ * done to them, the last change with Undo, "Vis bare valgte" and "Fjern valg". Endre kjøretøy
+ * and Eksporter do nothing yet in the prototype.
  */
 import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material';
 import type { RegisterFleet, RegisterRow } from '../registerData.ts';
@@ -18,6 +18,8 @@ export interface SelectionBarProps {
   /** The last change made here, if any. */
   status: FleetStatus | null;
   onClear: () => void;
+  /** The list shows only the ticked rows, and how to switch. */
+  onlyTicked: { on: boolean; toggle: () => void };
 }
 
 /**
@@ -26,7 +28,14 @@ export interface SelectionBarProps {
  * @param {SelectionBarProps} props the ticked rows, the fleets' sizes, the last change and the handlers
  * @returns {JSX.Element} the bar
  */
-export function SelectionBar({ selected, counts, onChange, status, onClear }: SelectionBarProps) {
+export function SelectionBar({
+  selected,
+  counts,
+  onChange,
+  status,
+  onClear,
+  onlyTicked,
+}: SelectionBarProps) {
   return (
     <Stack
       direction="row"
@@ -46,13 +55,25 @@ export function SelectionBar({ selected, counts, onChange, status, onClear }: Se
         borderRadius: `${P.controlRadius}px ${P.controlRadius}px 0 0`,
       }}
     >
-      <Typography sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 600, mr: '20px' }}>
+      <Typography sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 600 }}>
         {selected.length} valgt
       </Typography>
+      {/* The ticked rows can be anywhere in the list: one click shows just them, so you see what
+          an action will reach (NN/g complex apps #4; Nielsen #1). A toggle button: its name
+          stays, aria-pressed says the state (WAI-ARIA APG Button). */}
+      <ButtonBase
+        aria-pressed={onlyTicked.on}
+        onClick={onlyTicked.toggle}
+        sx={{ ...PANEL_LINK_SX, mr: '20px', textDecoration: onlyTicked.on ? 'none' : 'underline' }}
+      >
+        {/* The tick shows the state to the eye; aria-pressed says it to a screen reader. */}
+        {onlyTicked.on && <span aria-hidden="true">✓&nbsp;</span>}
+        Vis bare valgte
+      </ButtonBase>
       <FleetAction mode="add" vehicles={selected} counts={counts} onChange={onChange} />
       <FleetAction mode="remove" vehicles={selected} counts={counts} onChange={onChange} />
       <Button variant="outlined" size="small" sx={SMALL_BUTTON_SX}>
-        Endre
+        Endre kjøretøy
       </Button>
       <Button variant="outlined" size="small" sx={SMALL_BUTTON_SX}>
         Eksporter

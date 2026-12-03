@@ -15,7 +15,13 @@ import { useRowOpen } from './rowOpen.ts';
  */
 export function OpenRowButton({ id, text }: { id: string; text: string }) {
   const rowOpen = useRowOpen();
-  if (!rowOpen) return text;
+  // Medium: the number people know the vehicle by stands out in the row (squint test).
+  if (!rowOpen)
+    return (
+      <Box component="span" sx={{ fontWeight: 500 }}>
+        {text}
+      </Box>
+    );
   const isOpen = rowOpen.openId === id;
   return (
     <ButtonBase
@@ -26,6 +32,7 @@ export function OpenRowButton({ id, text }: { id: string; text: string }) {
       onClick={() => rowOpen.open(id)}
       sx={{
         font: 'inherit',
+        fontWeight: 500,
         color: 'inherit',
         borderRadius: '2px',
         '&.Mui-focusVisible': ring(P.text, 2),
@@ -111,7 +118,8 @@ export function KindBadge({ kind }: { kind: FleetRow['kind'] }) {
           borderRadius: '12px',
           fontSize: 12,
           lineHeight: '17px',
-          fontWeight: 500,
+          // Regular: the fleet's name, not its kind, stands out in the row (squint test).
+          fontWeight: 400,
           color: P.text,
           bgcolor: kind === 'Kontraktsflåte' ? P.contractWeak : P.primaryWeak,
         }}

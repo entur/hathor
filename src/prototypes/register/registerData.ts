@@ -215,7 +215,7 @@ export const FLEET_ROWS: FleetRow[] = [
     name: 'Reserve Agder',
     kind: 'Flåte',
     content: { count: 6, of: 'kjøretøy' },
-    link: { none: 'Ikke aktuelt - lokal flåte uten avtale' },
+    link: { none: 'Ikke aktuelt – lokal flåte uten avtale' },
   }),
 ];
 

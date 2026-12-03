@@ -6,7 +6,15 @@
  * collection sees them (the collection's own tools are off).
  */
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Box, Button, Stack, TextField, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Stack,
+  TextField,
+  Typography,
+  useMediaQuery,
+  type Theme,
+} from '@mui/material';
 import type { GridRowSelectionModel, NoRowsOverlayPropsOverrides } from '@mui/x-data-grid';
 import {
   defaultCollectionQuery,
@@ -137,7 +145,11 @@ export interface RegisterTableProps<R, K extends string> {
    *  can be done to them. `rowId` is the id the grid keys the row by. */
   selection?: {
     rowId: (row: R) => string;
-    bar: (selected: readonly R[], clear: () => void) => ReactNode;
+    bar: (
+      selected: readonly R[],
+      clear: () => void,
+      onlyTicked: { on: boolean; toggle: () => void }
+    ) => ReactNode;
     /** Ticked from the start (a story's starting point). */
     initial?: readonly string[];
   };
@@ -173,6 +185,19 @@ export function RegisterTable<R, K extends string>({
       ? { type: 'include', ids: new Set(selectable.initial) }
       : NO_SELECTION
   );
+  // "Vis bare valgte": the list narrowed to the ticked rows, until none are ticked.
+  const [onlyTicked, setOnlyTicked] = useState(false);
+  const isTicked = useCallback(
+    (r: R) =>
+      Boolean(selectable) &&
+      selection.ids.has(selectable!.rowId(r)) === (selection.type === 'include'),
+    [selectable, selection]
+  );
+  const anyTicked = selection.type === 'exclude' || selection.ids.size > 0;
+  const onlyTickedOn = onlyTicked && anyTicked;
+  // A phone: the filter chips behind one "Filtre" button, so the list starts higher up.
+  const phone = useMediaQuery((t: Theme) => t.breakpoints.down('sm'));
+  const [filtersShown, setFiltersShown] = useState(false);
   const [query, setQuery] = useState<CollectionQuery>(() => ({
     ...defaultCollectionQuery,
     sort: config.initialSort ?? null,
@@ -194,18 +219,20 @@ export function RegisterTable<R, K extends string>({
   const shownRows = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return rows.filter(r => {
+      if (onlyTickedOn && !isTicked(r)) return false;
       for (const f of config.filters) {
         const picked = filters[f.key] ?? [];
         if (picked.length && !f.values(r).some(v => picked.includes(v))) return false;
       }
       return !needle || config.searchText(r).some(t => t.toLowerCase().includes(needle));
     });
-  }, [rows, filters, search, config]);
+  }, [rows, filters, search, config, onlyTickedOn, isTicked]);
 
   // Nothing found: name the search or the filters that found nothing. With neither, the
   // collection's own empty text.
   const term = search.trim();
-  const filtered = Object.values(filters).some(picked => picked.length > 0);
+  const filterCount = Object.values(filters).reduce((n, picked) => n + picked.length, 0);
+  const filtered = filterCount > 0;
   const noHits =
     term || filtered
       ? `Ingen ${config.noun} passer ${term ? `søket «${term}»` : 'filtrene'}${term && filtered ? ' og filtrene' : ''}.`
@@ -348,14 +375,23 @@ export function RegisterTable<R, K extends string>({
   // The ticked rows that are shown ("exclude": all but those ids, as the header checkbox
   // ticks). Not the ones a search or filter hides: an action must not reach rows nobody sees.
   // Cheap at the prototype's size, so not memoised.
-  const selected = selectable
-    ? shownRows.filter(
-        r => selection.ids.has(selectable.rowId(r)) === (selection.type === 'include')
-      )
-    : [];
+  const selected = selectable ? shownRows.filter(isTicked) : [];
   const bar =
     selectable && selected.length > 0
-      ? selectable.bar(selected, () => setSelection(NO_SELECTION))
+      ? selectable.bar(
+          selected,
+          () => {
+            setSelection(NO_SELECTION);
+            setOnlyTicked(false);
+          },
+          {
+            on: onlyTickedOn,
+            toggle: () => {
+              setOnlyTicked(!onlyTickedOn);
+              toFirstPage();
+            },
+          }
+        )
       : null;
 
   // Number columns read as text (alignLeft): header, arrow and cell to the left.
@@ -423,21 +459,35 @@ export function RegisterTable<R, K extends string>({
           // 8 + 12 = 20 px to the first chip, as the sketch (its 4 px 'Luft' and two gaps).
           sx={{ width: { xs: '100%', sm: 260 }, mr: 1.5 }}
         />
-        {config.filters
-          // A filter in use stays, even when its column has stepped aside for the panel.
-          .filter(f => !panelHides.includes(f.key as K) || filters[f.key]?.length)
-          .map(f => (
-            <FilterChip
-              key={f.key}
-              label={f.label}
-              options={typeof f.options === 'function' ? f.options() : f.options}
-              selected={filters[f.key] ?? []}
-              onChange={next => {
-                setFilters(prev => ({ ...prev, [f.key]: next }));
-                toFirstPage();
-              }}
-            />
-          ))}
+        {phone && config.filters.length > 0 && (
+          // A disclosure button: aria-expanded says whether the chips are shown (Aksel, GOV.UK
+          // Details). The count says filters are in use while the chips are hidden.
+          <Button
+            variant="outlined"
+            size="small"
+            aria-expanded={filtersShown}
+            onClick={() => setFiltersShown(s => !s)}
+            sx={{ ...SMALL_BUTTON_SX, mt: '8px' }}
+          >
+            Filtre{filterCount ? ` (${filterCount})` : ''}
+          </Button>
+        )}
+        {(!phone || filtersShown) &&
+          config.filters
+            // A filter in use stays, even when its column has stepped aside for the panel.
+            .filter(f => !panelHides.includes(f.key as K) || filters[f.key]?.length)
+            .map(f => (
+              <FilterChip
+                key={f.key}
+                label={f.label}
+                options={typeof f.options === 'function' ? f.options() : f.options}
+                selected={filters[f.key] ?? []}
+                onChange={next => {
+                  setFilters(prev => ({ ...prev, [f.key]: next }));
+                  toFirstPage();
+                }}
+              />
+            ))}
         <Box sx={{ flexGrow: 1 }} />
         <ColumnPicker
           fixed={fixed}
