@@ -1,5 +1,5 @@
 /**
- * Prototype, 2nd edition: the register landing page of v7 — one page, three views:
+ * Prototype: the register landing page of v7 — one page, three views:
  * Kjøretøy (sketch 01, with the column panel of 01c), Flåter (sketch 02) and
  * Kontraktskjøretøy (sketch 17). In Kjøretøy, vehicle type, model and vehicle collapse into a
  * row. Story-only: no route in the app, no Sobek; the rows come in as props. Norwegian text

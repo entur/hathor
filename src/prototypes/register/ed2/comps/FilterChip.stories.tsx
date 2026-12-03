@@ -4,7 +4,7 @@ import { FilterChip, type FilterChipProps } from '../FilterChip.tsx';
 
 /** One filter chip over the register table: a pill that opens a checkbox list. */
 const meta: Meta<typeof FilterChip> = {
-  title: 'prototypes/Register landing (v7)/2nd edition/comps/FilterChip',
+  title: 'prototypes/Register landing (v7)/Vehicles, fleets and contracts/comps/FilterChip',
   component: FilterChip,
   parameters: {
     docs: {

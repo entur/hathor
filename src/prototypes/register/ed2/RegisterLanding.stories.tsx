@@ -3,9 +3,9 @@ import { inNorwegian, PROTOTYPE_DECORATORS } from '../PrototypeChrome.tsx';
 import { CONTRACT_ROWS, FLEET_ROWS, REGISTER_ROWS } from '../registerData.ts';
 import { RegisterLanding } from './RegisterLanding.tsx';
 
-/** The register landing page with its three views; the 2nd edition of the prototype. */
+/** The register landing page with its three views. */
 const meta: Meta<typeof RegisterLanding> = {
-  title: 'prototypes/Register landing (v7)/2nd edition',
+  title: 'prototypes/Register landing (v7)/Vehicles, fleets and contracts',
   component: RegisterLanding,
   parameters: {
     layout: 'fullscreen',
