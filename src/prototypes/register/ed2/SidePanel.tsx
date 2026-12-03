@@ -8,8 +8,9 @@
  * and Escape hand back to the page, which returns focus to the row that opened it.
  */
 import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from 'react';
-import { ButtonBase, IconButton, Stack, Typography } from '@mui/material';
+import { Box, ButtonBase, IconButton, Stack, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import { Link as RouterLink } from 'react-router-dom';
 import { APP_HEADER_HEIGHT_PX } from '../../../components/Menu.tsx';
 import { P } from '../registerStyle.ts';
 import { PANEL_LINK_SX, PANEL_PX } from './panelStyle.ts';
@@ -38,6 +39,95 @@ export function PanelSection({ title, children }: { title: string; children: Rea
         {title}
       </Typography>
       {children}
+    </Stack>
+  );
+}
+
+/**
+ * A section's fields, label beside value (sketch: "Driftsnr. 2102"). A description list, so
+ * each label is tied to its value (WCAG 1.3.1); stacked on a narrow screen (WCAG 1.4.10).
+ */
+export function FieldList({ fields }: { fields: readonly (readonly [string, string])[] }) {
+  return (
+    <Box
+      component="dl"
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', sm: '170px 1fr' },
+        columnGap: '12px',
+        rowGap: '8px',
+        m: 0,
+        fontSize: 14,
+        lineHeight: '20px',
+        '& dt': { color: P.textSubdued },
+        '& dd': { m: 0, mb: { xs: 1, sm: 0 }, color: P.text, overflowWrap: 'anywhere' },
+      }}
+    >
+      {fields.map(([label, value]) => (
+        <Box key={label} sx={{ display: 'contents' }}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+/** The grey box that sets one related record apart (sketch: the model, the linked fleet). */
+export function PanelBox({ children }: { children: ReactNode }) {
+  return (
+    <Stack sx={{ gap: '6px', bgcolor: P.muted, borderRadius: '8px', px: 2, py: '14px' }}>
+      {children}
+    </Stack>
+  );
+}
+
+/**
+ * A text action that goes somewhere (sketch: "Se kontraktsflåten →"): a real link when it has
+ * an address, so it opens in a new tab and can be copied; a button that does nothing yet in
+ * the prototype otherwise. The arrow is decoration.
+ */
+// As wide as its words, in a section's column; centred with the buttons in the actions row.
+const LINK_SX = { ...PANEL_LINK_SX, width: 'fit-content' } as const;
+
+export function PanelLink({
+  to,
+  strong = false,
+  children,
+}: {
+  to?: string;
+  /** Medium, in the actions row under the title; Regular in a section (sketches 02b, 17b). */
+  strong?: boolean;
+  children: ReactNode;
+}) {
+  const arrow = <span aria-hidden="true">&nbsp;→</span>;
+  const sx = strong ? LINK_SX : { ...LINK_SX, fontWeight: 400 };
+  return to ? (
+    <ButtonBase component={RouterLink} to={to} sx={sx}>
+      {children}
+      {arrow}
+    </ButtonBase>
+  ) : (
+    <ButtonBase sx={sx}>
+      {children}
+      {arrow}
+    </ButtonBase>
+  );
+}
+
+/** A section's plain lines (history, the vehicles by model): a list, one item a line. */
+export function PanelLines({ lines }: { lines: readonly string[] }) {
+  return (
+    <Stack component="ul" sx={{ gap: '12px', m: 0, p: 0, listStyle: 'none' }}>
+      {lines.map(line => (
+        <Typography
+          component="li"
+          key={line}
+          sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 400 }}
+        >
+          {line}
+        </Typography>
+      ))}
     </Stack>
   );
 }
@@ -150,7 +240,9 @@ export function SidePanel({
             {title}
           </Typography>
           {subtitle && (
-            <Typography sx={{ fontSize: 14, lineHeight: '20px', color: P.textSubdued }}>
+            <Typography
+              sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 400, color: P.textSubdued }}
+            >
               {subtitle}
             </Typography>
           )}

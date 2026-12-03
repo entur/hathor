@@ -45,6 +45,9 @@ import { useMeasuredWidth } from './useMeasuredWidth.ts';
 import { VehicleDetails } from './VehicleDetails.tsx';
 import { VehicleFullView } from './VehicleFullView.tsx';
 import { CONTRACTS, FLEETS, VEHICLES } from './views.tsx';
+import { ContractDetails } from './ContractDetails.tsx';
+import { FleetDetails } from './FleetDetails.tsx';
+import { ID_PARAM, VIEW_PARAM, isView, registerHref, type View } from './registerHref.ts';
 import type { ContractRow, FleetRow, RegisterFleet, RegisterRow } from '../registerData.ts';
 import { P } from '../registerStyle.ts';
 
@@ -139,13 +142,14 @@ const SEGMENT_SX = {
   },
 } as const;
 
-type View = 'vehicles' | 'fleets' | 'contractual';
-const VIEW_PARAM = 'view';
-/** The open row, in the address: a shared link opens the same panel, Back closes it. */
-const ID_PARAM = 'id';
-/** A view's address: its own, with no row open. */
-const viewHref = (params: URLSearchParams, v: View) =>
-  `?${setParam(setParam(params, VIEW_PARAM, v === 'vehicles' ? null : v), ID_PARAM, null)}`;
+/** Each view's filter keys: in the address while the view is shown, gone when it changes. */
+const FILTER_KEYS: Record<View, readonly string[]> = {
+  vehicles: VEHICLES.filters.map(f => f.key),
+  fleets: FLEETS.filters.map(f => f.key),
+  contractual: CONTRACTS.filters.map(f => f.key),
+};
+/** A view's address: its own, with no row open and no filters. */
+const viewHref = (v: View) => registerHref(v);
 const PANEL_ID = 'register-details';
 /** Narrower than the panel plus this, and the panel takes the list's place (WCAG 1.4.10). */
 const MIN_LIST_PX = 600;
@@ -158,7 +162,6 @@ const setParam = (prev: URLSearchParams, key: string, value: string | null) => {
   return p;
 };
 const rowIdOf = (r: RegisterRow) => r.id;
-const isView = (v: string | null): v is View => v === 'fleets' || v === 'contractual';
 
 /** What the page shows around each view: its tab, subtitle, main action and empty text. */
 const VIEW_PAGE: Record<
@@ -290,14 +293,50 @@ export function RegisterLanding({
   // panel: the open row belongs to the view it was opened in.
   const show = (next: View) => {
     setStatus(null);
-    setParams(prev =>
-      setParam(setParam(prev, VIEW_PARAM, next === 'vehicles' ? null : next), ID_PARAM, null)
-    );
+    setParams(new URLSearchParams(registerHref(next)));
   };
+  // The shown view's filters, read from the address and written back to it. Replaced, not
+  // pushed: Back steps between views and panels, not through every filter click.
+  const filterKeys = FILTER_KEYS[view];
+  const urlFilters = useMemo(
+    () => Object.fromEntries(filterKeys.map(k => [k, params.getAll(k)])),
+    [filterKeys, params]
+  );
+  const setUrlFilters = useCallback(
+    (next: Record<string, string[]>) =>
+      setParams(
+        prev => {
+          const p = new URLSearchParams(prev);
+          for (const k of filterKeys) {
+            p.delete(k);
+            for (const value of next[k] ?? []) p.append(k, value);
+          }
+          return p;
+        },
+        { replace: true }
+      ),
+    [filterKeys, setParams]
+  );
 
-  // The details panel (sketch 10), for vehicles so far.
-  const openId = view === 'vehicles' ? params.get(ID_PARAM) : null;
-  const openVehicle = openId ? vehicles.find(v => v.id === openId) : undefined;
+  // Fleets with today's vehicle counts: the Innhold column, the panel and the vehicles
+  // filtered on a fleet say the same number, also after Legg i flåte or Fjern.
+  const fleetRows = useMemo(
+    () =>
+      fleets.map(f =>
+        f.content.of === 'kjøretøy'
+          ? { ...f, content: { ...f.content, count: fleetSizes.get(f.name) ?? 0 } }
+          : f
+      ),
+    [fleets, fleetSizes]
+  );
+
+  // The details panel: a vehicle (sketch 10), a fleet (02b–02e), a contractual vehicle (17b).
+  const openId = params.get(ID_PARAM);
+  const openVehicle =
+    view === 'vehicles' && openId ? vehicles.find(v => v.id === openId) : undefined;
+  const openFleet = view === 'fleets' && openId ? fleetRows.find(f => f.id === openId) : undefined;
+  const openContract =
+    view === 'contractual' && openId ? contracts.find(c => c.id === openId) : undefined;
   const setOpenId = useCallback(
     (id: string | null) => {
       // The open row again: no second, identical history entry for Back to step through.
@@ -312,10 +351,11 @@ export function RegisterLanding({
     () => ({ openId, panelId: PANEL_ID, open: setOpenId }),
     [openId, setOpenId]
   );
-  const vehicleOpen = useMemo(
+  // Every row has an id: one way to open a row for all three views.
+  const rowOpens = useMemo(
     () => ({
-      isOpen: (v: RegisterRow) => v.id === openId,
-      onOpen: (v: RegisterRow) => setOpenId(v.id),
+      isOpen: (r: { id: string }) => r.id === openId,
+      onOpen: (r: { id: string }) => setOpenId(r.id),
     }),
     [openId, setOpenId]
   );
@@ -344,11 +384,11 @@ export function RegisterLanding({
   const fullView = useMatch('/register/kjoretoy/:id');
   const wrap = useRef<HTMLDivElement>(null);
   const sideBySide = useMeasuredWidth(wrap, fitsSideBySide, Boolean(fullView));
-  const panelOpen = Boolean(openVehicle);
+  const panelOpen = Boolean(openVehicle || openFleet || openContract);
 
   const counts: Record<View, number> = {
     vehicles: vehicles.length,
-    fleets: fleets.length,
+    fleets: fleetRows.length,
     contractual: contracts.length,
   };
   const page = VIEW_PAGE[view];
@@ -467,7 +507,7 @@ export function RegisterLanding({
                       key={v}
                       value={v}
                       component="a"
-                      href={viewHref(params, v)}
+                      href={viewHref(v)}
                       aria-pressed={undefined}
                       // Every view a Tab stop, as links in a navigation are (the group would make
                       // them one stop with arrow keys, a toolbar's way).
@@ -503,8 +543,10 @@ export function RegisterLanding({
                   config={VEHICLES}
                   rows={vehicles}
                   onWidth={setTableWidth}
-                  open={vehicleOpen}
+                  open={rowOpens}
                   panelOpen={panelOpen && sideBySide}
+                  filters={urlFilters}
+                  onFiltersChange={setUrlFilters}
                   selection={{
                     rowId: rowIdOf,
                     initial: selectedIds,
@@ -530,10 +572,26 @@ export function RegisterLanding({
                 />
               )}
               {view === 'fleets' && (
-                <RegisterTable config={FLEETS} rows={fleets} onWidth={setTableWidth} />
+                <RegisterTable
+                  config={FLEETS}
+                  rows={fleetRows}
+                  onWidth={setTableWidth}
+                  open={rowOpens}
+                  panelOpen={panelOpen && sideBySide}
+                  filters={urlFilters}
+                  onFiltersChange={setUrlFilters}
+                />
               )}
               {view === 'contractual' && (
-                <RegisterTable config={CONTRACTS} rows={contracts} onWidth={setTableWidth} />
+                <RegisterTable
+                  config={CONTRACTS}
+                  rows={contracts}
+                  onWidth={setTableWidth}
+                  open={rowOpens}
+                  panelOpen={panelOpen && sideBySide}
+                  filters={urlFilters}
+                  onFiltersChange={setUrlFilters}
+                />
               )}
             </Stack>
           </CollectionShell>
@@ -550,6 +608,26 @@ export function RegisterLanding({
             onChange={(mode, fleets, focus) =>
               changeFleetsOf(mode, [openVehicle], fleets, 'panel', focus)
             }
+          />
+        )}
+        {openFleet && (
+          <FleetDetails
+            id={PANEL_ID}
+            fleet={openFleet}
+            fleets={fleetRows}
+            contracts={contracts}
+            vehicles={vehicles}
+            onClose={() => setOpenId(null)}
+            fullWidth={!sideBySide}
+          />
+        )}
+        {openContract && (
+          <ContractDetails
+            id={PANEL_ID}
+            contract={openContract}
+            fleets={fleetRows}
+            onClose={() => setOpenId(null)}
+            fullWidth={!sideBySide}
           />
         )}
       </Box>

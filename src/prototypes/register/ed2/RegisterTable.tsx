@@ -143,6 +143,10 @@ export interface RegisterTableProps<R, K extends string> {
   panelOpen?: boolean;
   /** Ticked rows get a bar over the table (sketch 12), drawn by the page, which knows what
    *  can be done to them. `rowId` is the id the grid keys the row by. */
+  /** The filters, held by the page (in the address) instead of here: a link can set them,
+   *  and a shared link keeps them. Left out: the table holds its own. */
+  filters?: Record<string, string[]>;
+  onFiltersChange?: (next: Record<string, string[]>) => void;
   selection?: {
     rowId: (row: R) => string;
     bar: (
@@ -168,11 +172,15 @@ export function RegisterTable<R, K extends string>({
   open,
   panelOpen = false,
   selection: selectable,
+  filters: givenFilters,
+  onFiltersChange,
 }: RegisterTableProps<R, K>) {
   const labels = useCollectionLabels();
   const [search, setSearch] = useState('');
   const searchInput = useRef<HTMLInputElement>(null);
-  const [filters, setFilters] = useState<Record<string, string[]>>({});
+  const [ownFilters, setOwnFilters] = useState<Record<string, string[]>>({});
+  const filters = givenFilters ?? ownFilters;
+  const setFilters = onFiltersChange ?? setOwnFilters;
   const defaults = useMemo(
     () => config.defaults ?? config.columns.slice(config.fixed).map(c => c.field),
     [config]
@@ -243,7 +251,7 @@ export function RegisterTable<R, K extends string>({
     setFilters({});
     setQuery(q => (q.page === 0 ? q : { ...q, page: 0 }));
     searchInput.current?.focus();
-  }, []);
+  }, [setFilters]);
   const viewLabels = useMemo(
     () => (noHits ? { ...labels, empty: noHits } : labels),
     [labels, noHits]
@@ -285,7 +293,15 @@ export function RegisterTable<R, K extends string>({
   // which columns step aside, by their fixed widths.
   const minWidths = panelOpen ? undefined : config.minWidths;
   // Said under the table, so no one wonders where the columns went (sketch 10).
-  const hiddenByPanel = panelHides.length;
+  // In the table's column order, as the sketch says them (Motpart og Koblet til).
+  const hiddenLabels = config.columns
+    .filter(c => panelHides.includes(c.field))
+    .map(c => c.label ?? c.field);
+  const hiddenNote = hiddenLabels.length
+    ? `${hiddenLabels.length > 1 ? `${hiddenLabels.slice(0, -1).join(', ')} og ${hiddenLabels.at(-1)}` : hiddenLabels[0]} er skjult mens detaljene er åpne.`
+    : null;
+  // The card's last row: what is hidden while the panel is open, the view's footnote otherwise.
+  const footnote = hiddenNote ?? config.footnote;
   // The table as wide as its columns: on a wide screen the card ends where the last column
   // does, instead of an empty strip on the right.
   const tableWidth = extraPx + columns.reduce((sum, c) => sum + widthOf(widths, c.field), 0);
@@ -427,7 +443,7 @@ export function RegisterTable<R, K extends string>({
   // closes the table card from inside, as the sketch. Across pages the pager is needed, and
   // the footnote goes under it.
   const onePage = shownRows.length <= query.pageSize;
-  const footInCard = Boolean(config.footnote) && onePage;
+  const footInCard = Boolean(footnote) && onePage;
 
   return (
     <Stack ref={root} sx={{ gap: '20px', flexGrow: 1, minHeight: 0 }}>
@@ -483,7 +499,7 @@ export function RegisterTable<R, K extends string>({
                 options={typeof f.options === 'function' ? f.options() : f.options}
                 selected={filters[f.key] ?? []}
                 onChange={next => {
-                  setFilters(prev => ({ ...prev, [f.key]: next }));
+                  setFilters({ ...filters, [f.key]: next });
                   toFirstPage();
                 }}
               />
@@ -561,13 +577,7 @@ export function RegisterTable<R, K extends string>({
           query={query}
           onQueryChange={setQuery}
         />
-        {hiddenByPanel > 0 && (
-          <Typography sx={{ ...FOOTNOTE_SX, mt: 1.5 }}>
-            {hiddenByPanel === 1 ? '1 kolonne' : `${hiddenByPanel} kolonner`} er skjult mens
-            detaljene er åpne.
-          </Typography>
-        )}
-        {config.footnote &&
+        {footnote &&
           (footInCard ? (
             // The card's last row (sketch: inside the card, under the rows' own line).
             <Typography
@@ -582,10 +592,10 @@ export function RegisterTable<R, K extends string>({
                 borderRadius: `0 0 ${P.controlRadius}px ${P.controlRadius}px`,
               }}
             >
-              {config.footnote}
+              {footnote}
             </Typography>
           ) : (
-            <Typography sx={{ ...FOOTNOTE_SX, mt: 1.5 }}>{config.footnote}</Typography>
+            <Typography sx={{ ...FOOTNOTE_SX, mt: 1.5 }}>{footnote}</Typography>
           ))}
       </Box>
     </Stack>

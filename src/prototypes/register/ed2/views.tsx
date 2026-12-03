@@ -204,7 +204,12 @@ const FLEET_COLUMNS = [
 export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
   Collection: createEntityCollection(fleetFields),
   columns: [
-    { field: 'name', label: 'Navn', render: r => <CentredText text={r.name} strong /> },
+    {
+      field: 'name',
+      label: 'Navn',
+      // Opens the details panel (sketch 02b).
+      render: r => <CentredText text={<OpenRowButton id={r.id} text={r.name} />} strong />,
+    },
     { field: 'kind', label: 'Type', render: r => <KindBadge kind={r.kind} /> },
     {
       field: 'agreementText',
@@ -270,6 +275,13 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
     },
   ],
   rowTitle: r => r.name,
+  // Sketch 02b: with the panel open, Motpart and Koblet til step aside (the panel shows both);
+  // Avtale fills what is left.
+  panel: {
+    hides: ['link', 'counterpartyText'],
+    grows: 'agreementText',
+    widths: { name: 300, kind: 140, agreementText: 280, content: 170 },
+  },
   footnote:
     '«Koblet til» viser flåten på den andre siden av samme avtale. Hvor godt kravene er oppfylt, ser du når du åpner avtalen.',
 };
@@ -288,8 +300,12 @@ const CONTRACT_COLUMNS = [
 export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
   Collection: createEntityCollection(contractFields),
   columns: [
-    // The name alone: the id is a code (search still finds it).
-    { field: 'name', label: 'Navn', render: r => <CentredText text={r.name} strong /> },
+    // The name alone: the id is a code (search still finds it). Opens the panel (sketch 17b).
+    {
+      field: 'name',
+      label: 'Navn',
+      render: r => <CentredText text={<OpenRowButton id={r.id} text={r.name} />} strong />,
+    },
     modeEntry('transportMode'),
     {
       field: 'requirements',
@@ -345,6 +361,13 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
     },
   ],
   rowTitle: r => r.name,
+  // Sketch 17b: with the panel open, Hovedkrav and Opprettet av step aside (the panel shows
+  // both); Sist endret fills what is left.
+  panel: {
+    hides: ['requirements', 'createdBy'],
+    grows: 'changed',
+    widths: { name: 300, transportMode: 140, usedInText: 220, changed: 234 },
+  },
   footnote:
     'Kontraktskjøretøy er kravsett som gjenbrukes på tvers av avtaler. Antall settes i hver kontraktsflåte.',
 };

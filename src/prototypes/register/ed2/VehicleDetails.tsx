@@ -13,7 +13,7 @@ import type { FleetMode, FleetStatus } from './fleetActions.ts';
 import { FleetBadge } from './FleetChips.tsx';
 import { FleetAction } from './FleetPicker.tsx';
 import { PANEL_LINK_SX, SMALL_BUTTON_SX, vehiclePath } from './panelStyle.ts';
-import { PanelSection, SidePanel } from './SidePanel.tsx';
+import { FieldList, PanelBox, PanelLines, PanelSection, SidePanel } from './SidePanel.tsx';
 import { StatusLine } from './StatusLine.tsx';
 
 /** A week before an ISO date: when the prototype says the vehicle was registered. */
@@ -103,33 +103,11 @@ export function VehicleDetails({
       }
     >
       <PanelSection title="Kjøretøy">
-        {/* A description list: each label is tied to its value (WCAG 1.3.1). */}
-        <Box
-          component="dl"
-          sx={{
-            display: 'grid',
-            // Label beside value, as the sketch; stacked on a narrow screen (WCAG 1.4.10).
-            gridTemplateColumns: { xs: '1fr', sm: '170px 1fr' },
-            columnGap: '12px',
-            rowGap: '8px',
-            m: 0,
-            fontSize: 14,
-            lineHeight: '20px',
-            '& dt': { color: P.textSubdued },
-            '& dd': { m: 0, mb: { xs: 1, sm: 0 }, color: P.text, overflowWrap: 'anywhere' },
-          }}
-        >
-          {fields.map(([label, value]) => (
-            <Box key={label} sx={{ display: 'contents' }}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </Box>
-          ))}
-        </Box>
+        <FieldList fields={fields} />
       </PanelSection>
 
       <PanelSection title="Modell">
-        <Stack sx={{ gap: '6px', bgcolor: P.muted, borderRadius: '8px', px: 2, py: '14px' }}>
+        <PanelBox>
           <Typography sx={{ fontSize: 16, lineHeight: '23px', fontWeight: 600 }}>
             {v.model.name}
           </Typography>
@@ -147,7 +125,7 @@ export function VehicleDetails({
               Setekart<span aria-hidden="true">&nbsp;→</span>
             </ButtonBase>
           </Stack>
-        </Stack>
+        </PanelBox>
       </PanelSection>
 
       <PanelSection title={`Flåter (${v.fleets.length})`}>
@@ -200,13 +178,7 @@ export function VehicleDetails({
       </PanelSection>
 
       <PanelSection title="Historikk">
-        <Stack component="ul" sx={{ gap: '12px', m: 0, p: 0, listStyle: 'none' }}>
-          {historyOf(v).map(line => (
-            <Typography component="li" key={line} sx={{ fontSize: 14, lineHeight: '20px' }}>
-              {line}
-            </Typography>
-          ))}
-        </Stack>
+        <PanelLines lines={historyOf(v)} />
       </PanelSection>
     </SidePanel>
   );

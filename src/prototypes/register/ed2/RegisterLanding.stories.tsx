@@ -59,6 +59,37 @@ export const VehicleDetailsWithSideNav: Story = {
   parameters: { search: '?id=NMR:Vehicle:5132' },
 };
 
+/**
+ * Flåter with a fleet's details open (sketch 02b): an operator's fleet, linked to the contract
+ * fleet on the other side of its agreement. "Se kontraktsflåten" opens that one's panel; "Se
+ * kjøretøyene i registertabellen" opens Kjøretøy filtered on the fleet.
+ */
+export const FleetDetails: Story = {
+  parameters: { sideNav: false, search: '?view=fleets&id=NMR:Fleet:1' },
+};
+
+/** A contract fleet's details (sketch 02c): the contractual vehicles it asks for, the
+ *  operator's fleet that delivers them and how well they meet the requirements. */
+export const ContractFleetDetails: Story = {
+  parameters: { sideNav: false, search: '?view=fleets&id=CVT:Fleet:1' },
+};
+
+/** A local fleet with no agreement (sketch 02d): why it links to nothing, and how it could. */
+export const LocalFleetDetails: Story = {
+  parameters: { sideNav: false, search: '?view=fleets&id=NMR:Fleet:3' },
+};
+
+/** A contract fleet no operator has made a fleet for yet (sketch 02e). */
+export const ContractFleetWithoutFleet: Story = {
+  parameters: { sideNav: false, search: '?view=fleets&id=CVT:Fleet:2' },
+};
+
+/** Kontraktskjøretøy with a contractual vehicle's details open (sketch 17b): every
+ *  requirement, the contract fleets that use it, and its history. */
+export const ContractualVehicleDetails: Story = {
+  parameters: { sideNav: false, search: '?view=contractual&id=CVT:VehicleType:1' },
+};
+
 /** Three vehicles ticked, as sketch 12: two in no fleet, one in Reserve Agder. */
 const SKETCH_12_IDS = ['NMR:Vehicle:5134', 'NMR:Vehicle:5137', 'NMR:Vehicle:5135'];
 

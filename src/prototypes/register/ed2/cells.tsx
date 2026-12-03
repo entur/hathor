@@ -1,5 +1,6 @@
 /** Cells of the register views (`views.tsx`): two-line values, the fleet kind badge,
  *  "Koblet til" and "Brukes i". Components only, so fast refresh keeps working. */
+import type { ReactNode } from 'react';
 import { Box, ButtonBase, Stack, Typography } from '@mui/material';
 import LinkIcon from '@mui/icons-material/Link';
 import { CAN_HOVER, ring } from '../../../theme/createThemeFromConfig.ts';
@@ -50,7 +51,8 @@ export function CentredText({
   subdued = false,
   strong = false,
 }: {
-  text: string;
+  /** Text, or the row's open button around it. */
+  text: ReactNode;
   subdued?: boolean;
   /** Medium, for a name; Regular otherwise (sketches 02, 17). */
   strong?: boolean;
