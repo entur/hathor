@@ -533,7 +533,9 @@ export function RegisterTable<R, K extends string>({
           },
           ...alignSx,
           ...(onePage && { [`& nav[aria-label="${labels.pagination}"]`]: { display: 'none' } }),
-          '& .MuiDataGrid-root': {
+          // The class twice: the page's card rule (PAGE_SX) is as specific and is inserted
+          // again, later, each time the page's width changes; this must win regardless of order.
+          '& .MuiDataGrid-root.MuiDataGrid-root': {
             // The card goes on below the grid: square bottom corners, no bottom border.
             ...(footInCard && {
               borderBottom: 0,
