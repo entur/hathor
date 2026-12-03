@@ -107,7 +107,9 @@ const SEGMENT_SX = {
     fontSize: 14,
     lineHeight: '20px',
     fontWeight: 400,
-    color: P.textSubdued,
+    // Linje SegmentedControl: every choice in primær, 11.3:1 on the track. The sketch's
+    // tekst-svak is 4.0:1 there (WCAG 1.4.3 asks 4.5); the white fill marks the chosen one.
+    color: P.text,
   },
   '& .MuiToggleButton-root.Mui-selected': {
     color: P.text,
@@ -383,7 +385,13 @@ export function RegisterLanding({
                       {VIEW_PAGE[v].label}
                       <Box
                         component="span"
-                        sx={{ ml: '6px', color: P.textSubdued, fontSize: 12, fontWeight: 500 }}
+                        // Subdued only on the chosen one's white (5.6:1), not on the track.
+                        sx={{
+                          ml: '6px',
+                          color: v === view ? P.textSubdued : 'inherit',
+                          fontSize: 12,
+                          fontWeight: 500,
+                        }}
                       >
                         {counts[v]}
                       </Box>

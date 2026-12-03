@@ -5,9 +5,9 @@
  * search, filter, column and paging state, and filters and searches the rows itself before the
  * collection sees them (the collection's own tools are off).
  */
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Box, Stack, TextField, Typography } from '@mui/material';
-import type { GridRowSelectionModel } from '@mui/x-data-grid';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Box, Button, Stack, TextField, Typography } from '@mui/material';
+import type { GridRowSelectionModel, NoRowsOverlayPropsOverrides } from '@mui/x-data-grid';
 import {
   defaultCollectionQuery,
   type CollectionQuery,
@@ -19,6 +19,7 @@ import { useCollectionLabels } from '../../../hooks/useCollectionLabels.ts';
 import { ColumnPicker, type PickerColumn, type PickerGroup } from './ColumnPicker.tsx';
 import { FilterChip } from './FilterChip.tsx';
 import { P } from '../registerStyle.ts';
+import { SMALL_BUTTON_SX } from './panelStyle.ts';
 import { useMeasuredWidth } from './useMeasuredWidth.ts';
 
 const asIs = (px: number) => px;
@@ -55,6 +56,8 @@ export interface RegisterViewConfig<R, K extends string> {
   alignLeft?: K[];
   initialSort?: CollectionQuery['sort'];
   searchLabel: string;
+  /** What the view lists, for the no-hits text: "Ingen kjøretøy passer søket …". */
+  noun: string;
   /** The texts a search matches in a row. */
   searchText: (row: R) => readonly string[];
   filters: readonly RegisterFilter<R>[];
@@ -83,6 +86,34 @@ const NO_SELECTION: GridRowSelectionModel = { type: 'include', ids: new Set() };
 const FOOTNOTE_SX = { fontSize: 13, lineHeight: '19px', color: P.textSubdued } as const;
 /** The open row's class (`getRowClassName`). */
 const ROW_OPEN = 'register-row-open';
+
+// The no-rows overlay's own props, MUI's way to type them (slotProps.noRowsOverlay).
+declare module '@mui/x-data-grid' {
+  interface NoRowsOverlayPropsOverrides {
+    /** What found nothing (always given here). */
+    text?: string;
+    /** Clears the search and the filters; left out when neither is in use. */
+    onClear?: () => void;
+  }
+}
+type NoHitsProps = NoRowsOverlayPropsOverrides;
+
+/**
+ * The grid's no-rows overlay: which search or filter found nothing, and the way back
+ * (Klarspråk; Nielsen #9). The pager's status line says the same text to a screen reader.
+ */
+function NoHits({ text, onClear }: NoHitsProps) {
+  return (
+    <Stack sx={{ height: '100%', alignItems: 'center', justifyContent: 'center', gap: 1.5, px: 2 }}>
+      <Typography sx={{ fontSize: 14, color: P.text, textAlign: 'center' }}>{text}</Typography>
+      {onClear && (
+        <Button variant="outlined" size="small" sx={SMALL_BUTTON_SX} onClick={onClear}>
+          Nullstill søk og filtre
+        </Button>
+      )}
+    </Stack>
+  );
+}
 
 export interface RegisterTableProps<R, K extends string> {
   config: RegisterViewConfig<R, K>;
@@ -119,6 +150,7 @@ export function RegisterTable<R, K extends string>({
 }: RegisterTableProps<R, K>) {
   const labels = useCollectionLabels();
   const [search, setSearch] = useState('');
+  const searchInput = useRef<HTMLInputElement>(null);
   const [filters, setFilters] = useState<Record<string, string[]>>({});
   const defaults = useMemo(
     () => config.defaults ?? config.columns.slice(config.fixed).map(c => c.field),
@@ -160,6 +192,26 @@ export function RegisterTable<R, K extends string>({
       return !needle || config.searchText(r).some(t => t.toLowerCase().includes(needle));
     });
   }, [rows, filters, search, config]);
+
+  // Nothing found: name the search or the filters that found nothing. With neither, the
+  // collection's own empty text.
+  const term = search.trim();
+  const filtered = Object.values(filters).some(picked => picked.length > 0);
+  const noHits =
+    term || filtered
+      ? `Ingen ${config.noun} passer ${term ? `søket «${term}»` : 'filtrene'}${term && filtered ? ' og filtrene' : ''}.`
+      : null;
+  // The button goes as the rows come back: focus goes to the search, where the reset began.
+  const reset = useCallback(() => {
+    setSearch('');
+    setFilters({});
+    setQuery(q => (q.page === 0 ? q : { ...q, page: 0 }));
+    searchInput.current?.focus();
+  }, []);
+  const viewLabels = useMemo(
+    () => (noHits ? { ...labels, empty: noHits } : labels),
+    [labels, noHits]
+  );
 
   // The room the view has, so the panel hides only the columns that do not fit.
   const root = useRef<HTMLDivElement>(null);
@@ -252,9 +304,16 @@ export function RegisterTable<R, K extends string>({
         ...gridSlots?.dataGrid,
         rowSelectionModel: selection,
         onRowSelectionModelChange: setSelection,
+        slots: { noRowsOverlay: NoHits },
+        slotProps: {
+          noRowsOverlay: {
+            text: noHits ?? labels.empty,
+            onClear: noHits ? reset : undefined,
+          },
+        },
       },
     }),
-    [gridSlots, selection]
+    [gridSlots, selection, noHits, labels.empty, reset]
   );
   // The ticked rows that are shown ("exclude": all but those ids, as the header checkbox
   // ticks). Not the ones a search or filter hides: an action must not reach rows nobody sees.
@@ -312,6 +371,7 @@ export function RegisterTable<R, K extends string>({
           size="small"
           label={config.searchLabel}
           value={search}
+          inputRef={searchInput}
           onChange={e => {
             setSearch(e.target.value);
             toFirstPage();
@@ -351,6 +411,8 @@ export function RegisterTable<R, K extends string>({
           maxWidth: grows ? 'none' : tableWidth,
           '& [data-testid="collection-rows"]': { minHeight: rowsMinPx },
           '& .MuiDataGrid-root .MuiDataGrid-cell': { fontWeight: config.cellWeight },
+          // A click anywhere on the row opens it (onCellClick): the hand says so.
+          ...(open && { '& .MuiDataGrid-row': { cursor: 'pointer' } }),
           [`& .MuiDataGrid-row.${ROW_OPEN}`]: {
             bgcolor: P.muted,
             boxShadow: `inset 4px 0 0 ${P.text}`,
@@ -359,6 +421,11 @@ export function RegisterTable<R, K extends string>({
           // pale default. After the open row's rule: open and ticked keeps this fill and the bar.
           '& .MuiDataGrid-root .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-root .MuiDataGrid-row.Mui-selected:hover':
             { bgcolor: P.primaryWeak },
+          // Subdued text (Ingen flåte) is 4.1:1 on that fill: in a ticked row it takes the text's
+          // own colour (WCAG 1.4.3).
+          '& .MuiDataGrid-root .MuiDataGrid-row.Mui-selected .MuiTypography-root': {
+            color: P.text,
+          },
           ...alignSx,
           ...(onePage && { [`& nav[aria-label="${labels.pagination}"]`]: { display: 'none' } }),
           '& .MuiDataGrid-root': {
@@ -380,7 +447,7 @@ export function RegisterTable<R, K extends string>({
           key={`${panelOpen}:${columns.map(c => c.field).join()}`}
           rows={shownRows}
           columns={columns}
-          labels={labels}
+          labels={viewLabels}
           tools={false}
           rowTitle={config.rowTitle}
           slotProps={slots}

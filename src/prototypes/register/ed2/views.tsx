@@ -130,6 +130,7 @@ export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
   cellWeight: 500,
   initialSort: { field: 'registrationNumber', dir: 'asc' },
   searchLabel: 'Søk på NMR-ID, reg.nr. eller modell',
+  noun: 'kjøretøy',
   // Fleet names too: users search for what they see in the table.
   searchText: r => [
     r.id,
@@ -205,7 +206,12 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
           <CentredText text="Ingen avtale" subdued />
         ),
     },
-    { field: 'counterpartyText', label: 'Motpart', render: r => r.counterparty ?? '-' },
+    {
+      field: 'counterpartyText',
+      label: 'Motpart',
+      // Said in words, as Ingen avtale beside it, not a dash.
+      render: r => r.counterparty ?? <CentredText text="Ingen motpart" subdued />,
+    },
     {
       field: 'content',
       label: 'Innhold',
@@ -222,6 +228,7 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
   cellWeight: 400,
   alignLeft: ['content'],
   searchLabel: 'Søk på flåte, avtale eller ID',
+  noun: 'flåter',
   searchText: r => [r.name, r.id, r.agreementText],
   filters: [
     { key: 'kind', label: 'Type', options: FLEET_KINDS, values: r => [r.kind] },
@@ -280,6 +287,7 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
   rowHeight: 56,
   cellWeight: 400,
   searchLabel: 'Søk på navn, ID eller krav',
+  noun: 'kontraktskjøretøy',
   searchText: r => [r.name, r.id, r.requirements],
   filters: [
     {
