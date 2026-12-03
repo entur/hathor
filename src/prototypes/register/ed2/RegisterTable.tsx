@@ -44,6 +44,10 @@ export interface RegisterViewConfig<R, K extends string> {
   /** Shown before anyone picks; every column when left out. */
   defaults?: K[];
   /** The sketch's widths in px; a column it doesn't size gets 140. */
+  /** Narrower room than the sketch's (the side navigation beside it): the columns share it in
+   *  the sketch's proportions, down to these widths, and their text wraps to a second line,
+   *  so every column stays in view. Left out: the sketch's fixed widths. */
+  minWidths?: Partial<Record<K, number>>;
   widths: Partial<Record<K, number>>;
   /** A checkbox column (row selection), as the Kjøretøy view has. */
   selectable: boolean;
@@ -270,6 +274,8 @@ export function RegisterTable<R, K extends string>({
         },
         columnHeaderHeight: HEADER_PX,
         rowHeight: config.rowHeight,
+        // Wrapping columns: a row as tall as its text needs, never cut, the sketch's height at least.
+        ...(config.minWidths && { getRowHeight: () => 'auto' as const }),
         ...(open && {
           // The open row: a bar on its left edge, not the checked rows' fill, so "open" and
           // "selected" never look alike. The row's button says it in words (aria-expanded).
@@ -299,7 +305,13 @@ export function RegisterTable<R, K extends string>({
                         minWidth: widthOf(widths, c.field),
                         flex: 1,
                       }
-                    : { width: widthOf(widths, c.field), minWidth: 60, flex: 0 },
+                    : config.minWidths
+                      ? {
+                          width: widthOf(widths, c.field),
+                          minWidth: config.minWidths[c.field] ?? 60,
+                          flex: widthOf(widths, c.field),
+                        }
+                      : { width: widthOf(widths, c.field), minWidth: 60, flex: 0 },
                 ])
               ),
             },
@@ -434,7 +446,19 @@ export function RegisterTable<R, K extends string>({
           // As wide as its columns; beside the panel, the growing column fills the room.
           maxWidth: grows ? 'none' : tableWidth,
           '& [data-testid="collection-rows"]': { minHeight: rowsMinPx },
-          '& .MuiDataGrid-root .MuiDataGrid-cell': { fontWeight: config.cellWeight },
+          '& .MuiDataGrid-root .MuiDataGrid-cell': {
+            fontWeight: config.cellWeight,
+            // Shrunk columns wrap instead of cutting the text (minWidths).
+            // Centred in the row as before, now that a line is 20 px, not the row's height.
+            ...(config.minWidths && {
+              whiteSpace: 'normal',
+              lineHeight: '20px',
+              display: 'flex',
+              alignItems: 'center',
+              minHeight: config.rowHeight,
+              py: '8px',
+            }),
+          },
           // A click anywhere on the row opens it (onCellClick): the hand says so.
           ...(open && { '& .MuiDataGrid-row': { cursor: 'pointer' } }),
           [`& .MuiDataGrid-row.${ROW_OPEN}`]: {

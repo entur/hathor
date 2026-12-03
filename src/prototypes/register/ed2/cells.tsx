@@ -143,6 +143,9 @@ export function LinkCell({ link }: { link: FleetRow['link'] }) {
         <ButtonBase
           sx={{
             alignSelf: 'flex-start',
+            // Text that flows: wrapped, it stays left and the arrow stays with the last word.
+            display: 'block',
+            textAlign: 'left',
             mt: '2px',
             fontSize: 14,
             lineHeight: '20px',

@@ -211,7 +211,8 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
     {
       field: 'content',
       label: 'Innhold',
-      render: r => `${r.content.count} ${r.content.of}`,
+      // A no-break space: the number stays with its unit when the column wraps.
+      render: r => `${r.content.count}\u00a0${r.content.of}`,
       text: r => `${r.content.count} ${r.content.of}`,
     },
     { field: 'link', label: 'Koblet til', render: r => <LinkCell link={r.link} /> },
@@ -219,6 +220,17 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
   fixed: 1,
   groups: [{ label: 'Flåte', columns: FLEET_COLUMNS.slice(1) }],
   widths: sixWide(FLEET_COLUMNS),
+  // Room for the longest word in each (Kontraktsflåte, fylkeskommune), "30 kontraktskjøretøy"
+  // and "Opprett flåte for avtalen" on one line; together under the 1006 px at 1440 with the
+  // side navigation.
+  minWidths: {
+    name: 180,
+    kind: 130,
+    agreementText: 190,
+    counterpartyText: 130,
+    content: 165,
+    link: 200,
+  },
   selectable: false,
   rowHeight: 56,
   cellWeight: 400,
@@ -281,6 +293,14 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
   fixed: 1,
   groups: [{ label: 'Kontraktskjøretøy', columns: CONTRACT_COLUMNS.slice(1) }],
   widths: sixWide(CONTRACT_COLUMNS),
+  minWidths: {
+    name: 180,
+    transportMode: 140,
+    requirements: 220,
+    usedInText: 170,
+    createdBy: 110,
+    changed: 110,
+  },
   selectable: false,
   rowHeight: 56,
   cellWeight: 400,
