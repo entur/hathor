@@ -114,11 +114,25 @@ export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
     operationalNumber: 80,
     model: 200,
     modelId: 170,
-    transportMode: 100,
+    // The sketch's 100 cut the header to "Transport…".
+    transportMode: 140,
     owner: 130,
     fleetList: 256,
     // The sketch has 110; 2 px less so the card's own border fits the 1344 px it has at 1440.
     changed: 108,
+  },
+  // Beside the side navigation at 1440 the card has about 1006 px, not the sketch's 1344: the
+  // columns share it, each down to what holds its header and its longest value.
+  minWidths: {
+    registrationNumber: 100,
+    nmrId: 150,
+    operationalNumber: 80,
+    model: 180,
+    modelId: 150,
+    transportMode: 140,
+    owner: 130,
+    fleetList: 220,
+    changed: 100,
   },
   selectable: true,
   rowHeight: 44,
@@ -223,6 +237,7 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
   // Room for the longest word in each (Kontraktsflåte, fylkeskommune), "30 kontraktskjøretøy"
   // and "Opprett flåte for avtalen" on one line; together under the 1006 px at 1440 with the
   // side navigation.
+  wrapCells: true,
   minWidths: {
     name: 180,
     kind: 130,
@@ -293,6 +308,7 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
   fixed: 1,
   groups: [{ label: 'Kontraktskjøretøy', columns: CONTRACT_COLUMNS.slice(1) }],
   widths: sixWide(CONTRACT_COLUMNS),
+  wrapCells: true,
   minWidths: {
     name: 180,
     transportMode: 140,
