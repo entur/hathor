@@ -3,6 +3,7 @@
  * contract fleets that use it and its history. A contract fleet links to its own panel; the
  * buttons that edit or open a full view do nothing yet.
  */
+import EditIcon from '@mui/icons-material/Edit';
 import { Button, Typography } from '@mui/material';
 import { CONTRACT_DETAILS, FLEET_DETAILS } from '../panelData.ts';
 import { modeText, norwegianDate, type ContractRow, type FleetRow } from '../registerData.ts';
@@ -66,7 +67,12 @@ export function ContractDetails({
       fullWidth={fullWidth}
       actions={
         <>
-          <Button variant="outlined" size="small" sx={SMALL_BUTTON_SX}>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<EditIcon aria-hidden />}
+            sx={SMALL_BUTTON_SX}
+          >
             Rediger kontraktskjøretøy
           </Button>
           <PanelLink strong>Åpne i full visning</PanelLink>

@@ -4,6 +4,7 @@
  * links between records are real (another fleet's panel, a contractual vehicle's, the
  * vehicles filtered on this fleet); the buttons that edit or open a full view do nothing yet.
  */
+import EditIcon from '@mui/icons-material/Edit';
 import { Button, Typography } from '@mui/material';
 import { FLEET_DETAILS, OTHER_CONTRACT_NAMES, type FleetDetail } from '../panelData.ts';
 import {
@@ -112,7 +113,12 @@ export function FleetDetails({
               Legg til kjøretøy
             </Button>
           )}
-          <Button variant="outlined" size="small" sx={SMALL_BUTTON_SX}>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<EditIcon aria-hidden />}
+            sx={SMALL_BUTTON_SX}
+          >
             Rediger {isContract ? 'kontraktsflåte' : 'flåte'}
           </Button>
           <PanelLink strong>Åpne i full visning</PanelLink>

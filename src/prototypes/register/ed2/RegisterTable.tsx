@@ -10,11 +10,13 @@ import {
   Box,
   Button,
   Stack,
+  InputAdornment,
   TextField,
   Typography,
   useMediaQuery,
   type Theme,
 } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
 import type { GridRowSelectionModel, NoRowsOverlayPropsOverrides } from '@mui/x-data-grid';
 import {
   defaultCollectionQuery,
@@ -464,8 +466,18 @@ export function RegisterTable<R, K extends string>({
             setSearch(e.target.value);
             toFirstPage();
           }}
-          // The sketch keeps the label small at the top, empty or not.
-          slotProps={{ inputLabel: { shrink: true } }}
+          // The sketch keeps the label small at the top, empty or not, after the search icon.
+          slotProps={{
+            inputLabel: { shrink: true, sx: { left: 32 } },
+            input: {
+              startAdornment: (
+                // Centred in the field, as the sketch; the filled field would set it on the text's line.
+                <InputAdornment position="start" sx={{ mt: '0 !important' }}>
+                  <SearchIcon aria-hidden sx={{ color: P.text }} />
+                </InputAdornment>
+              ),
+            },
+          }}
           // 8 + 12 = 20 px to the first chip, as the sketch (its 4 px 'Luft' and two gaps).
           sx={{ width: { xs: '100%', sm: 260 }, mr: 1.5 }}
         />

@@ -3,7 +3,9 @@
  * history. "Legg i flåte" and "Fjern" change its fleets (sketches 12, 12b), with Undo
  * (12c); "Åpne i full visning" is a real link; the other buttons do nothing yet.
  */
-import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import { Button, ButtonBase, Stack, Typography } from '@mui/material';
 import { modeText, norwegianDate, type RegisterFleet, type RegisterRow } from '../registerData.ts';
 import { P } from '../registerStyle.ts';
 import type { FleetMode, FleetStatus } from './fleetActions.ts';
@@ -88,7 +90,12 @@ export function VehicleDetails({
       fullWidth={fullWidth}
       actions={
         <>
-          <Button variant="outlined" size="small" sx={SMALL_BUTTON_SX}>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<EditIcon aria-hidden />}
+            sx={SMALL_BUTTON_SX}
+          >
             Rediger kjøretøy
           </Button>
           <FleetAction
@@ -153,11 +160,9 @@ export function VehicleDetails({
                   <Typography sx={{ ...SMALL, color: P.textSubdued }}>{f.detail}</Typography>
                   {f.meetsRequirements && (
                     <Stack direction="row" sx={{ gap: '6px', alignItems: 'center' }}>
-                      {/* The words carry the status; the dot only repeats it (WCAG 1.4.1). */}
-                      <Box
-                        aria-hidden
-                        sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: P.success }}
-                      />
+                      {/* The words carry the status; the icon repeats it, by its shape as
+                          well as its colour (WCAG 1.4.1). */}
+                      <CheckCircleIcon aria-hidden sx={{ fontSize: 16, color: P.success }} />
                       <Typography sx={{ ...SMALL, fontWeight: 500 }}>Oppfyller kravene</Typography>
                     </Stack>
                   )}

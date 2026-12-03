@@ -17,6 +17,7 @@ import {
   Box,
   Button,
   IconButton,
+  ListItemIcon,
   Menu,
   MenuItem,
   Stack,
@@ -26,7 +27,9 @@ import {
   useMediaQuery,
   type Theme,
 } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import UploadIcon from '@mui/icons-material/Upload';
 import { useMatch, useSearchParams } from 'react-router-dom';
 import CollectionShell from '../../../pages/shell/CollectionShell.tsx';
 import { RegisterTable } from './RegisterTable.tsx';
@@ -178,6 +181,13 @@ const setParam = (prev: URLSearchParams, key: string, value: string | null) => {
 };
 const rowIdOf = (r: RegisterRow) => r.id;
 
+/**
+ * An action's icon, before its words: Add on what creates, Upload on the import. Decoration:
+ * the words say it, so a screen reader reads them once (MUI's icons are aria-hidden).
+ */
+const actionIcon = (action: string) =>
+  action === 'Importer fil' ? <UploadIcon aria-hidden /> : <AddIcon aria-hidden />;
+
 /** What the page shows around each view: its tab, subtitle, main action and empty text. */
 const VIEW_PAGE: Record<
   View,
@@ -242,6 +252,7 @@ function MoreActions({ actions }: { actions: string[] }) {
       >
         {actions.map(a => (
           <MenuItem key={a} onClick={() => setAnchor(null)}>
+            <ListItemIcon sx={{ color: P.text }}>{actionIcon(a)}</ListItemIcon>
             {a}
           </MenuItem>
         ))}
@@ -471,11 +482,11 @@ export function RegisterLanding({
     >
       {!phone &&
         secondary.map(a => (
-          <Button key={a} variant="outlined">
+          <Button key={a} variant="outlined" startIcon={actionIcon(a)}>
             {a}
           </Button>
         ))}
-      <Button variant="contained" disableElevation>
+      <Button variant="contained" disableElevation startIcon={actionIcon(page.primary)}>
         {page.primary}
       </Button>
       {/* On a phone the main action first, the menu after it: read and tabbed in that order. */}
