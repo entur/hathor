@@ -56,6 +56,8 @@ export interface RegisterViewConfig<R, K extends string> {
   alignLeft?: K[];
   initialSort?: CollectionQuery['sort'];
   searchLabel: string;
+  /** What the search looks in, under the field (WCAG 3.3.2). */
+  searchHint: string;
   /** What the view lists, for the no-hits text: "Ingen kjøretøy passer søket …". */
   noun: string;
   /** The texts a search matches in a row. */
@@ -256,6 +258,16 @@ export function RegisterTable<R, K extends string>({
     () => ({
       dataGrid: {
         checkboxSelection: config.selectable,
+        // The checkboxes' names in the page's language, not the grid's English (WCAG 3.1.2).
+        // The collection's own grid is English for every page: a question for the shared
+        // GridView, not fixed here.
+        localeText: {
+          checkboxSelectionHeaderName: 'Velg',
+          checkboxSelectionSelectAllRows: 'Velg alle rader',
+          checkboxSelectionUnselectAllRows: 'Fjern valg av alle rader',
+          checkboxSelectionSelectRow: 'Velg rad',
+          checkboxSelectionUnselectRow: 'Fjern valg av rad',
+        },
         columnHeaderHeight: HEADER_PX,
         rowHeight: config.rowHeight,
         ...(open && {
@@ -365,11 +377,23 @@ export function RegisterTable<R, K extends string>({
 
   return (
     <Stack ref={root} sx={{ gap: '20px', flexGrow: 1, minHeight: 0 }}>
-      <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap' }} role="search">
+      <Stack
+        direction="row"
+        role="search"
+        sx={{
+          gap: 1,
+          // Lined up on the field, not on the field and its hint: the 32 px chips 8 px down
+          // to centre on its 48 px; Velg kolonner is as tall as the field.
+          alignItems: 'flex-start',
+          flexWrap: 'wrap',
+          '& > .MuiButtonBase-root:not(.MuiButton-root)': { mt: '8px' },
+        }}
+      >
         <TextField
           variant="filled"
           size="small"
           label={config.searchLabel}
+          helperText={config.searchHint}
           value={search}
           inputRef={searchInput}
           onChange={e => {

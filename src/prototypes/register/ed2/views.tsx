@@ -65,14 +65,16 @@ const NO_FLEET = 'Uten flåte';
 
 export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
   Collection: createEntityCollection(registerFields),
+  // Reg.nr. first: the number people know a vehicle by. The NMR-ID and the Modell-ID are codes,
+  // in "Velg kolonner" and the details panel, not shown by default.
   columns: [
-    { field: 'nmrId', label: 'NMR-ID' },
     {
       field: 'registrationNumber',
       label: 'Reg.nr.',
       // Opens the details panel (sketch 10).
       render: r => <OpenRowButton id={r.id} text={r.registrationNumber} />,
     },
+    { field: 'nmrId', label: 'NMR-ID' },
     { field: 'operationalNumber', label: 'Driftsnr.' },
     { field: 'model', label: 'Modell' },
     { field: 'modelId', label: 'Modell-ID' },
@@ -88,11 +90,12 @@ export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
     vDate('buildDate', 'Byggedato'),
     vDate('registrationDate', 'Registreringsdato'),
   ],
-  fixed: 2,
+  fixed: 1,
   groups: [
     {
       label: 'Kjøretøy',
       columns: [
+        'nmrId',
         'operationalNumber',
         'owner',
         'fleetList',
@@ -104,15 +107,7 @@ export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
     },
     { label: 'Modell', columns: ['model', 'modelId', 'transportMode'] },
   ],
-  defaults: [
-    'operationalNumber',
-    'model',
-    'modelId',
-    'transportMode',
-    'owner',
-    'fleetList',
-    'changed',
-  ],
+  defaults: ['operationalNumber', 'model', 'transportMode', 'owner', 'fleetList', 'changed'],
   widths: {
     nmrId: 150,
     registrationNumber: 100,
@@ -129,7 +124,8 @@ export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
   rowHeight: 44,
   cellWeight: 500,
   initialSort: { field: 'registrationNumber', dir: 'asc' },
-  searchLabel: 'Søk på NMR-ID, reg.nr. eller modell',
+  searchLabel: 'Søk i kjøretøy',
+  searchHint: 'Reg.nr., modell eller NMR-ID',
   noun: 'kjøretøy',
   // Fleet names too: users search for what they see in the table.
   searchText: r => [
@@ -227,7 +223,8 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
   rowHeight: 56,
   cellWeight: 400,
   alignLeft: ['content'],
-  searchLabel: 'Søk på flåte, avtale eller ID',
+  searchLabel: 'Søk i flåter',
+  searchHint: 'Flåte, avtale eller ID',
   noun: 'flåter',
   searchText: r => [r.name, r.id, r.agreementText],
   filters: [
@@ -264,7 +261,8 @@ const CONTRACT_COLUMNS = [
 export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
   Collection: createEntityCollection(contractFields),
   columns: [
-    { field: 'name', label: 'Navn', render: r => <TwoLines main={r.name} sub={r.id} /> },
+    // The name alone: the id is a code (search still finds it).
+    { field: 'name', label: 'Navn', render: r => <CentredText text={r.name} strong /> },
     modeEntry('transportMode'),
     {
       field: 'requirements',
@@ -286,7 +284,8 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
   selectable: false,
   rowHeight: 56,
   cellWeight: 400,
-  searchLabel: 'Søk på navn, ID eller krav',
+  searchLabel: 'Søk i kontraktskjøretøy',
+  searchHint: 'Navn, krav eller ID',
   noun: 'kontraktskjøretøy',
   searchText: r => [r.name, r.id, r.requirements],
   filters: [

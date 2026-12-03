@@ -151,7 +151,8 @@ export function LinkCell({ link }: { link: FleetRow['link'] }) {
             [CAN_HOVER]: { '&:hover': { textDecoration: 'underline' } },
           }}
         >
-          {link.action} →
+          {link.action}
+          <span aria-hidden="true">&nbsp;→</span>
         </ButtonBase>
       )}
     </Stack>

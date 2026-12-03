@@ -52,6 +52,11 @@ const PAGE_SX = {
   color: P.text,
   // CollectionShell's column: 20 px from the title block to the segmented control.
   '& > div': { gap: '20px' },
+  // The title row: the title and its subtitle first, the actions under them when the two do
+  // not fit side by side (a phone), instead of squeezing the title. CollectionShell's own row,
+  // reached from here so the shared shell is unchanged.
+  '& div:has(> div > h1)': { flexWrap: 'wrap', rowGap: '16px' },
+  '& div:has(> h1)': { flex: '1 1 260px' },
   '& h1': { fontSize: 28, lineHeight: '41px', fontWeight: 600, color: P.text },
   '& [data-testid="collection-subtitle"]': {
     color: P.textSubdued,
@@ -94,6 +99,9 @@ const PAGE_SX = {
 } as const;
 
 const SEGMENT_SX = {
+  // Wraps on a narrow screen, so no view hides past the edge (WCAG 1.4.10).
+  flexWrap: 'wrap',
+  maxWidth: '100%',
   bgcolor: P.borderLight,
   p: '4px',
   gap: '4px',
@@ -122,6 +130,9 @@ type View = 'vehicles' | 'fleets' | 'contractual';
 const VIEW_PARAM = 'view';
 /** The open row, in the address: a shared link opens the same panel, Back closes it. */
 const ID_PARAM = 'id';
+/** A view's address: its own, with no row open. */
+const viewHref = (params: URLSearchParams, v: View) =>
+  `?${setParam(setParam(params, VIEW_PARAM, v === 'vehicles' ? null : v), ID_PARAM, null)}`;
 const PANEL_ID = 'register-details';
 /** Narrower than the panel plus this, and the panel takes the list's place (WCAG 1.4.10). */
 const MIN_LIST_PX = 600;
@@ -275,7 +286,7 @@ export function RegisterLanding({
       requestAnimationFrame(() =>
         (
           document.querySelector<HTMLElement>(openButtonSelector(id)) ??
-          segments.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
+          segments.current?.querySelector<HTMLElement>('[aria-current="page"]')
         )?.focus()
       );
   }, [openId]);
@@ -293,6 +304,19 @@ export function RegisterLanding({
   };
   const page = VIEW_PAGE[view];
   const count = counts[view];
+
+  // Each view its own title, so a tab, a bookmark and a screen reader say where you are
+  // (WCAG 2.4.2). The app's own title is put back when the page goes.
+  const appTitle = useRef(document.title);
+  useEffect(() => {
+    document.title = `${page.label} – Registeret – ${appTitle.current}`;
+  }, [page.label]);
+  useEffect(() => {
+    const before = appTitle.current;
+    return () => {
+      document.title = before;
+    };
+  }, []);
 
   // The shown table's width, reported by the view; the page matches it and centres.
   const [tableWidth, setTableWidth] = useState(MIN_PAGE_PX);
@@ -329,7 +353,11 @@ export function RegisterLanding({
   }, [panelOpen, sideBySide, pageSx]);
 
   const actions = (
-    <Stack direction="row" sx={{ gap: 1.5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+    <Stack
+      direction="row"
+      // From the left under the title on a phone, to the right beside it otherwise.
+      sx={{ gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}
+    >
       {/* Importer and Ny flåte in every view; Importer too in Kontraktskjøretøy, though sketch
           17 has none (the designer's call). Buttons that do nothing yet in the prototype. */}
       <Button variant="outlined">Importer</Button>
@@ -371,21 +399,33 @@ export function RegisterLanding({
             }
           >
             <Stack sx={{ gap: '20px', flexGrow: 1, minHeight: 0 }}>
-              <Box>
-                <ToggleButtonGroup
-                  ref={segments}
-                  exclusive
-                  value={view}
-                  onChange={(_e, next: View | null) => next && show(next)}
-                  aria-label="Vis i registeret"
-                  sx={SEGMENT_SX}
-                >
+              {/* The views are pages with their own address: links in a navigation, the
+                  shown one aria-current, not toggle buttons (WCAG 1.3.1). A plain click stays
+                  in the page (show); a link can still open in a new tab or be copied. */}
+              <Box component="nav" aria-label="Visninger i registeret">
+                <ToggleButtonGroup ref={segments} exclusive value={view} sx={SEGMENT_SX}>
                   {(Object.keys(VIEW_PAGE) as View[]).map(v => (
-                    <ToggleButton key={v} value={v}>
+                    <ToggleButton
+                      key={v}
+                      value={v}
+                      component="a"
+                      href={viewHref(params, v)}
+                      aria-pressed={undefined}
+                      // Every view a Tab stop, as links in a navigation are (the group would make
+                      // them one stop with arrow keys, a toolbar's way).
+                      tabIndex={0}
+                      aria-current={v === view ? 'page' : undefined}
+                      onClick={e => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                        e.preventDefault();
+                        if (v !== view) show(v);
+                      }}
+                    >
                       {VIEW_PAGE[v].label}
                       <Box
                         component="span"
-                        // Subdued only on the chosen one's white (5.6:1), not on the track.
+                        // Subdued only on the chosen one's white (5.6:1), not on the track. The
+                        // space (trimmed on screen) keeps "Kjøretøy 40" two words to a screen reader.
                         sx={{
                           ml: '6px',
                           color: v === view ? P.textSubdued : 'inherit',
@@ -393,6 +433,7 @@ export function RegisterLanding({
                           fontWeight: 500,
                         }}
                       >
+                        {' '}
                         {counts[v]}
                       </Box>
                     </ToggleButton>

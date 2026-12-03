@@ -97,7 +97,7 @@ export function VehicleDetails({
             underButton={false}
           />
           <ButtonBase component={RouterLink} to={vehiclePath(v.id)} sx={PANEL_LINK_SX}>
-            Åpne i full visning →
+            Åpne i full visning<span aria-hidden="true">&nbsp;→</span>
           </ButtonBase>
         </>
       }
@@ -143,7 +143,9 @@ export function VehicleDetails({
           <Stack direction="row" sx={{ gap: '20px', flexWrap: 'wrap' }}>
             <ButtonBase sx={PANEL_LINK_SX}>Alle modellopplysninger</ButtonBase>
             <ButtonBase sx={PANEL_LINK_SX}>Endre modell</ButtonBase>
-            <ButtonBase sx={PANEL_LINK_SX}>Setekart →</ButtonBase>
+            <ButtonBase sx={PANEL_LINK_SX}>
+              Setekart<span aria-hidden="true">&nbsp;→</span>
+            </ButtonBase>
           </Stack>
         </Stack>
       </PanelSection>
