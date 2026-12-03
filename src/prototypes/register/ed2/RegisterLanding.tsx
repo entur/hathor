@@ -8,7 +8,8 @@
  *
  * Each view has its own URL (`?view=fleets`, `?view=contractual`), so links share and Back
  * moves between views. Each view is a {@link RegisterTable} with its config from `views.tsx`.
- * The page is as wide as the shown view's table and centred on the screen.
+ * Every view is as wide (sketches 02 and 17: 1344 px) and centred on the screen, so the
+ * title, actions and views stay put when the view changes.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import i18next from 'i18next';
@@ -58,10 +59,11 @@ i18next.addResource('nb', 'translation', TITLE_KEY, 'Registeret');
 i18next.addResource('en', 'translation', TITLE_KEY, 'Registeret');
 
 /**
- * The page is never narrower than this, so the toolbar (search, chips, Velg kolonner) fits on
- * one line even when few columns are shown.
+ * The page's width in every view (the sketches' 1344 px card): the same frame whichever view
+ * or columns are shown, so nothing moves sideways on a switch (Nielsen #4). The columns share
+ * it in the sketch's proportions; more than fit, and the table scrolls inside its card.
  */
-const MIN_PAGE_PX = 1080;
+const PAGE_PX = 1344;
 
 // The sketch's look over hathor's components, for this page only.
 const PAGE_SX = {
@@ -113,6 +115,21 @@ const PAGE_SX = {
     '& svg': { fontSize: 20 },
   },
 } as const;
+
+/** The page alone: PAGE_PX wide, centred on the whole screen, not just the room beside the
+ *  side navigation. The left margin puts the page's middle at the screen's middle and is never
+ *  below 0, so where the side navigation is in the way the page moves right just enough to
+ *  clear it. A fixed margin (not auto) keeps it filling the room up to PAGE_PX on a narrower
+ *  screen. */
+const PAGE_FRAME_SX = [
+  PAGE_SX,
+  {
+    flex: 1,
+    minWidth: 0,
+    maxWidth: PAGE_PX,
+    ml: `max(0px, calc((100vw - ${PAGE_PX}px) / 2 - var(--nav-rail-width, 0px) - var(--page-inline-pad, 0px)))`,
+  },
+];
 
 const SEGMENT_SX = {
   // Wraps on a narrow screen, so no view hides past the edge (WCAG 1.4.10).
@@ -416,26 +433,9 @@ export function RegisterLanding({
     };
   }, []);
 
-  // The shown table's width, reported by the view; the page matches it and centres.
-  const [tableWidth, setTableWidth] = useState(MIN_PAGE_PX);
-  const pageWidth = Math.max(tableWidth, MIN_PAGE_PX);
-  const pageSx = useMemo(
-    () => [
-      PAGE_SX,
-      {
-        maxWidth: pageWidth,
-        // Centred on the whole screen, not just the room beside the side navigation: the left
-        // margin puts the page's middle at the screen's middle, and is never below 0, so where
-        // the side navigation is in the way the page moves right just enough to clear it.
-        // A fixed margin (not auto) keeps it filling the room up to maxWidth on a narrow screen.
-        ml: `max(0px, calc((100vw - ${pageWidth}px) / 2 - var(--nav-rail-width, 0px) - var(--page-inline-pad, 0px)))`,
-      },
-    ],
-    [pageWidth]
-  );
   // With the panel beside it the page fills the room left, from the left edge.
   const listSx = useMemo(() => {
-    if (!panelOpen) return [...pageSx, { flex: 1, minWidth: 0 }];
+    if (!panelOpen) return PAGE_FRAME_SX;
     if (!sideBySide) return { display: 'none' };
     return [
       PAGE_SX,
@@ -448,11 +448,10 @@ export function RegisterLanding({
         mr: `calc(${PANEL_PX + 32}px - var(--page-inline-pad, 0px))`,
       },
     ];
-  }, [panelOpen, sideBySide, pageSx]);
+  }, [panelOpen, sideBySide]);
 
   // What every view's table gets alike.
   const tableProps = {
-    onWidth: setTableWidth,
     open: tableOpen,
     panelOpen: panelOpen && sideBySide,
     filters: urlFilters,

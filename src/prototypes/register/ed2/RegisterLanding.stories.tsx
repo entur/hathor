@@ -17,8 +17,8 @@ const meta: Meta<typeof RegisterLanding> = {
           'The v7 register landing page (#430): one page, three views with their own URL — ' +
           'Kjøretøy (sketch 01 / 01c), Flåter (02, `?view=fleets`) and Kontraktskjøretøy ' +
           "(17, `?view=contractual`). The sketch's look and toolbar (search, filter chips, Velg " +
-          "kolonner) over hathor's grid and pager, the sketch's column widths, the page as wide " +
-          'as its table and centred on the screen. On one page the footnote closes the card, as ' +
+          "kolonner) over hathor's grid and pager, the sketch's column proportions, every view " +
+          '1344 px wide and centred on the screen. On one page the footnote closes the card, as ' +
           'the sketch; across pages it goes under the pager. Still different: the pager is the ' +
           "product's and sits under the card, the column panel opens below its " +
           'button, no drag-to-reorder, and Arial instead of the licensed Nationale. Not in ' +

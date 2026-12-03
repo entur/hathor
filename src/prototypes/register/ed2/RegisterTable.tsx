@@ -5,7 +5,7 @@
  * search, filter, column and paging state, and filters and searches the rows itself before the
  * collection sees them (the collection's own tools are off).
  */
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Box,
   Button,
@@ -136,8 +136,6 @@ function NoHits({ text, onClear }: NoHitsProps) {
 export interface RegisterTableProps<R, K extends string> {
   config: RegisterViewConfig<R, K>;
   rows: readonly R[];
-  /** The table's width, so the page can match it (and centre). */
-  onWidth: (px: number) => void;
   /** Rows open a details panel: which row is open, and how a click opens one. */
   open?: { isOpen: (row: R) => boolean; onOpen: (row: R) => void };
   /** The details panel is open beside the table: make room (`config.panel`). */
@@ -169,7 +167,6 @@ export interface RegisterTableProps<R, K extends string> {
 export function RegisterTable<R, K extends string>({
   config,
   rows,
-  onWidth,
   open,
   panelOpen = false,
   selection: selectable,
@@ -303,10 +300,6 @@ export function RegisterTable<R, K extends string>({
     : null;
   // The card's last row: what is hidden while the panel is open, the view's footnote otherwise.
   const footnote = hiddenNote ?? config.footnote;
-  // The table as wide as its columns: on a wide screen the card ends where the last column
-  // does, instead of an empty strip on the right.
-  const tableWidth = extraPx + columns.reduce((sum, c) => sum + widthOf(widths, c.field), 0);
-  useLayoutEffect(() => onWidth(tableWidth), [onWidth, tableWidth]);
 
   const gridSlots = useMemo<EntityCollectionProps<R, K>['slotProps']>(
     () => ({
@@ -516,8 +509,6 @@ export function RegisterTable<R, K extends string>({
       </Stack>
       <Box
         sx={{
-          // As wide as its columns; beside the panel, the growing column fills the room.
-          maxWidth: grows ? 'none' : tableWidth,
           '& [data-testid="collection-rows"]': { minHeight: rowsMinPx },
           '& .MuiDataGrid-root .MuiDataGrid-cell': {
             fontWeight: config.cellWeight,
