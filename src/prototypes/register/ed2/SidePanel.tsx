@@ -7,22 +7,26 @@
  * Focus: moves to the heading when the panel opens or shows another record (WCAG 2.4.3); Close
  * and Escape hand back to the page, which returns focus to the row that opened it.
  */
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from 'react';
 import { ButtonBase, IconButton, Stack, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { APP_HEADER_HEIGHT_PX } from '../../../components/Menu.tsx';
 import { P } from '../registerStyle.ts';
 import { PANEL_LINK_SX, PANEL_PX } from './panelStyle.ts';
 
+/** The sections' heading level: one under the panel's own (h1 in place of the list, else h2). */
+const SectionLevel = createContext<'h2' | 'h3'>('h3');
+
 /** A section's small heading (sketch: "KJØRETØY"): written as a word, shown in capitals, so a
  *  screen reader reads the word, not letters. */
 export function PanelSection({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
+  const level = useContext(SectionLevel);
   return (
     <Stack component="section" aria-labelledby={id} sx={{ gap: '12px', width: '100%' }}>
       <Typography
         id={id}
-        component="h3"
+        component={level}
         sx={{
           fontSize: 12,
           lineHeight: '17px',
@@ -130,7 +134,8 @@ export function SidePanel({
           <Typography
             ref={heading}
             id={headingId}
-            component="h2"
+            // The page's own heading when the panel takes the list's place (its h1 is hidden).
+            component={fullWidth ? 'h1' : 'h2'}
             tabIndex={-1}
             sx={{
               fontSize: 22,
@@ -168,11 +173,15 @@ export function SidePanel({
         )}
       </Stack>
       {actions && (
-        <Stack direction="row" sx={{ gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+        // Positioned: a button's panel (Legg i flåte) opens from this row's left edge.
+        <Stack
+          direction="row"
+          sx={{ gap: '12px', alignItems: 'center', flexWrap: 'wrap', position: 'relative' }}
+        >
           {actions}
         </Stack>
       )}
-      {children}
+      <SectionLevel.Provider value={fullWidth ? 'h2' : 'h3'}>{children}</SectionLevel.Provider>
     </Stack>
   );
 }

@@ -65,14 +65,16 @@ const NO_FLEET = 'Uten flåte';
 
 export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
   Collection: createEntityCollection(registerFields),
+  // Reg.nr. first: the number people know a vehicle by. The NMR-ID and the Modell-ID are codes,
+  // in "Velg kolonner" and the details panel, not shown by default.
   columns: [
-    { field: 'nmrId', label: 'NMR-ID' },
     {
       field: 'registrationNumber',
       label: 'Reg.nr.',
       // Opens the details panel (sketch 10).
       render: r => <OpenRowButton id={r.id} text={r.registrationNumber} />,
     },
+    { field: 'nmrId', label: 'NMR-ID' },
     { field: 'operationalNumber', label: 'Driftsnr.' },
     { field: 'model', label: 'Modell' },
     { field: 'modelId', label: 'Modell-ID' },
@@ -88,11 +90,12 @@ export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
     vDate('buildDate', 'Byggedato'),
     vDate('registrationDate', 'Registreringsdato'),
   ],
-  fixed: 2,
+  fixed: 1,
   groups: [
     {
       label: 'Kjøretøy',
       columns: [
+        'nmrId',
         'operationalNumber',
         'owner',
         'fleetList',
@@ -104,32 +107,40 @@ export const VEHICLES: RegisterViewConfig<RegisterRow, RegisterField> = {
     },
     { label: 'Modell', columns: ['model', 'modelId', 'transportMode'] },
   ],
-  defaults: [
-    'operationalNumber',
-    'model',
-    'modelId',
-    'transportMode',
-    'owner',
-    'fleetList',
-    'changed',
-  ],
+  defaults: ['operationalNumber', 'model', 'transportMode', 'owner', 'fleetList', 'changed'],
   widths: {
     nmrId: 150,
     registrationNumber: 100,
     operationalNumber: 80,
     model: 200,
     modelId: 170,
-    transportMode: 100,
+    // The sketch's 100 cut the header to "Transport…".
+    transportMode: 140,
     owner: 130,
     fleetList: 256,
     // The sketch has 110; 2 px less so the card's own border fits the 1344 px it has at 1440.
     changed: 108,
   },
+  // Beside the side navigation at 1440 the card has about 1006 px, not the sketch's 1344: the
+  // columns share it, each down to what holds its header and its longest value.
+  minWidths: {
+    registrationNumber: 100,
+    nmrId: 150,
+    operationalNumber: 80,
+    model: 180,
+    modelId: 150,
+    transportMode: 140,
+    owner: 130,
+    fleetList: 220,
+    changed: 100,
+  },
   selectable: true,
   rowHeight: 44,
-  cellWeight: 500,
+  cellWeight: 400,
   initialSort: { field: 'registrationNumber', dir: 'asc' },
-  searchLabel: 'Søk på NMR-ID, reg.nr. eller modell',
+  searchLabel: 'Søk i kjøretøy',
+  searchHint: 'Reg.nr., modell eller NMR-ID',
+  noun: 'kjøretøy',
   // Fleet names too: users search for what they see in the table.
   searchText: r => [
     r.id,
@@ -205,11 +216,17 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
           <CentredText text="Ingen avtale" subdued />
         ),
     },
-    { field: 'counterpartyText', label: 'Motpart', render: r => r.counterparty ?? '-' },
+    {
+      field: 'counterpartyText',
+      label: 'Motpart',
+      // Said in words, as Ingen avtale beside it, not a dash.
+      render: r => r.counterparty ?? <CentredText text="Ingen motpart" subdued />,
+    },
     {
       field: 'content',
       label: 'Innhold',
-      render: r => `${r.content.count} ${r.content.of}`,
+      // A no-break space: the number stays with its unit when the column wraps.
+      render: r => `${r.content.count}\u00a0${r.content.of}`,
       text: r => `${r.content.count} ${r.content.of}`,
     },
     { field: 'link', label: 'Koblet til', render: r => <LinkCell link={r.link} /> },
@@ -217,11 +234,25 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
   fixed: 1,
   groups: [{ label: 'Flåte', columns: FLEET_COLUMNS.slice(1) }],
   widths: sixWide(FLEET_COLUMNS),
+  // Room for the longest word in each (Kontraktsflåte, fylkeskommune), "30 kontraktskjøretøy"
+  // and "Opprett flåte for avtalen" on one line; together under the 1006 px at 1440 with the
+  // side navigation.
+  wrapCells: true,
+  minWidths: {
+    name: 180,
+    kind: 130,
+    agreementText: 190,
+    counterpartyText: 130,
+    content: 165,
+    link: 200,
+  },
   selectable: false,
   rowHeight: 56,
   cellWeight: 400,
   alignLeft: ['content'],
-  searchLabel: 'Søk på flåte, avtale eller ID',
+  searchLabel: 'Søk i flåter',
+  searchHint: 'Flåte, avtale eller ID',
+  noun: 'flåter',
   searchText: r => [r.name, r.id, r.agreementText],
   filters: [
     { key: 'kind', label: 'Type', options: FLEET_KINDS, values: r => [r.kind] },
@@ -257,7 +288,8 @@ const CONTRACT_COLUMNS = [
 export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
   Collection: createEntityCollection(contractFields),
   columns: [
-    { field: 'name', label: 'Navn', render: r => <TwoLines main={r.name} sub={r.id} /> },
+    // The name alone: the id is a code (search still finds it).
+    { field: 'name', label: 'Navn', render: r => <CentredText text={r.name} strong /> },
     modeEntry('transportMode'),
     {
       field: 'requirements',
@@ -276,10 +308,21 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
   fixed: 1,
   groups: [{ label: 'Kontraktskjøretøy', columns: CONTRACT_COLUMNS.slice(1) }],
   widths: sixWide(CONTRACT_COLUMNS),
+  wrapCells: true,
+  minWidths: {
+    name: 180,
+    transportMode: 140,
+    requirements: 220,
+    usedInText: 170,
+    createdBy: 110,
+    changed: 110,
+  },
   selectable: false,
   rowHeight: 56,
   cellWeight: 400,
-  searchLabel: 'Søk på navn, ID eller krav',
+  searchLabel: 'Søk i kontraktskjøretøy',
+  searchHint: 'Navn, krav eller ID',
+  noun: 'kontraktskjøretøy',
   searchText: r => [r.name, r.id, r.requirements],
   filters: [
     {

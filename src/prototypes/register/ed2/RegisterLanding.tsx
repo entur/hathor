@@ -1,5 +1,5 @@
 /**
- * Prototype, 2nd edition: the register landing page of v7 — one page, three views:
+ * Prototype: the register landing page of v7 — one page, three views:
  * Kjøretøy (sketch 01, with the column panel of 01c), Flåter (sketch 02) and
  * Kontraktskjøretøy (sketch 17). In Kjøretøy, vehicle type, model and vehicle collapse into a
  * row. Story-only: no route in the app, no Sobek; the rows come in as props. Norwegian text
@@ -12,17 +12,40 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import i18next from 'i18next';
-import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  IconButton,
+  Menu,
+  MenuItem,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+  useMediaQuery,
+  type Theme,
+} from '@mui/material';
+import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import { useMatch, useSearchParams } from 'react-router-dom';
 import CollectionShell from '../../../pages/shell/CollectionShell.tsx';
 import { RegisterTable } from './RegisterTable.tsx';
 import { openButtonSelector, RowOpenContext, type RowOpen } from './rowOpen.ts';
+import {
+  changeFleets,
+  fleetCounts,
+  restoreRows,
+  selectionKey,
+  type FleetMode,
+  type FleetStatus,
+} from './fleetActions.ts';
 import { PANEL_PX } from './panelStyle.ts';
+import { SR_ONLY } from '../../../utils/srOnly.ts';
+import { SelectionBar } from './SelectionBar.tsx';
 import { useMeasuredWidth } from './useMeasuredWidth.ts';
 import { VehicleDetails } from './VehicleDetails.tsx';
 import { VehicleFullView } from './VehicleFullView.tsx';
 import { CONTRACTS, FLEETS, VEHICLES } from './views.tsx';
-import type { ContractRow, FleetRow, RegisterRow } from '../registerData.ts';
+import type { ContractRow, FleetRow, RegisterFleet, RegisterRow } from '../registerData.ts';
 import { P } from '../registerStyle.ts';
 
 // CollectionShell translates its title by key; the prototype's key lives here, not in the
@@ -42,6 +65,11 @@ const PAGE_SX = {
   color: P.text,
   // CollectionShell's column: 20 px from the title block to the segmented control.
   '& > div': { gap: '20px' },
+  // The title row: the title and its subtitle first, the actions under them when the two do
+  // not fit side by side (a phone), instead of squeezing the title. CollectionShell's own row,
+  // reached from here so the shared shell is unchanged.
+  '& div:has(> div > h1)': { flexWrap: 'wrap', rowGap: '16px' },
+  '& div:has(> h1)': { flex: '1 1 260px' },
   '& h1': { fontSize: 28, lineHeight: '41px', fontWeight: 600, color: P.text },
   '& [data-testid="collection-subtitle"]': {
     color: P.textSubdued,
@@ -71,6 +99,10 @@ const PAGE_SX = {
   // its card, which then scrolled sideways.
   '& .MuiDataGrid-root .MuiDataGrid-cell:not(.MuiDataGrid-cellEmpty), & .MuiDataGrid-root .MuiDataGrid-columnHeader':
     { px: '12px' },
+  // The checkbox column (48 px) has no padding, its box centred, so the header's box lines up
+  // with the rows' and is not cut off at the right edge.
+  '& .MuiDataGrid-root .MuiDataGrid-columnHeaderCheckbox, & .MuiDataGrid-root .MuiDataGrid-cellCheckbox':
+    { px: 0, justifyContent: 'center' },
   // The sketch's checkbox: a 20 px box, 2 px kant-sterk border, ticked in primær.
   '& .MuiDataGrid-root .MuiCheckbox-root': {
     color: P.borderStrong,
@@ -80,6 +112,9 @@ const PAGE_SX = {
 } as const;
 
 const SEGMENT_SX = {
+  // Wraps on a narrow screen, so no view hides past the edge (WCAG 1.4.10).
+  flexWrap: 'wrap',
+  maxWidth: '100%',
   bgcolor: P.borderLight,
   p: '4px',
   gap: '4px',
@@ -93,7 +128,9 @@ const SEGMENT_SX = {
     fontSize: 14,
     lineHeight: '20px',
     fontWeight: 400,
-    color: P.textSubdued,
+    // Linje SegmentedControl: every choice in primær, 11.3:1 on the track. The sketch's
+    // tekst-svak is 4.0:1 there (WCAG 1.4.3 asks 4.5); the white fill marks the chosen one.
+    color: P.text,
   },
   '& .MuiToggleButton-root.Mui-selected': {
     color: P.text,
@@ -106,6 +143,9 @@ type View = 'vehicles' | 'fleets' | 'contractual';
 const VIEW_PARAM = 'view';
 /** The open row, in the address: a shared link opens the same panel, Back closes it. */
 const ID_PARAM = 'id';
+/** A view's address: its own, with no row open. */
+const viewHref = (params: URLSearchParams, v: View) =>
+  `?${setParam(setParam(params, VIEW_PARAM, v === 'vehicles' ? null : v), ID_PARAM, null)}`;
 const PANEL_ID = 'register-details';
 /** Narrower than the panel plus this, and the panel takes the list's place (WCAG 1.4.10). */
 const MIN_LIST_PX = 600;
@@ -117,6 +157,7 @@ const setParam = (prev: URLSearchParams, key: string, value: string | null) => {
   else p.set(key, value);
   return p;
 };
+const rowIdOf = (r: RegisterRow) => r.id;
 const isView = (v: string | null): v is View => v === 'fleets' || v === 'contractual';
 
 /** What the page shows around each view: its tab, subtitle, main action and empty text. */
@@ -134,7 +175,8 @@ const VIEW_PAGE: Record<
   fleets: {
     label: 'Flåter',
     subtitle: n => `${n} flåter du har tilgang til`,
-    primary: 'Registrer kjøretøy',
+    // The view's own thing, as the other two views and its empty text ("Lag en flåte").
+    primary: 'Ny flåte',
     empty: 'Du har ingen flåter ennå. Lag en flåte for å samle kjøretøy som brukes sammen.',
   },
   contractual: {
@@ -151,6 +193,43 @@ export interface RegisterLandingProps {
   contracts: ContractRow[];
   loading?: boolean;
   error?: string | null;
+  /** Kjøretøy rows ticked from the start, by id: a story's starting point (sketch 12). */
+  selectedIds?: string[];
+}
+
+/**
+ * The secondary actions behind one button on a phone (NN/g complex apps #6: less in sight,
+ * nothing taken away). A menu button: Arrow keys move in the menu, Escape closes it and focus
+ * goes back to the button (MUI Menu).
+ */
+function MoreActions({ actions }: { actions: string[] }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  return (
+    <>
+      <IconButton
+        aria-label="Flere handlinger"
+        aria-haspopup="menu"
+        aria-expanded={Boolean(anchor)}
+        aria-controls={anchor ? 'register-more-actions' : undefined}
+        onClick={e => setAnchor(e.currentTarget)}
+        sx={{ border: `1px solid ${P.text}`, borderRadius: `${P.controlRadius}px`, color: P.text }}
+      >
+        <MoreHorizIcon />
+      </IconButton>
+      <Menu
+        id="register-more-actions"
+        anchorEl={anchor}
+        open={Boolean(anchor)}
+        onClose={() => setAnchor(null)}
+      >
+        {actions.map(a => (
+          <MenuItem key={a} onClick={() => setAnchor(null)}>
+            {a}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  );
 }
 
 /**
@@ -161,21 +240,60 @@ export interface RegisterLandingProps {
  * @returns {JSX.Element} the page
  */
 export function RegisterLanding({
-  vehicles,
+  vehicles: givenVehicles,
   fleets,
   contracts,
   loading = false,
   error = null,
+  selectedIds,
 }: RegisterLandingProps) {
   const [params, setParams] = useSearchParams();
   const raw = params.get(VIEW_PARAM);
   const view: View = isView(raw) ? raw : 'vehicles';
+
+  // The vehicles as the prototype changes them (sketches 12, 12b): kept here, lost on reload.
+  // New ones given (a story's controls): those, and the changes go.
+  const [vehicles, setVehicles] = useState(givenVehicles);
+  const [given, setGiven] = useState(givenVehicles);
+  if (given !== givenVehicles) {
+    setGiven(givenVehicles);
+    setVehicles(givenVehicles);
+  }
+  const fleetSizes = useMemo(() => fleetCounts(vehicles), [vehicles]);
+  // The last change, until the next one, with its Undo (sketch 12c).
+  const [status, setStatus] = useState<FleetStatus | null>(null);
+  const statusSeq = useRef(0);
+  const announce = (next: Omit<FleetStatus, 'id'>) =>
+    setStatus({ ...next, id: ++statusSeq.current });
+  const changeFleetsOf = (
+    mode: FleetMode,
+    chosen: readonly RegisterRow[],
+    fleets: RegisterFleet[],
+    where: FleetStatus['where'],
+    focus?: FleetStatus['focus']
+  ) => {
+    const change = changeFleets(mode, vehicles, chosen, fleets);
+    const about = where === 'table' ? selectionKey(chosen) : undefined;
+    setVehicles(change.next);
+    announce({
+      text: change.text,
+      where,
+      about,
+      focus,
+      undo: () => {
+        setVehicles(now => restoreRows(now, change.before));
+        announce({ text: 'Endringen er angret.', where, about, focus: 'text' });
+      },
+    });
+  };
   // A new history entry per view, so Back returns to the view before. A new view closes the
   // panel: the open row belongs to the view it was opened in.
-  const show = (next: View) =>
+  const show = (next: View) => {
+    setStatus(null);
     setParams(prev =>
       setParam(setParam(prev, VIEW_PARAM, next === 'vehicles' ? null : next), ID_PARAM, null)
     );
+  };
 
   // The details panel (sketch 10), for vehicles so far.
   const openId = view === 'vehicles' ? params.get(ID_PARAM) : null;
@@ -183,7 +301,10 @@ export function RegisterLanding({
   const setOpenId = useCallback(
     (id: string | null) => {
       // The open row again: no second, identical history entry for Back to step through.
-      if (id !== openId) setParams(prev => setParam(prev, ID_PARAM, id));
+      if (id === openId) return;
+      // The panel's message was about the vehicle it showed.
+      setStatus(s => (s?.where === 'panel' ? null : s));
+      setParams(prev => setParam(prev, ID_PARAM, id));
     },
     [openId, setParams]
   );
@@ -214,7 +335,7 @@ export function RegisterLanding({
       requestAnimationFrame(() =>
         (
           document.querySelector<HTMLElement>(openButtonSelector(id)) ??
-          segments.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
+          segments.current?.querySelector<HTMLElement>('[aria-current="page"]')
         )?.focus()
       );
   }, [openId]);
@@ -232,6 +353,21 @@ export function RegisterLanding({
   };
   const page = VIEW_PAGE[view];
   const count = counts[view];
+  // A phone: the view's main action alone, the rest in a menu, so the list starts higher up.
+  const phone = useMediaQuery((t: Theme) => t.breakpoints.down('sm'));
+
+  // Each view its own title, so a tab, a bookmark and a screen reader say where you are
+  // (WCAG 2.4.2). The app's own title is put back when the page goes.
+  const appTitle = useRef(document.title);
+  useEffect(() => {
+    document.title = `${page.label} – Registeret – ${appTitle.current}`;
+  }, [page.label]);
+  useEffect(() => {
+    const before = appTitle.current;
+    return () => {
+      document.title = before;
+    };
+  }, []);
 
   // The shown table's width, reported by the view; the page matches it and centres.
   const [tableWidth, setTableWidth] = useState(MIN_PAGE_PX);
@@ -267,15 +403,26 @@ export function RegisterLanding({
     ];
   }, [panelOpen, sideBySide, pageSx]);
 
+  // Importer kjøretøy in every view (the designer's call, though sketch 17 has none); Ny flåte
+  // too, except in Flåter, where it is the main action. Buttons that do nothing yet.
+  const secondary = ['Importer kjøretøy', 'Ny flåte'].filter(a => a !== page.primary);
   const actions = (
-    <Stack direction="row" sx={{ gap: 1.5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-      {/* Importer and Ny flåte in every view; Importer too in Kontraktskjøretøy, though sketch
-          17 has none (the designer's call). Buttons that do nothing yet in the prototype. */}
-      <Button variant="outlined">Importer</Button>
-      <Button variant="outlined">Ny flåte</Button>
+    <Stack
+      direction="row"
+      // From the left under the title on a phone, to the right beside it otherwise.
+      sx={{ gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}
+    >
+      {!phone &&
+        secondary.map(a => (
+          <Button key={a} variant="outlined">
+            {a}
+          </Button>
+        ))}
       <Button variant="contained" disableElevation>
         {page.primary}
       </Button>
+      {/* On a phone the main action first, the menu after it: read and tabbed in that order. */}
+      {phone && <MoreActions actions={secondary} />}
     </Stack>
   );
 
@@ -284,6 +431,12 @@ export function RegisterLanding({
 
   return (
     <RowOpenContext.Provider value={rowOpen}>
+      {/* The page's one status region, always there, so a new message is read out
+          (WCAG 4.1.3); what is shown sits where the change was made. Before the row of list
+          and panel, so it takes no room in it. */}
+      <Box role="status" sx={SR_ONLY}>
+        {status?.text}
+      </Box>
       {/* Not stretched to the page's height: then the list would scroll inside itself. The
           page scrolls as a whole, and the panel stays in view while it does. */}
       <Box ref={wrap} sx={{ display: 'flex', alignItems: 'flex-start' }}>
@@ -304,22 +457,41 @@ export function RegisterLanding({
             }
           >
             <Stack sx={{ gap: '20px', flexGrow: 1, minHeight: 0 }}>
-              <Box>
-                <ToggleButtonGroup
-                  ref={segments}
-                  exclusive
-                  value={view}
-                  onChange={(_e, next: View | null) => next && show(next)}
-                  aria-label="Vis i registeret"
-                  sx={SEGMENT_SX}
-                >
+              {/* The views are pages with their own address: links in a navigation, the
+                  shown one aria-current, not toggle buttons (WCAG 1.3.1). A plain click stays
+                  in the page (show); a link can still open in a new tab or be copied. */}
+              <Box component="nav" aria-label="Visninger i registeret">
+                <ToggleButtonGroup ref={segments} exclusive value={view} sx={SEGMENT_SX}>
                   {(Object.keys(VIEW_PAGE) as View[]).map(v => (
-                    <ToggleButton key={v} value={v}>
+                    <ToggleButton
+                      key={v}
+                      value={v}
+                      component="a"
+                      href={viewHref(params, v)}
+                      aria-pressed={undefined}
+                      // Every view a Tab stop, as links in a navigation are (the group would make
+                      // them one stop with arrow keys, a toolbar's way).
+                      tabIndex={0}
+                      aria-current={v === view ? 'page' : undefined}
+                      onClick={e => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                        e.preventDefault();
+                        if (v !== view) show(v);
+                      }}
+                    >
                       {VIEW_PAGE[v].label}
                       <Box
                         component="span"
-                        sx={{ ml: '6px', color: P.textSubdued, fontSize: 12, fontWeight: 500 }}
+                        // Subdued only on the chosen one's white (5.6:1), not on the track. The
+                        // space (trimmed on screen) keeps "Kjøretøy 40" two words to a screen reader.
+                        sx={{
+                          ml: '6px',
+                          color: v === view ? P.textSubdued : 'inherit',
+                          fontSize: 12,
+                          fontWeight: 500,
+                        }}
                       >
+                        {' '}
                         {counts[v]}
                       </Box>
                     </ToggleButton>
@@ -333,6 +505,28 @@ export function RegisterLanding({
                   onWidth={setTableWidth}
                   open={vehicleOpen}
                   panelOpen={panelOpen && sideBySide}
+                  selection={{
+                    rowId: rowIdOf,
+                    initial: selectedIds,
+                    bar: (selected, clear, onlyTicked) => (
+                      <SelectionBar
+                        selected={selected}
+                        onlyTicked={onlyTicked}
+                        counts={fleetSizes}
+                        // Only beside the rows it is about: tick others, and it goes.
+                        status={
+                          status?.where === 'table' && status.about === selectionKey(selected)
+                            ? status
+                            : null
+                        }
+                        onChange={(mode, fleets) => changeFleetsOf(mode, selected, fleets, 'table')}
+                        onClear={() => {
+                          setStatus(null);
+                          clear();
+                        }}
+                      />
+                    ),
+                  }}
                 />
               )}
               {view === 'fleets' && (
@@ -351,6 +545,11 @@ export function RegisterLanding({
             modelCount={vehicles.filter(v => v.model.id === openVehicle.model.id).length}
             onClose={() => setOpenId(null)}
             fullWidth={!sideBySide}
+            counts={fleetSizes}
+            status={status?.where === 'panel' ? status : null}
+            onChange={(mode, fleets, focus) =>
+              changeFleetsOf(mode, [openVehicle], fleets, 'panel', focus)
+            }
           />
         )}
       </Box>

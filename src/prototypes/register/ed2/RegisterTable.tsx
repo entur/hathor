@@ -5,9 +5,17 @@
  * search, filter, column and paging state, and filters and searches the rows itself before the
  * collection sees them (the collection's own tools are off).
  */
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Box, Stack, TextField, Typography } from '@mui/material';
-import type { GridRowSelectionModel } from '@mui/x-data-grid';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Box,
+  Button,
+  Stack,
+  TextField,
+  Typography,
+  useMediaQuery,
+  type Theme,
+} from '@mui/material';
+import type { GridRowSelectionModel, NoRowsOverlayPropsOverrides } from '@mui/x-data-grid';
 import {
   defaultCollectionQuery,
   type CollectionQuery,
@@ -19,6 +27,7 @@ import { useCollectionLabels } from '../../../hooks/useCollectionLabels.ts';
 import { ColumnPicker, type PickerColumn, type PickerGroup } from './ColumnPicker.tsx';
 import { FilterChip } from './FilterChip.tsx';
 import { P } from '../registerStyle.ts';
+import { SMALL_BUTTON_SX } from './panelStyle.ts';
 import { useMeasuredWidth } from './useMeasuredWidth.ts';
 
 const asIs = (px: number) => px;
@@ -43,6 +52,13 @@ export interface RegisterViewConfig<R, K extends string> {
   /** Shown before anyone picks; every column when left out. */
   defaults?: K[];
   /** The sketch's widths in px; a column it doesn't size gets 140. */
+  /** Narrower room than the sketch's (the side navigation beside it): the columns share it in
+   *  the sketch's proportions, down to these widths, and their text wraps to a second line,
+   *  so every column stays in view. Left out: the sketch's fixed widths. */
+  minWidths?: Partial<Record<K, number>>;
+  /** With minWidths: cells wrap to more lines and a row grows to hold them (long names,
+   *  agreements). Left out: one line per row at the sketch's height (short values). */
+  wrapCells?: boolean;
   widths: Partial<Record<K, number>>;
   /** A checkbox column (row selection), as the Kjøretøy view has. */
   selectable: boolean;
@@ -55,6 +71,10 @@ export interface RegisterViewConfig<R, K extends string> {
   alignLeft?: K[];
   initialSort?: CollectionQuery['sort'];
   searchLabel: string;
+  /** What the search looks in, under the field (WCAG 3.3.2). */
+  searchHint: string;
+  /** What the view lists, for the no-hits text: "Ingen kjøretøy passer søket …". */
+  noun: string;
   /** The texts a search matches in a row. */
   searchText: (row: R) => readonly string[];
   filters: readonly RegisterFilter<R>[];
@@ -84,6 +104,34 @@ const FOOTNOTE_SX = { fontSize: 13, lineHeight: '19px', color: P.textSubdued } a
 /** The open row's class (`getRowClassName`). */
 const ROW_OPEN = 'register-row-open';
 
+// The no-rows overlay's own props, MUI's way to type them (slotProps.noRowsOverlay).
+declare module '@mui/x-data-grid' {
+  interface NoRowsOverlayPropsOverrides {
+    /** What found nothing (always given here). */
+    text?: string;
+    /** Clears the search and the filters; left out when neither is in use. */
+    onClear?: () => void;
+  }
+}
+type NoHitsProps = NoRowsOverlayPropsOverrides;
+
+/**
+ * The grid's no-rows overlay: which search or filter found nothing, and the way back
+ * (Klarspråk; Nielsen #9). The pager's status line says the same text to a screen reader.
+ */
+function NoHits({ text, onClear }: NoHitsProps) {
+  return (
+    <Stack sx={{ height: '100%', alignItems: 'center', justifyContent: 'center', gap: 1.5, px: 2 }}>
+      <Typography sx={{ fontSize: 14, color: P.text, textAlign: 'center' }}>{text}</Typography>
+      {onClear && (
+        <Button variant="outlined" size="small" sx={SMALL_BUTTON_SX} onClick={onClear}>
+          Nullstill søk og filtre
+        </Button>
+      )}
+    </Stack>
+  );
+}
+
 export interface RegisterTableProps<R, K extends string> {
   config: RegisterViewConfig<R, K>;
   rows: readonly R[];
@@ -93,6 +141,18 @@ export interface RegisterTableProps<R, K extends string> {
   open?: { isOpen: (row: R) => boolean; onOpen: (row: R) => void };
   /** The details panel is open beside the table: make room (`config.panel`). */
   panelOpen?: boolean;
+  /** Ticked rows get a bar over the table (sketch 12), drawn by the page, which knows what
+   *  can be done to them. `rowId` is the id the grid keys the row by. */
+  selection?: {
+    rowId: (row: R) => string;
+    bar: (
+      selected: readonly R[],
+      clear: () => void,
+      onlyTicked: { on: boolean; toggle: () => void }
+    ) => ReactNode;
+    /** Ticked from the start (a story's starting point). */
+    initial?: readonly string[];
+  };
 }
 
 /**
@@ -107,9 +167,11 @@ export function RegisterTable<R, K extends string>({
   onWidth,
   open,
   panelOpen = false,
+  selection: selectable,
 }: RegisterTableProps<R, K>) {
   const labels = useCollectionLabels();
   const [search, setSearch] = useState('');
+  const searchInput = useRef<HTMLInputElement>(null);
   const [filters, setFilters] = useState<Record<string, string[]>>({});
   const defaults = useMemo(
     () => config.defaults ?? config.columns.slice(config.fixed).map(c => c.field),
@@ -118,7 +180,24 @@ export function RegisterTable<R, K extends string>({
   const [visible, setVisible] = useState<string[]>(defaults);
   // Kept here, not in the grid: a new column set remounts the grid (below), and the ticked
   // rows must survive it.
-  const [selection, setSelection] = useState<GridRowSelectionModel>(NO_SELECTION);
+  const [selection, setSelection] = useState<GridRowSelectionModel>(() =>
+    selectable?.initial?.length
+      ? { type: 'include', ids: new Set(selectable.initial) }
+      : NO_SELECTION
+  );
+  // "Vis bare valgte": the list narrowed to the ticked rows, until none are ticked.
+  const [onlyTicked, setOnlyTicked] = useState(false);
+  const isTicked = useCallback(
+    (r: R) =>
+      Boolean(selectable) &&
+      selection.ids.has(selectable!.rowId(r)) === (selection.type === 'include'),
+    [selectable, selection]
+  );
+  const anyTicked = selection.type === 'exclude' || selection.ids.size > 0;
+  const onlyTickedOn = onlyTicked && anyTicked;
+  // A phone: the filter chips behind one "Filtre" button, so the list starts higher up.
+  const phone = useMediaQuery((t: Theme) => t.breakpoints.down('sm'));
+  const [filtersShown, setFiltersShown] = useState(false);
   const [query, setQuery] = useState<CollectionQuery>(() => ({
     ...defaultCollectionQuery,
     sort: config.initialSort ?? null,
@@ -140,13 +219,35 @@ export function RegisterTable<R, K extends string>({
   const shownRows = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return rows.filter(r => {
+      if (onlyTickedOn && !isTicked(r)) return false;
       for (const f of config.filters) {
         const picked = filters[f.key] ?? [];
         if (picked.length && !f.values(r).some(v => picked.includes(v))) return false;
       }
       return !needle || config.searchText(r).some(t => t.toLowerCase().includes(needle));
     });
-  }, [rows, filters, search, config]);
+  }, [rows, filters, search, config, onlyTickedOn, isTicked]);
+
+  // Nothing found: name the search or the filters that found nothing. With neither, the
+  // collection's own empty text.
+  const term = search.trim();
+  const filterCount = Object.values(filters).reduce((n, picked) => n + picked.length, 0);
+  const filtered = filterCount > 0;
+  const noHits =
+    term || filtered
+      ? `Ingen ${config.noun} passer ${term ? `søket «${term}»` : 'filtrene'}${term && filtered ? ' og filtrene' : ''}.`
+      : null;
+  // The button goes as the rows come back: focus goes to the search, where the reset began.
+  const reset = useCallback(() => {
+    setSearch('');
+    setFilters({});
+    setQuery(q => (q.page === 0 ? q : { ...q, page: 0 }));
+    searchInput.current?.focus();
+  }, []);
+  const viewLabels = useMemo(
+    () => (noHits ? { ...labels, empty: noHits } : labels),
+    [labels, noHits]
+  );
 
   // The room the view has, so the panel hides only the columns that do not fit.
   const root = useRef<HTMLDivElement>(null);
@@ -180,6 +281,9 @@ export function RegisterTable<R, K extends string>({
     [chosen, panelHides]
   );
   const grows = panelOpen ? config.panel?.grows : undefined;
+  // Shared room (minWidths) only with the panel shut: open, the panel's own rule decides
+  // which columns step aside, by their fixed widths.
+  const minWidths = panelOpen ? undefined : config.minWidths;
   // Said under the table, so no one wonders where the columns went (sketch 10).
   const hiddenByPanel = panelHides.length;
   // The table as wide as its columns: on a wide screen the card ends where the last column
@@ -191,8 +295,20 @@ export function RegisterTable<R, K extends string>({
     () => ({
       dataGrid: {
         checkboxSelection: config.selectable,
+        // The checkboxes' names in the page's language, not the grid's English (WCAG 3.1.2).
+        // The collection's own grid is English for every page: a question for the shared
+        // GridView, not fixed here.
+        localeText: {
+          checkboxSelectionHeaderName: 'Velg',
+          checkboxSelectionSelectAllRows: 'Velg alle rader',
+          checkboxSelectionUnselectAllRows: 'Fjern valg av alle rader',
+          checkboxSelectionSelectRow: 'Velg rad',
+          checkboxSelectionUnselectRow: 'Fjern valg av rad',
+        },
         columnHeaderHeight: HEADER_PX,
         rowHeight: config.rowHeight,
+        // Wrapping columns: a row as tall as its text needs, never cut, the sketch's height at least.
+        ...(minWidths && config.wrapCells && { getRowHeight: () => 'auto' as const }),
         ...(open && {
           // The open row: a bar on its left edge, not the checked rows' fill, so "open" and
           // "selected" never look alike. The row's button says it in words (aria-expanded).
@@ -222,7 +338,13 @@ export function RegisterTable<R, K extends string>({
                         minWidth: widthOf(widths, c.field),
                         flex: 1,
                       }
-                    : { width: widthOf(widths, c.field), minWidth: 60, flex: 0 },
+                    : minWidths
+                      ? {
+                          width: widthOf(widths, c.field),
+                          minWidth: minWidths[c.field] ?? 60,
+                          flex: widthOf(widths, c.field),
+                        }
+                      : { width: widthOf(widths, c.field), minWidth: 60, flex: 0 },
                 ])
               ),
             },
@@ -230,7 +352,7 @@ export function RegisterTable<R, K extends string>({
         },
       },
     }),
-    [config, widths, open, grows]
+    [config, widths, open, grows, minWidths]
   );
   // The selection rides along with the grid's other props, so it survives a remount.
   const slots = useMemo<EntityCollectionProps<R, K>['slotProps']>(
@@ -239,10 +361,39 @@ export function RegisterTable<R, K extends string>({
         ...gridSlots?.dataGrid,
         rowSelectionModel: selection,
         onRowSelectionModelChange: setSelection,
+        slots: { noRowsOverlay: NoHits },
+        slotProps: {
+          noRowsOverlay: {
+            text: noHits ?? labels.empty,
+            onClear: noHits ? reset : undefined,
+          },
+        },
       },
     }),
-    [gridSlots, selection]
+    [gridSlots, selection, noHits, labels.empty, reset]
   );
+  // The ticked rows that are shown ("exclude": all but those ids, as the header checkbox
+  // ticks). Not the ones a search or filter hides: an action must not reach rows nobody sees.
+  // Cheap at the prototype's size, so not memoised.
+  const selected = selectable ? shownRows.filter(isTicked) : [];
+  const bar =
+    selectable && selected.length > 0
+      ? selectable.bar(
+          selected,
+          () => {
+            setSelection(NO_SELECTION);
+            setOnlyTicked(false);
+          },
+          {
+            on: onlyTickedOn,
+            toggle: () => {
+              setOnlyTicked(!onlyTickedOn);
+              toFirstPage();
+            },
+          }
+        )
+      : null;
+
   // Number columns read as text (alignLeft): header, arrow and cell to the left.
   const alignSx = useMemo(
     () =>
@@ -280,12 +431,25 @@ export function RegisterTable<R, K extends string>({
 
   return (
     <Stack ref={root} sx={{ gap: '20px', flexGrow: 1, minHeight: 0 }}>
-      <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap' }} role="search">
+      <Stack
+        direction="row"
+        role="search"
+        sx={{
+          gap: 1,
+          // Lined up on the field, not on the field and its hint: the 32 px chips 8 px down
+          // to centre on its 48 px; Velg kolonner is as tall as the field.
+          alignItems: 'flex-start',
+          flexWrap: 'wrap',
+          '& > .MuiButtonBase-root:not(.MuiButton-root)': { mt: '8px' },
+        }}
+      >
         <TextField
           variant="filled"
           size="small"
           label={config.searchLabel}
+          helperText={config.searchHint}
           value={search}
+          inputRef={searchInput}
           onChange={e => {
             setSearch(e.target.value);
             toFirstPage();
@@ -295,21 +459,35 @@ export function RegisterTable<R, K extends string>({
           // 8 + 12 = 20 px to the first chip, as the sketch (its 4 px 'Luft' and two gaps).
           sx={{ width: { xs: '100%', sm: 260 }, mr: 1.5 }}
         />
-        {config.filters
-          // A filter in use stays, even when its column has stepped aside for the panel.
-          .filter(f => !panelHides.includes(f.key as K) || filters[f.key]?.length)
-          .map(f => (
-            <FilterChip
-              key={f.key}
-              label={f.label}
-              options={typeof f.options === 'function' ? f.options() : f.options}
-              selected={filters[f.key] ?? []}
-              onChange={next => {
-                setFilters(prev => ({ ...prev, [f.key]: next }));
-                toFirstPage();
-              }}
-            />
-          ))}
+        {phone && config.filters.length > 0 && (
+          // A disclosure button: aria-expanded says whether the chips are shown (Aksel, GOV.UK
+          // Details). The count says filters are in use while the chips are hidden.
+          <Button
+            variant="outlined"
+            size="small"
+            aria-expanded={filtersShown}
+            onClick={() => setFiltersShown(s => !s)}
+            sx={{ ...SMALL_BUTTON_SX, mt: '8px' }}
+          >
+            Filtre{filterCount ? ` (${filterCount})` : ''}
+          </Button>
+        )}
+        {(!phone || filtersShown) &&
+          config.filters
+            // A filter in use stays, even when its column has stepped aside for the panel.
+            .filter(f => !panelHides.includes(f.key as K) || filters[f.key]?.length)
+            .map(f => (
+              <FilterChip
+                key={f.key}
+                label={f.label}
+                options={typeof f.options === 'function' ? f.options() : f.options}
+                selected={filters[f.key] ?? []}
+                onChange={next => {
+                  setFilters(prev => ({ ...prev, [f.key]: next }));
+                  toFirstPage();
+                }}
+              />
+            ))}
         <Box sx={{ flexGrow: 1 }} />
         <ColumnPicker
           fixed={fixed}
@@ -324,30 +502,59 @@ export function RegisterTable<R, K extends string>({
           // As wide as its columns; beside the panel, the growing column fills the room.
           maxWidth: grows ? 'none' : tableWidth,
           '& [data-testid="collection-rows"]': { minHeight: rowsMinPx },
-          '& .MuiDataGrid-root .MuiDataGrid-cell': { fontWeight: config.cellWeight },
+          '& .MuiDataGrid-root .MuiDataGrid-cell': {
+            fontWeight: config.cellWeight,
+            // Shrunk columns wrap instead of cutting the text (minWidths).
+            // Centred in the row as before, now that a line is 20 px, not the row's height.
+            ...(minWidths &&
+              config.wrapCells && {
+                whiteSpace: 'normal',
+                lineHeight: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                minHeight: config.rowHeight,
+                py: '8px',
+              }),
+          },
+          // A click anywhere on the row opens it (onCellClick): the hand says so.
+          ...(open && { '& .MuiDataGrid-row': { cursor: 'pointer' } }),
           [`& .MuiDataGrid-row.${ROW_OPEN}`]: {
             bgcolor: P.muted,
             boxShadow: `inset 4px 0 0 ${P.text}`,
           },
+          // Ticked rows in primær-svak, as the sketch and the bar above them, not the grid's
+          // pale default. After the open row's rule: open and ticked keeps this fill and the bar.
+          '& .MuiDataGrid-root .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-root .MuiDataGrid-row.Mui-selected:hover':
+            { bgcolor: P.primaryWeak },
+          // Subdued text (Ingen flåte) is 4.1:1 on that fill: in a ticked row it takes the text's
+          // own colour (WCAG 1.4.3).
+          '& .MuiDataGrid-root .MuiDataGrid-row.Mui-selected .MuiTypography-root': {
+            color: P.text,
+          },
           ...alignSx,
           ...(onePage && { [`& nav[aria-label="${labels.pagination}"]`]: { display: 'none' } }),
-          // The card goes on below the grid: square bottom corners, no bottom border.
-          ...(footInCard && {
-            '& .MuiDataGrid-root': {
+          // The class twice: the page's card rule (PAGE_SX) is as specific and is inserted
+          // again, later, each time the page's width changes; this must win regardless of order.
+          '& .MuiDataGrid-root.MuiDataGrid-root': {
+            // The card goes on below the grid: square bottom corners, no bottom border.
+            ...(footInCard && {
               borderBottom: 0,
               borderBottomLeftRadius: 0,
               borderBottomRightRadius: 0,
-            },
-          }),
+            }),
+            // The selection bar is the card's top (sketch 12): square top corners.
+            ...(bar && { borderTopLeftRadius: 0, borderTopRightRadius: 0 }),
+          },
         }}
       >
+        {bar}
         <Collection
           // A new column set remounts the grid: its widths come from `initialState`, read only
           // on mount. Sort and page are in `query`, so they stay.
           key={`${panelOpen}:${columns.map(c => c.field).join()}`}
           rows={shownRows}
           columns={columns}
-          labels={labels}
+          labels={viewLabels}
           tools={false}
           rowTitle={config.rowTitle}
           slotProps={slots}

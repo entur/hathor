@@ -7,7 +7,7 @@ const DEFAULTS = ['operationalNumber', 'owner', 'fleetList', 'changed', 'model',
 
 /** "Velg kolonner": the button and its panel of column checkboxes (sketch 01c). */
 const meta: Meta<typeof ColumnPicker> = {
-  title: 'prototypes/Register landing (v7)/2nd edition/comps/ColumnPicker',
+  title: 'prototypes/Register landing (v7)/Vehicles, fleets and contracts/comps/ColumnPicker',
   component: ColumnPicker,
   parameters: {
     docs: {
