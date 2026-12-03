@@ -4,10 +4,14 @@
  * row here is a vehicle with its model and fleets folded in. Hard-coded, deterministic.
  */
 import type { FieldSpec } from '../../components/collection/index.ts';
-import type { TransportMode } from '../../data/netex/transportMode.ts';
+import i18next from 'i18next';
+import { transportModeLabelKey, type TransportMode } from '../../data/netex/transportMode.ts';
 
 /** An ISO date as Norwegians write it: 2026-11-09 → 09.11.2026. */
 export const norwegianDate = (iso: string) => iso.split('-').reverse().join('.');
+
+/** A transport mode in the current language: "Buss". */
+export const modeText = (mode: TransportMode) => i18next.t(transportModeLabelKey(mode));
 
 /** A fleet a vehicle is in; `contract` is the agreement it serves, if any. */
 export interface RegisterFleet {
@@ -157,7 +161,8 @@ export interface FleetRow {
   counterparty?: string;
   content: { count: number; of: 'kjøretøy' | 'kontraktskjøretøy' };
   /** The fleet on the other side of the agreement, or why there is none. */
-  link: { to: string; kind: FleetKind; owner: string } | { none: string; action?: string };
+  link:
+    { to: string; id: string; kind: FleetKind; owner: string } | { none: string; action?: string };
   /** Sort / search / filter texts. */
   agreementText: string;
   counterpartyText: string;
@@ -181,7 +186,7 @@ export const FLEET_ROWS: FleetRow[] = [
     agreement: { name: 'Buss Kristiansand 2025–2035', number: 'AVT-2025-114' },
     counterparty: 'AKT',
     content: { count: 30, of: 'kontraktskjøretøy' },
-    link: { to: 'Kristiansand bybuss', kind: 'Flåte', owner: 'Vy Buss AS' },
+    link: { to: 'Kristiansand bybuss', id: 'NMR:Fleet:1', kind: 'Flåte', owner: 'Vy Buss AS' },
   }),
   fleet({
     id: 'NMR:Fleet:1',
@@ -190,7 +195,7 @@ export const FLEET_ROWS: FleetRow[] = [
     agreement: { name: 'Buss Kristiansand 2025–2035', number: 'AVT-2025-114' },
     counterparty: 'AKT',
     content: { count: 22, of: 'kjøretøy' },
-    link: { to: 'Bybuss Kristiansand', kind: 'Kontraktsflåte', owner: 'AKT' },
+    link: { to: 'Bybuss Kristiansand', id: 'CVT:Fleet:1', kind: 'Kontraktsflåte', owner: 'AKT' },
   }),
   fleet({
     id: 'CVT:Fleet:2',
@@ -227,11 +232,11 @@ export interface ContractRow {
   transportMode: TransportMode;
   requirements: string;
   /** Where it is used: fleet count and agreement numbers, or not in use. */
-  usedIn: { fleets: number; agreements: string; others?: number } | null;
+  usedIn: { fleets: number; agreements: readonly string[]; others?: number } | null;
   createdBy: string;
   changed: string;
   changedBy: string;
-  /** Filter text: the agreement numbers, or "Ikke i bruk". */
+  /** Search text: the agreement numbers, or "Ikke i bruk". */
   usedInText: string;
   /** What "Brukes i" shows first, so it sorts by that. */
   usedInSort: string;
@@ -239,7 +244,7 @@ export interface ContractRow {
 
 const contract = (r: Omit<ContractRow, 'usedInText' | 'usedInSort'>): ContractRow => ({
   ...r,
-  usedInText: r.usedIn ? r.usedIn.agreements : 'Ikke i bruk',
+  usedInText: r.usedIn ? r.usedIn.agreements.join(', ') : 'Ikke i bruk',
   usedInSort: r.usedIn ? String(r.usedIn.fleets).padStart(3, '0') : '000',
 });
 
@@ -250,7 +255,7 @@ export const CONTRACT_ROWS: ContractRow[] = [
     name: 'Bybuss klasse I',
     transportMode: 'BUS',
     requirements: 'Lavgulv · minst 40 sitteplasser · minst 1 rullestolplass · Euro VI',
-    usedIn: { fleets: 2, agreements: 'AVT-2025-114', others: 1 },
+    usedIn: { fleets: 2, agreements: ['AVT-2025-114'], others: 1 },
     createdBy: 'AKT',
     changed: '2026-11-14',
     changedBy: 'AKT',
@@ -260,7 +265,7 @@ export const CONTRACT_ROWS: ContractRow[] = [
     name: 'Regionbuss klasse II',
     transportMode: 'BUS',
     requirements: 'Minst 45 sitteplasser · minst 20 ståplasser · Euro VI',
-    usedIn: { fleets: 1, agreements: 'AVT-2025-115' },
+    usedIn: { fleets: 1, agreements: ['AVT-2025-115'] },
     createdBy: 'AKT',
     changed: '2026-11-05',
     changedBy: 'AKT',

@@ -24,6 +24,7 @@ import {
   type FieldEntry,
 } from '../../../components/collection/index.ts';
 import { useCollectionLabels } from '../../../hooks/useCollectionLabels.ts';
+import { andList } from './fleetActions.ts';
 import { ColumnPicker, type PickerColumn, type PickerGroup } from './ColumnPicker.tsx';
 import { FilterChip } from './FilterChip.tsx';
 import { P } from '../registerStyle.ts';
@@ -141,12 +142,12 @@ export interface RegisterTableProps<R, K extends string> {
   open?: { isOpen: (row: R) => boolean; onOpen: (row: R) => void };
   /** The details panel is open beside the table: make room (`config.panel`). */
   panelOpen?: boolean;
-  /** Ticked rows get a bar over the table (sketch 12), drawn by the page, which knows what
-   *  can be done to them. `rowId` is the id the grid keys the row by. */
   /** The filters, held by the page (in the address) instead of here: a link can set them,
    *  and a shared link keeps them. Left out: the table holds its own. */
   filters?: Record<string, string[]>;
   onFiltersChange?: (next: Record<string, string[]>) => void;
+  /** Ticked rows get a bar over the table (sketch 12), drawn by the page, which knows what
+   *  can be done to them. `rowId` is the id the grid keys the row by. */
   selection?: {
     rowId: (row: R) => string;
     bar: (
@@ -292,13 +293,13 @@ export function RegisterTable<R, K extends string>({
   // Shared room (minWidths) only with the panel shut: open, the panel's own rule decides
   // which columns step aside, by their fixed widths.
   const minWidths = panelOpen ? undefined : config.minWidths;
-  // Said under the table, so no one wonders where the columns went (sketch 10).
+  // Said in the card's last row, so no one wonders where the columns went (sketch 02b, 17b).
   // In the table's column order, as the sketch says them (Motpart og Koblet til).
   const hiddenLabels = config.columns
     .filter(c => panelHides.includes(c.field))
     .map(c => c.label ?? c.field);
   const hiddenNote = hiddenLabels.length
-    ? `${hiddenLabels.length > 1 ? `${hiddenLabels.slice(0, -1).join(', ')} og ${hiddenLabels.at(-1)}` : hiddenLabels[0]} er skjult mens detaljene er åpne.`
+    ? `${andList(hiddenLabels)} er skjult mens detaljene er åpne.`
     : null;
   // The card's last row: what is hidden while the panel is open, the view's footnote otherwise.
   const footnote = hiddenNote ?? config.footnote;

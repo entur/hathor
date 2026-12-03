@@ -12,8 +12,7 @@ import {
   type FleetRow,
   type RegisterRow,
 } from '../registerData.ts';
-import { P } from '../registerStyle.ts';
-import { SMALL_BUTTON_SX } from './panelStyle.ts';
+import { BODY, BOX_TITLE, DASH, SMALL, SMALL_BUTTON_SX } from './panelStyle.ts';
 import { registerHref } from './registerHref.ts';
 import {
   FieldList,
@@ -24,10 +23,6 @@ import {
   SidePanel,
 } from './SidePanel.tsx';
 
-const DASH = '–';
-const SMALL = { fontSize: 12, lineHeight: '17px', fontWeight: 400, color: P.textSubdued } as const;
-const BODY = { fontSize: 14, lineHeight: '20px', fontWeight: 400 } as const;
-const BOX_TITLE = { fontSize: 16, lineHeight: '23px', fontWeight: 600 } as const;
 const NO_DETAIL: FleetDetail = { createdBy: DASH, responsible: DASH, description: DASH };
 
 /** "22 av 30 kjøretøy levert · 19 oppfyller alle kravene · 3 har avvik". */
@@ -45,6 +40,22 @@ const byModel = (vehicles: readonly RegisterRow[]) => {
     .map(([name, n]) => `${name} (${n})`)
     .join(' · ');
 };
+
+/** The contractual vehicles a contract fleet asks for: how many, and the row if the user's
+ *  list has it (a vehicle in an agreement the user is not part of has only a name). */
+const askedOf = (d: FleetDetail | undefined, contracts: readonly ContractRow[]) =>
+  (d?.contractVehicles ?? []).map(cv => {
+    const row = contracts.find(c => c.id === cv.id);
+    return { ...cv, row, name: row?.name ?? OTHER_CONTRACT_NAMES[cv.id] ?? cv.id };
+  });
+type Asked = ReturnType<typeof askedOf>[number];
+
+/** The one changed last, so "Sist endret" is true of the whole list. */
+const latestOf = (asked: readonly Asked[]) =>
+  asked.reduce<ContractRow | undefined>(
+    (last, a) => (a.row && (!last || a.row.changed > last.changed) ? a.row : last),
+    undefined
+  );
 
 export interface FleetDetailsProps {
   id: string;
@@ -74,8 +85,9 @@ export function FleetDetails({
 }: FleetDetailsProps) {
   const d = FLEET_DETAILS[fleet.id] ?? NO_DETAIL;
   const isContract = fleet.kind === 'Kontraktsflåte';
-  const linkTo = 'to' in fleet.link ? fleet.link.to : undefined;
-  const linked = linkTo ? fleets.find(f => f.name === linkTo) : undefined;
+  // By id: an operator often gives its fleet the contract fleet's name.
+  const linkId = 'id' in fleet.link ? fleet.link.id : undefined;
+  const linked = linkId ? fleets.find(f => f.id === linkId) : undefined;
   const fields = [
     ['Avtale', fleet.agreement?.name ?? `Ingen ${DASH} lokal flåte`],
     ['Avtale-ID', fleet.agreement?.number ?? DASH],
@@ -148,8 +160,8 @@ function OwnFleetSections({
 }: SectionsProps & { vehicles: readonly RegisterRow[] }) {
   const inFleet = vehicles.filter(v => v.fleetList.includes(fleet.name));
   const linkedDetail = linked && FLEET_DETAILS[linked.id];
-  const asked = linkedDetail?.contractVehicles?.[0];
-  const askedRow = asked && contracts.find(c => c.id === asked.id);
+  const asked = askedOf(linkedDetail, contracts);
+  const latest = latestOf(asked);
   return (
     <>
       {fleet.agreement ? (
@@ -160,15 +172,18 @@ function OwnFleetSections({
               <Typography sx={{ ...SMALL, fontWeight: 500 }}>
                 {linked.id} · opprettet av {linkedDetail?.createdBy ?? DASH}
               </Typography>
-              {askedRow && (
-                <>
-                  <Typography sx={BODY}>
-                    {asked.count} × {askedRow.name}: {askedRow.requirements}
-                  </Typography>
-                  <Typography sx={SMALL}>
-                    Kontraktskjøretøyet ble sist endret {norwegianDate(askedRow.changed)}
-                  </Typography>
-                </>
+              {/* Every one it asks for, not just the first (CVT:Fleet:2 asks for two). */}
+              {asked.map(a => (
+                <Typography key={a.id} sx={BODY}>
+                  {a.count} × {a.name}
+                  {a.row && `: ${a.row.requirements}`}
+                </Typography>
+              ))}
+              {latest && (
+                <Typography sx={SMALL}>
+                  {asked.length > 1 ? 'Kontraktskjøretøyene' : 'Kontraktskjøretøyet'} ble sist
+                  endret {norwegianDate(latest.changed)}
+                </Typography>
               )}
               <PanelLink to={registerHref('fleets', { id: linked.id })}>
                 Se kontraktsflåten
@@ -220,13 +235,10 @@ function OwnFleetSections({
 /** A contract fleet (02c, 02e): the contractual vehicles it asks for, the operator's fleet
  *  that delivers them, and how well they meet the requirements. */
 function ContractFleetSections({ fleet, d, linked, contracts }: SectionsProps) {
-  const asked = (d.contractVehicles ?? []).map(cv => {
-    const row = contracts.find(c => c.id === cv.id);
-    return { ...cv, row, name: row?.name ?? OTHER_CONTRACT_NAMES[cv.id] ?? cv.id };
-  });
+  const asked = askedOf(d, contracts);
   const total = asked.reduce((n, a) => n + a.count, 0);
   const one = asked.length === 1 ? asked[0] : undefined;
-  const changed = asked.find(a => a.row)?.row;
+  const changed = latestOf(asked);
   return (
     <>
       <PanelSection title="Kontraktskjøretøy">
@@ -248,6 +260,8 @@ function ContractFleetSections({ fleet, d, linked, contracts }: SectionsProps) {
           {changed && (
             <Typography sx={SMALL}>
               Sist endret {norwegianDate(changed.changed)} av {changed.changedBy}
+              {/* With several, which one: the date is that one's, not all of them. */}
+              {!one && ` (${changed.name})`}
             </Typography>
           )}
           {one?.row ? (

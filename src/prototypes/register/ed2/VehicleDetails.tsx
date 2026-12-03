@@ -4,16 +4,20 @@
  * (12c); "Åpne i full visning" is a real link; the other buttons do nothing yet.
  */
 import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material';
-import i18next from 'i18next';
-import { Link as RouterLink } from 'react-router-dom';
-import { transportModeLabelKey } from '../../../data/netex/transportMode.ts';
-import { norwegianDate, type RegisterFleet, type RegisterRow } from '../registerData.ts';
+import { modeText, norwegianDate, type RegisterFleet, type RegisterRow } from '../registerData.ts';
 import { P } from '../registerStyle.ts';
 import type { FleetMode, FleetStatus } from './fleetActions.ts';
 import { FleetBadge } from './FleetChips.tsx';
 import { FleetAction } from './FleetPicker.tsx';
-import { PANEL_LINK_SX, SMALL_BUTTON_SX, vehiclePath } from './panelStyle.ts';
-import { FieldList, PanelBox, PanelLines, PanelSection, SidePanel } from './SidePanel.tsx';
+import { BODY, BOX_TITLE, PANEL_LINK_SX, SMALL_BUTTON_SX, vehiclePath } from './panelStyle.ts';
+import {
+  FieldList,
+  PanelBox,
+  PanelLines,
+  PanelLink,
+  PanelSection,
+  SidePanel,
+} from './SidePanel.tsx';
 import { StatusLine } from './StatusLine.tsx';
 
 /** A week before an ISO date: when the prototype says the vehicle was registered. */
@@ -65,7 +69,7 @@ export function VehicleDetails({
   status,
   onChange,
 }: VehicleDetailsProps) {
-  const mode = i18next.t(transportModeLabelKey(v.transportMode));
+  const mode = modeText(v.transportMode);
   const fields: [string, string][] = [
     ['Driftsnr.', v.operationalNumber],
     ['Understellsnr.', v.chassisNumber],
@@ -96,9 +100,9 @@ export function VehicleDetails({
             // From the panel's left edge: under the button it would run off the screen.
             underButton={false}
           />
-          <ButtonBase component={RouterLink} to={vehiclePath(v.id)} sx={PANEL_LINK_SX}>
-            Åpne i full visning<span aria-hidden="true">&nbsp;→</span>
-          </ButtonBase>
+          <PanelLink strong to={vehiclePath(v.id)}>
+            Åpne i full visning
+          </PanelLink>
         </>
       }
     >
@@ -108,22 +112,18 @@ export function VehicleDetails({
 
       <PanelSection title="Modell">
         <PanelBox>
-          <Typography sx={{ fontSize: 16, lineHeight: '23px', fontWeight: 600 }}>
-            {v.model.name}
-          </Typography>
+          <Typography sx={BOX_TITLE}>{v.model.name}</Typography>
           <Typography sx={{ ...SMALL, fontWeight: 500, color: P.textSubdued }}>
             Modell-ID: {v.model.id}
           </Typography>
-          <Typography sx={{ fontSize: 14, lineHeight: '20px' }}>{v.model.summary}</Typography>
+          <Typography sx={BODY}>{v.model.summary}</Typography>
           <Typography sx={{ ...SMALL, color: P.textSubdued }}>
             Brukes av {modelCount} av dine kjøretøy
           </Typography>
           <Stack direction="row" sx={{ gap: '20px', flexWrap: 'wrap' }}>
             <ButtonBase sx={PANEL_LINK_SX}>Alle modellopplysninger</ButtonBase>
             <ButtonBase sx={PANEL_LINK_SX}>Endre modell</ButtonBase>
-            <ButtonBase sx={PANEL_LINK_SX}>
-              Setekart<span aria-hidden="true">&nbsp;→</span>
-            </ButtonBase>
+            <PanelLink strong>Setekart</PanelLink>
           </Stack>
         </PanelBox>
       </PanelSection>

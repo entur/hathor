@@ -18,6 +18,9 @@ export const vehiclesText = (rows: readonly RegisterRow[]) =>
 export const fleetsText = (fleets: readonly RegisterFleet[]) =>
   fleets.length === 1 ? fleets[0].name : `${fleets.length} flåter`;
 
+/** "1 kontraktsflåte", "3 kontraktsflåter". */
+export const contractFleetsText = (n: number) => `${n} kontraktsflåte${n === 1 ? '' : 'r'}`;
+
 /** A fleet's agreement number, or that it has none: "AVT-2025-114", "Lokal flåte". */
 export const agreementText = (f: RegisterFleet) =>
   f.contract ? f.contract.replace(/^Avtale /, '') : 'Lokal flåte';

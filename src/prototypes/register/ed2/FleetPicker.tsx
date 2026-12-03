@@ -16,12 +16,16 @@ import {
   vehiclesText,
   type FleetMode,
 } from './fleetActions.ts';
-import { CHECKBOX_SX, PANEL_LINK_SX, SMALL_BUTTON_SX, SMALL_FILLED_SX } from './panelStyle.ts';
+import {
+  CHECKBOX_SX,
+  PANEL_LINK_SX,
+  SMALL,
+  SMALL_BUTTON_SX,
+  SMALL_FILLED_SX,
+} from './panelStyle.ts';
 
 /** More fleets than this, and a field to find one (sketch 12 has one at any length). */
 const SEARCH_FROM = 7;
-
-const SMALL = { fontSize: 12, lineHeight: '17px', fontWeight: 400, color: P.textSubdued } as const;
 
 export interface FleetPickerProps {
   mode: FleetMode;

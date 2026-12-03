@@ -6,6 +6,7 @@ import LinkIcon from '@mui/icons-material/Link';
 import { CAN_HOVER, ring } from '../../../theme/createThemeFromConfig.ts';
 import type { ContractRow, FleetRow } from '../registerData.ts';
 import { P } from '../registerStyle.ts';
+import { contractFleetsText } from './fleetActions.ts';
 import { useRowOpen } from './rowOpen.ts';
 
 /**
@@ -195,7 +196,7 @@ export function RequirementsCell({ requirements }: { requirements: string }) {
 /** "Brukes i": how many contract fleets, in which agreements — or not in use. */
 export function UsedInCell({ usedIn }: { usedIn: ContractRow['usedIn'] }) {
   if (!usedIn) return <CentredText text="Ikke i bruk" />;
-  const fleets = `${usedIn.fleets} kontraktsflåte${usedIn.fleets === 1 ? '' : 'r'}`;
+  const fleets = contractFleetsText(usedIn.fleets);
   const others = usedIn.others ? ` + ${usedIn.others} du ikke er part i` : '';
-  return <TwoLines main={fleets} sub={`${usedIn.agreements}${others}`} />;
+  return <TwoLines main={fleets} sub={`${usedIn.agreements.join(', ')}${others}`} />;
 }

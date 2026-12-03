@@ -13,7 +13,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { Link as RouterLink } from 'react-router-dom';
 import { APP_HEADER_HEIGHT_PX } from '../../../components/Menu.tsx';
 import { P } from '../registerStyle.ts';
-import { PANEL_LINK_SX, PANEL_PX } from './panelStyle.ts';
+import { BODY, PANEL_LINK_SX, PANEL_PX, SMALL } from './panelStyle.ts';
 
 /** The sections' heading level: one under the panel's own (h1 in place of the list, else h2). */
 const SectionLevel = createContext<'h2' | 'h3'>('h3');
@@ -100,17 +100,11 @@ export function PanelLink({
   strong?: boolean;
   children: ReactNode;
 }) {
-  const arrow = <span aria-hidden="true">&nbsp;→</span>;
-  const sx = strong ? LINK_SX : { ...LINK_SX, fontWeight: 400 };
-  return to ? (
-    <ButtonBase component={RouterLink} to={to} sx={sx}>
+  const link = to ? { component: RouterLink, to } : {};
+  return (
+    <ButtonBase {...link} sx={strong ? LINK_SX : { ...LINK_SX, fontWeight: 400 }}>
       {children}
-      {arrow}
-    </ButtonBase>
-  ) : (
-    <ButtonBase sx={sx}>
-      {children}
-      {arrow}
+      <span aria-hidden="true">&nbsp;→</span>
     </ButtonBase>
   );
 }
@@ -120,11 +114,7 @@ export function PanelLines({ lines }: { lines: readonly string[] }) {
   return (
     <Stack component="ul" sx={{ gap: '12px', m: 0, p: 0, listStyle: 'none' }}>
       {lines.map(line => (
-        <Typography
-          component="li"
-          key={line}
-          sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 400 }}
-        >
+        <Typography component="li" key={line} sx={BODY}>
           {line}
         </Typography>
       ))}
@@ -239,20 +229,8 @@ export function SidePanel({
           >
             {title}
           </Typography>
-          {subtitle && (
-            <Typography
-              sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 400, color: P.textSubdued }}
-            >
-              {subtitle}
-            </Typography>
-          )}
-          {meta && (
-            <Typography
-              sx={{ fontSize: 12, lineHeight: '17px', fontWeight: 500, color: P.textSubdued }}
-            >
-              {meta}
-            </Typography>
-          )}
+          {subtitle && <Typography sx={{ ...BODY, color: P.textSubdued }}>{subtitle}</Typography>}
+          {meta && <Typography sx={{ ...SMALL, fontWeight: 500 }}>{meta}</Typography>}
         </Stack>
         {!fullWidth && (
           <IconButton

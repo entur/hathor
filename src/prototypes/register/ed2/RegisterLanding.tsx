@@ -148,8 +148,6 @@ const FILTER_KEYS: Record<View, readonly string[]> = {
   fleets: FLEETS.filters.map(f => f.key),
   contractual: CONTRACTS.filters.map(f => f.key),
 };
-/** A view's address: its own, with no row open and no filters. */
-const viewHref = (v: View) => registerHref(v);
 const PANEL_ID = 'register-details';
 /** Narrower than the panel plus this, and the panel takes the list's place (WCAG 1.4.10). */
 const MIN_LIST_PX = 600;
@@ -289,19 +287,24 @@ export function RegisterLanding({
       },
     });
   };
+  // The row whose panel was open last, and the segments: where focus goes when it closes.
+  const lastOpen = useRef<{ id: string; view: View } | null>(null);
+  const segments = useRef<HTMLDivElement>(null);
   // A new history entry per view, so Back returns to the view before. A new view closes the
   // panel: the open row belongs to the view it was opened in.
   const show = (next: View) => {
     setStatus(null);
+    // Focus stays on the view's link the user chose, not sent into the table below.
+    lastOpen.current = null;
     setParams(new URLSearchParams(registerHref(next)));
   };
   // The shown view's filters, read from the address and written back to it. Replaced, not
   // pushed: Back steps between views and panels, not through every filter click.
   const filterKeys = FILTER_KEYS[view];
-  const urlFilters = useMemo(
-    () => Object.fromEntries(filterKeys.map(k => [k, params.getAll(k)])),
-    [filterKeys, params]
-  );
+  // Keyed on the filters' own values, so opening a row (a new address) keeps the same object
+  // and the table does not filter its rows again.
+  const filterKey = JSON.stringify(Object.fromEntries(filterKeys.map(k => [k, params.getAll(k)])));
+  const urlFilters = useMemo(() => JSON.parse(filterKey) as Record<string, string[]>, [filterKey]);
   const setUrlFilters = useCallback(
     (next: Record<string, string[]>) =>
       setParams(
@@ -352,7 +355,7 @@ export function RegisterLanding({
     [openId, setOpenId]
   );
   // Every row has an id: one way to open a row for all three views.
-  const rowOpens = useMemo(
+  const tableOpen = useMemo(
     () => ({
       isOpen: (r: { id: string }) => r.id === openId,
       onOpen: (r: { id: string }) => setOpenId(r.id),
@@ -361,24 +364,28 @@ export function RegisterLanding({
   );
   // When the panel closes, by Close, Escape or Back, focus goes back to the row that opened it;
   // if the row is gone from view (another page, filtered away), to the chosen view's segment,
-  // so focus never falls to the page's start (WCAG 2.4.3).
-  const lastOpen = useRef<string | null>(null);
-  const segments = useRef<HTMLDivElement>(null);
+  // so focus never falls to the page's start (WCAG 2.4.3). A link from the panel to another
+  // view ("Se kjøretøyene i registertabellen") sends focus into that view's table instead:
+  // the list the user asked for, not the controls above it.
   useEffect(() => {
     if (openId) {
-      lastOpen.current = openId;
+      lastOpen.current = { id: openId, view };
       return;
     }
-    const id = lastOpen.current;
+    const last = lastOpen.current;
     lastOpen.current = null;
-    if (id)
+    if (last)
       requestAnimationFrame(() =>
         (
-          document.querySelector<HTMLElement>(openButtonSelector(id)) ??
-          segments.current?.querySelector<HTMLElement>('[aria-current="page"]')
+          (last.view === view
+            ? document.querySelector<HTMLElement>(openButtonSelector(last.id))
+            : // The table's first column header (not Velg alle, which a Space would tick).
+              document.querySelector<HTMLElement>(
+                '[role="grid"] [role="columnheader"]:not([data-field="__check__"])'
+              )) ?? segments.current?.querySelector<HTMLElement>('[aria-current="page"]')
         )?.focus()
       );
-  }, [openId]);
+  }, [openId, view]);
 
   // Side by side when there is room for both; otherwise the panel takes the list's place.
   const fullView = useMatch('/register/kjoretoy/:id');
@@ -442,6 +449,15 @@ export function RegisterLanding({
       },
     ];
   }, [panelOpen, sideBySide, pageSx]);
+
+  // What every view's table gets alike.
+  const tableProps = {
+    onWidth: setTableWidth,
+    open: tableOpen,
+    panelOpen: panelOpen && sideBySide,
+    filters: urlFilters,
+    onFiltersChange: setUrlFilters,
+  };
 
   // Importer kjøretøy in every view (the designer's call, though sketch 17 has none); Ny flåte
   // too, except in Flåter, where it is the main action. Buttons that do nothing yet.
@@ -507,7 +523,7 @@ export function RegisterLanding({
                       key={v}
                       value={v}
                       component="a"
-                      href={viewHref(v)}
+                      href={registerHref(v)}
                       aria-pressed={undefined}
                       // Every view a Tab stop, as links in a navigation are (the group would make
                       // them one stop with arrow keys, a toolbar's way).
@@ -542,11 +558,7 @@ export function RegisterLanding({
                 <RegisterTable
                   config={VEHICLES}
                   rows={vehicles}
-                  onWidth={setTableWidth}
-                  open={rowOpens}
-                  panelOpen={panelOpen && sideBySide}
-                  filters={urlFilters}
-                  onFiltersChange={setUrlFilters}
+                  {...tableProps}
                   selection={{
                     rowId: rowIdOf,
                     initial: selectedIds,
@@ -572,26 +584,10 @@ export function RegisterLanding({
                 />
               )}
               {view === 'fleets' && (
-                <RegisterTable
-                  config={FLEETS}
-                  rows={fleetRows}
-                  onWidth={setTableWidth}
-                  open={rowOpens}
-                  panelOpen={panelOpen && sideBySide}
-                  filters={urlFilters}
-                  onFiltersChange={setUrlFilters}
-                />
+                <RegisterTable config={FLEETS} rows={fleetRows} {...tableProps} />
               )}
               {view === 'contractual' && (
-                <RegisterTable
-                  config={CONTRACTS}
-                  rows={contracts}
-                  onWidth={setTableWidth}
-                  open={rowOpens}
-                  panelOpen={panelOpen && sideBySide}
-                  filters={urlFilters}
-                  onFiltersChange={setUrlFilters}
-                />
+                <RegisterTable config={CONTRACTS} rows={contracts} {...tableProps} />
               )}
             </Stack>
           </CollectionShell>

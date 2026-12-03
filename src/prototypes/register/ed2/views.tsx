@@ -3,7 +3,6 @@
  * 01c), Flåter (sketch 02) and Kontraktskjøretøy (sketch 17). Module level, so each config —
  * columns, filters, widths — is built once and stays stable.
  */
-import i18next from 'i18next';
 import {
   CentredText,
   KindBadge,
@@ -14,7 +13,7 @@ import {
   UsedInCell,
 } from './cells.tsx';
 import { createEntityCollection, type FieldEntry } from '../../../components/collection/index.ts';
-import { transportModeLabelKey, type TransportMode } from '../../../data/netex/transportMode.ts';
+import type { TransportMode } from '../../../data/netex/transportMode.ts';
 import { FleetChips } from './FleetChips.tsx';
 import type { RegisterViewConfig } from './RegisterTable.tsx';
 import {
@@ -23,6 +22,7 @@ import {
   FLEET_KINDS,
   FLEET_ROWS,
   fleetFields,
+  modeText,
   registerFields,
   VEHICLE_FILTER_OPTIONS,
   type ContractField,
@@ -34,8 +34,10 @@ import {
   type RegisterRow,
 } from '../registerData.ts';
 
-const modeText = (mode: TransportMode) => i18next.t(transportModeLabelKey(mode));
 const uniq = (values: readonly string[]) => [...new Set(values)];
+/** A contractual vehicle's agreement numbers, or "Ikke i bruk". */
+const usedInAgreements = (r: ContractRow) =>
+  r.usedIn ? [...r.usedIn.agreements] : ['Ikke i bruk'];
 
 /** The transport mode as text only, as the sketches (the product draws an icon beside it). */
 const modeEntry = <K extends string, R extends { transportMode: TransportMode }>(
@@ -356,8 +358,9 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
     {
       key: 'usedIn',
       label: 'Brukes i avtale',
-      options: uniq(CONTRACT_ROWS.map(r => r.usedInText)),
-      values: r => [r.usedInText],
+      // One choice per agreement: a contractual vehicle in two agreements is found under each.
+      options: uniq(CONTRACT_ROWS.flatMap(usedInAgreements)),
+      values: usedInAgreements,
     },
   ],
   rowTitle: r => r.name,
