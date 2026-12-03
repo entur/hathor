@@ -459,9 +459,11 @@ export function RegisterLanding({
     onFiltersChange: setUrlFilters,
   };
 
-  // Importer kjøretøy in every view (the designer's call, though sketch 17 has none); Ny flåte
-  // too, except in Flåter, where it is the main action. Buttons that do nothing yet.
-  const secondary = ['Importer kjøretøy', 'Ny flåte'].filter(a => a !== page.primary);
+  // Importer fil in every view (the designer's call, though sketch 17 has none): named by its
+  // source, not its content, since a file may hold vehicles, fleets or contractual vehicles and
+  // what an import accepts is not decided yet. Ny flåte too, except in Flåter, where it is the
+  // main action. Buttons that do nothing yet.
+  const secondary = ['Importer fil', 'Ny flåte'].filter(a => a !== page.primary);
   const actions = (
     <Stack
       direction="row"
