@@ -17,8 +17,8 @@ const meta: Meta<typeof RegisterLanding> = {
           'The v7 register landing page (#430): one page, three views with their own URL — ' +
           'Kjøretøy (sketch 01 / 01c), Flåter (02, `?view=fleets`) and Kontraktskjøretøy ' +
           "(17, `?view=contractual`). The sketch's look and toolbar (search, filter chips, Velg " +
-          "kolonner) over hathor's grid and pager, the sketch's column widths, the page as wide " +
-          'as its table and centred on the screen. On one page the footnote closes the card, as ' +
+          "kolonner) over hathor's grid and pager, the sketch's column proportions, every view " +
+          '1344 px wide and centred on the screen. On one page the footnote closes the card, as ' +
           'the sketch; across pages it goes under the pager. Still different: the pager is the ' +
           "product's and sits under the card, the column panel opens below its " +
           'button, no drag-to-reorder, and Arial instead of the licensed Nationale. Not in ' +
@@ -57,6 +57,37 @@ export const VehicleDetails: Story = {
  *  panel takes the list's place, with a way back (WCAG 1.4.10). */
 export const VehicleDetailsWithSideNav: Story = {
   parameters: { search: '?id=NMR:Vehicle:5132' },
+};
+
+/**
+ * Flåter with a fleet's details open (sketch 02b): an operator's fleet, linked to the contract
+ * fleet on the other side of its agreement. "Se kontraktsflåten" opens that one's panel; "Se
+ * kjøretøyene i registertabellen" opens Kjøretøy filtered on the fleet.
+ */
+export const FleetDetails: Story = {
+  parameters: { sideNav: false, search: '?view=fleets&id=NMR:Fleet:1' },
+};
+
+/** A contract fleet's details (sketch 02c): the contractual vehicles it asks for, the
+ *  operator's fleet that delivers them and how well they meet the requirements. */
+export const ContractFleetDetails: Story = {
+  parameters: { sideNav: false, search: '?view=fleets&id=CVT:Fleet:1' },
+};
+
+/** A local fleet with no agreement (sketch 02d): why it links to nothing, and how it could. */
+export const LocalFleetDetails: Story = {
+  parameters: { sideNav: false, search: '?view=fleets&id=NMR:Fleet:3' },
+};
+
+/** A contract fleet no operator has made a fleet for yet (sketch 02e). */
+export const ContractFleetWithoutFleet: Story = {
+  parameters: { sideNav: false, search: '?view=fleets&id=CVT:Fleet:2' },
+};
+
+/** Kontraktskjøretøy with a contractual vehicle's details open (sketch 17b): every
+ *  requirement, the contract fleets that use it, and its history. */
+export const ContractualVehicleDetails: Story = {
+  parameters: { sideNav: false, search: '?view=contractual&id=CVT:VehicleType:1' },
 };
 
 /** Three vehicles ticked, as sketch 12: two in no fleet, one in Reserve Agder. */

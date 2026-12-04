@@ -4,6 +4,7 @@
  * happens, Cancel and a button that says what it does. Nothing is chosen and the button
  * pressed: an error that says how to fix it, the button never greyed out (GOV.UK, Aksel).
  */
+import AddIcon from '@mui/icons-material/Add';
 import { useId, useMemo, useState, type ElementType } from 'react';
 import { Box, Button, ButtonBase, Checkbox, Stack, TextField, Typography } from '@mui/material';
 import { OWN_FLEETS, type RegisterFleet, type RegisterRow } from '../registerData.ts';
@@ -16,12 +17,16 @@ import {
   vehiclesText,
   type FleetMode,
 } from './fleetActions.ts';
-import { CHECKBOX_SX, PANEL_LINK_SX, SMALL_BUTTON_SX, SMALL_FILLED_SX } from './panelStyle.ts';
+import {
+  CHECKBOX_SX,
+  PANEL_LINK_SX,
+  SMALL,
+  SMALL_BUTTON_SX,
+  SMALL_FILLED_SX,
+} from './panelStyle.ts';
 
 /** More fleets than this, and a field to find one (sketch 12 has one at any length). */
 const SEARCH_FROM = 7;
-
-const SMALL = { fontSize: 12, lineHeight: '17px', fontWeight: 400, color: P.textSubdued } as const;
 
 export interface FleetPickerProps {
   mode: FleetMode;
@@ -255,6 +260,7 @@ export function FleetAction({
   return (
     <ActionPanel
       label={mode === 'add' ? 'Legg i flåte' : 'Fjern fra flåte'}
+      icon={mode === 'add' ? <AddIcon aria-hidden /> : undefined}
       title={mode === 'add' ? `Legg ${who} i flåte` : `Fjern ${who} fra flåte`}
       headingAs={headingAs}
       underButton={underButton}

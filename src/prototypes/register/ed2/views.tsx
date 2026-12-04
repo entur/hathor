@@ -3,7 +3,6 @@
  * 01c), Flåter (sketch 02) and Kontraktskjøretøy (sketch 17). Module level, so each config —
  * columns, filters, widths — is built once and stays stable.
  */
-import i18next from 'i18next';
 import {
   CentredText,
   KindBadge,
@@ -14,7 +13,7 @@ import {
   UsedInCell,
 } from './cells.tsx';
 import { createEntityCollection, type FieldEntry } from '../../../components/collection/index.ts';
-import { transportModeLabelKey, type TransportMode } from '../../../data/netex/transportMode.ts';
+import type { TransportMode } from '../../../data/netex/transportMode.ts';
 import { FleetChips } from './FleetChips.tsx';
 import type { RegisterViewConfig } from './RegisterTable.tsx';
 import {
@@ -23,8 +22,10 @@ import {
   FLEET_KINDS,
   FLEET_ROWS,
   fleetFields,
+  modeText,
   registerFields,
   VEHICLE_FILTER_OPTIONS,
+  contentText,
   type ContractField,
   type ContractRow,
   type FleetField,
@@ -34,8 +35,10 @@ import {
   type RegisterRow,
 } from '../registerData.ts';
 
-const modeText = (mode: TransportMode) => i18next.t(transportModeLabelKey(mode));
 const uniq = (values: readonly string[]) => [...new Set(values)];
+/** A contractual vehicle's agreement numbers, or "Ikke i bruk". */
+const usedInAgreements = (r: ContractRow) =>
+  r.usedIn ? [...r.usedIn.agreements] : ['Ikke i bruk'];
 
 /** The transport mode as text only, as the sketches (the product draws an icon beside it). */
 const modeEntry = <K extends string, R extends { transportMode: TransportMode }>(
@@ -204,7 +207,12 @@ const FLEET_COLUMNS = [
 export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
   Collection: createEntityCollection(fleetFields),
   columns: [
-    { field: 'name', label: 'Navn', render: r => <CentredText text={r.name} strong /> },
+    {
+      field: 'name',
+      label: 'Navn',
+      // Opens the details panel (sketch 02b).
+      render: r => <CentredText text={<OpenRowButton id={r.id} text={r.name} />} strong />,
+    },
     { field: 'kind', label: 'Type', render: r => <KindBadge kind={r.kind} /> },
     {
       field: 'agreementText',
@@ -226,8 +234,8 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
       field: 'content',
       label: 'Innhold',
       // A no-break space: the number stays with its unit when the column wraps.
-      render: r => `${r.content.count}\u00a0${r.content.of}`,
-      text: r => `${r.content.count} ${r.content.of}`,
+      render: r => contentText(r.content),
+      text: r => contentText(r.content),
     },
     { field: 'link', label: 'Koblet til', render: r => <LinkCell link={r.link} /> },
   ],
@@ -270,6 +278,13 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
     },
   ],
   rowTitle: r => r.name,
+  // Sketch 02b: with the panel open, Motpart and Koblet til step aside (the panel shows both);
+  // Avtale fills what is left.
+  panel: {
+    hides: ['link', 'counterpartyText'],
+    grows: 'agreementText',
+    widths: { name: 300, kind: 140, agreementText: 280, content: 170 },
+  },
   footnote:
     '«Koblet til» viser flåten på den andre siden av samme avtale. Hvor godt kravene er oppfylt, ser du når du åpner avtalen.',
 };
@@ -281,15 +296,19 @@ const CONTRACT_COLUMNS = [
   'transportMode',
   'requirements',
   'usedInText',
-  'createdBy',
+  'owner',
   'changed',
 ] as const;
 
 export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
   Collection: createEntityCollection(contractFields),
   columns: [
-    // The name alone: the id is a code (search still finds it).
-    { field: 'name', label: 'Navn', render: r => <CentredText text={r.name} strong /> },
+    // The name alone: the id is a code (search still finds it). Opens the panel (sketch 17b).
+    {
+      field: 'name',
+      label: 'Navn',
+      render: r => <CentredText text={<OpenRowButton id={r.id} text={r.name} />} strong />,
+    },
     modeEntry('transportMode'),
     {
       field: 'requirements',
@@ -297,7 +316,7 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
       render: r => <RequirementsCell requirements={r.requirements} />,
     },
     { field: 'usedInText', label: 'Brukes i', render: r => <UsedInCell usedIn={r.usedIn} /> },
-    { field: 'createdBy', label: 'Opprettet av' },
+    { field: 'owner', label: 'Eier' },
     {
       field: 'changed',
       label: 'Sist endret',
@@ -314,7 +333,7 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
     transportMode: 140,
     requirements: 220,
     usedInText: 170,
-    createdBy: 110,
+    owner: 110,
     changed: 110,
   },
   selectable: false,
@@ -332,19 +351,27 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
       values: r => [modeText(r.transportMode)],
     },
     {
-      key: 'createdBy',
-      label: 'Opprettet av',
-      options: uniq(CONTRACT_ROWS.map(r => r.createdBy)),
-      values: r => [r.createdBy],
+      key: 'owner',
+      label: 'Eier',
+      options: uniq(CONTRACT_ROWS.map(r => r.owner)),
+      values: r => [r.owner],
     },
     {
       key: 'usedIn',
       label: 'Brukes i avtale',
-      options: uniq(CONTRACT_ROWS.map(r => r.usedInText)),
-      values: r => [r.usedInText],
+      // One choice per agreement: a contractual vehicle in two agreements is found under each.
+      options: uniq(CONTRACT_ROWS.flatMap(usedInAgreements)),
+      values: usedInAgreements,
     },
   ],
   rowTitle: r => r.name,
+  // Sketch 17b: with the panel open, Hovedkrav and Eier step aside (the panel shows
+  // both); Sist endret fills what is left.
+  panel: {
+    hides: ['requirements', 'owner'],
+    grows: 'changed',
+    widths: { name: 300, transportMode: 140, usedInText: 220, changed: 234 },
+  },
   footnote:
     'Kontraktskjøretøy er kravsett som gjenbrukes på tvers av avtaler. Antall settes i hver kontraktsflåte.',
 };
