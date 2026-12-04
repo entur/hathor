@@ -13,6 +13,8 @@ const PANEL_PX = 360;
 
 export interface ActionPanelProps {
   label: string;
+  /** Before the label, as decoration (aria-hidden): Add on a button that adds. */
+  icon?: ReactNode;
   /** The panel's heading, which names it. */
   title: string;
   /** `h2` in the table's bar, `h3` inside the details panel. */
@@ -32,6 +34,7 @@ export interface ActionPanelProps {
  */
 export function ActionPanel({
   label,
+  icon,
   title,
   headingAs = 'h2',
   underButton = true,
@@ -87,6 +90,7 @@ export function ActionPanel({
           aria-controls={open ? panelId : undefined}
           onClick={() => setOpen(o => !o)}
           sx={open ? SMALL_FILLED_SX : SMALL_BUTTON_SX}
+          startIcon={icon}
         >
           {label}
         </Button>

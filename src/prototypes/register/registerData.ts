@@ -151,6 +151,10 @@ export type RegisterField = keyof typeof registerFields;
 export const FLEET_KINDS = ['Kontraktsflåte', 'Flåte'] as const;
 export type FleetKind = (typeof FLEET_KINDS)[number];
 
+/** "22 kjøretøy", "1 type", "2 typer": a fleet's Innhold. */
+export const contentText = ({ count, of }: FleetRow['content']) =>
+  of === 'kjøretøy' ? `${count}\u00a0kjøretøy` : `${count}\u00a0type${count === 1 ? '' : 'r'}`;
+
 /** A fleet in the Flåter view (sketch 02): its agreement, counterparty and the fleet on the
  *  other side of the same agreement. */
 export interface FleetRow {
@@ -159,7 +163,8 @@ export interface FleetRow {
   kind: FleetKind;
   agreement?: { name: string; number: string };
   counterparty?: string;
-  content: { count: number; of: 'kjøretøy' | 'kontraktskjøretøy' };
+  /** Vehicles in a fleet; contractual vehicle types (however many of each) in a contract fleet. */
+  content: { count: number; of: 'kjøretøy' | 'typer' };
   /** The fleet on the other side of the agreement, or why there is none. */
   link:
     { to: string; id: string; kind: FleetKind; owner: string } | { none: string; action?: string };
@@ -185,7 +190,7 @@ export const FLEET_ROWS: FleetRow[] = [
     kind: 'Kontraktsflåte',
     agreement: { name: 'Buss Kristiansand 2025–2035', number: 'AVT-2025-114' },
     counterparty: 'AKT',
-    content: { count: 30, of: 'kontraktskjøretøy' },
+    content: { count: 1, of: 'typer' },
     link: { to: 'Kristiansand bybuss', id: 'NMR:Fleet:1', kind: 'Flåte', owner: 'Vy Buss AS' },
   }),
   fleet({
@@ -203,7 +208,7 @@ export const FLEET_ROWS: FleetRow[] = [
     kind: 'Kontraktsflåte',
     agreement: { name: 'Regionbuss Kristiansand 2025–2035', number: 'AVT-2025-115' },
     counterparty: 'AKT',
-    content: { count: 12, of: 'kontraktskjøretøy' },
+    content: { count: 2, of: 'typer' },
     link: { none: 'Ingen flåte fra motpart ennå', action: 'Opprett flåte for avtalen' },
   }),
   fleet({
@@ -233,8 +238,10 @@ export interface ContractRow {
   requirements: string;
   /** Where it is used: fleet count and agreement numbers, or not in use. */
   usedIn: { fleets: number; agreements: readonly string[]; others?: number } | null;
-  createdBy: string;
+  /** The organisation it belongs to. */
+  owner: string;
   changed: string;
+  /** Who changed it last: a user name, as Sobek stores it, not the organisation. */
   changedBy: string;
   /** Search text: the agreement numbers, or "Ikke i bruk". */
   usedInText: string;
@@ -248,7 +255,7 @@ const contract = (r: Omit<ContractRow, 'usedInText' | 'usedInSort'>): ContractRo
   usedInSort: r.usedIn ? String(r.usedIn.fleets).padStart(3, '0') : '000',
 });
 
-/** The three contractual vehicles of sketch 17. */
+/** The contractual vehicles of sketch 17, and the electric regional bus of sketch 02e. */
 export const CONTRACT_ROWS: ContractRow[] = [
   contract({
     id: 'CVT:VehicleType:1',
@@ -256,9 +263,9 @@ export const CONTRACT_ROWS: ContractRow[] = [
     transportMode: 'BUS',
     requirements: 'Lavgulv · minst 40 sitteplasser · minst 1 rullestolplass · Euro VI',
     usedIn: { fleets: 2, agreements: ['AVT-2025-114'], others: 1 },
-    createdBy: 'AKT',
+    owner: 'AKT',
     changed: '2026-11-14',
-    changedBy: 'AKT',
+    changedBy: 'kari.nordmann',
   }),
   contract({
     id: 'CVT:VehicleType:3',
@@ -266,9 +273,19 @@ export const CONTRACT_ROWS: ContractRow[] = [
     transportMode: 'BUS',
     requirements: 'Minst 45 sitteplasser · minst 20 ståplasser · Euro VI',
     usedIn: { fleets: 1, agreements: ['AVT-2025-115'] },
-    createdBy: 'AKT',
+    owner: 'AKT',
     changed: '2026-11-05',
-    changedBy: 'AKT',
+    changedBy: 'kari.nordmann',
+  }),
+  contract({
+    id: 'CVT:VehicleType:5',
+    name: 'Regionbuss klasse II – elektrisk',
+    transportMode: 'BUS',
+    requirements: 'Minst 45 sitteplasser · minst 20 ståplasser · nullutslipp',
+    usedIn: { fleets: 1, agreements: ['AVT-2025-115'] },
+    owner: 'AKT',
+    changed: '2026-10-28',
+    changedBy: 'kari.nordmann',
   }),
   contract({
     id: 'CVT:VehicleType:4',
@@ -276,9 +293,9 @@ export const CONTRACT_ROWS: ContractRow[] = [
     transportMode: 'BUS',
     requirements: 'Minst 8 sitteplasser · rullestolheis',
     usedIn: null,
-    createdBy: 'Vy Buss AS',
+    owner: 'Vy Buss AS',
     changed: '2026-11-02',
-    changedBy: 'Vy Buss AS',
+    changedBy: 'ola.nordmann',
   }),
 ];
 
@@ -298,7 +315,7 @@ export const contractFields = {
   transportMode: { kind: 'text', path: ['transportMode'] },
   requirements: { kind: 'text', path: ['requirements'] },
   usedInText: { kind: 'text', path: ['usedInSort'] },
-  createdBy: { kind: 'text', path: ['createdBy'] },
+  owner: { kind: 'text', path: ['owner'] },
   changed: { kind: 'date', path: ['changed'] },
 } satisfies Record<string, FieldSpec>;
 export type ContractField = keyof typeof contractFields;

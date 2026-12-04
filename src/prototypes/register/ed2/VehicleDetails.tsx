@@ -28,15 +28,24 @@ const weekBefore = (iso: string) =>
 
 const SMALL = { fontSize: 12, lineHeight: '17px' } as const;
 
+/** The prototype's user at each owner: history names who did it, as Sobek's `changedBy`. */
+const USER_AT: Record<string, string> = {
+  'Vy Buss AS': 'ola.nordmann',
+  'Tide Buss AS': 'per.hansen',
+  'Boreal Buss AS': 'anne.berg',
+};
+const userAt = (owner: string) => USER_AT[owner] ?? owner;
+
 /** Newest first: the fleets it was put in, then when it was registered (into its last fleet). */
 const historyOf = (v: RegisterRow): string[] => {
+  const by = userAt(v.owner);
   const registered = norwegianDate(weekBefore(v.changed));
   const changed = norwegianDate(v.changed);
   const last = v.fleets.at(-1);
-  if (!last) return [`${registered} – ${v.owner} registrerte kjøretøyet`];
+  if (!last) return [`${registered} – ${by} registrerte kjøretøyet`];
   return [
-    ...v.fleets.slice(0, -1).map(f => `${changed} – ${v.owner} la kjøretøyet i ${f.name}`),
-    `${registered} – ${v.owner} registrerte kjøretøyet og la det i ${last.name}`,
+    ...v.fleets.slice(0, -1).map(f => `${changed} – ${by} la kjøretøyet i ${f.name}`),
+    `${registered} – ${by} registrerte kjøretøyet og la det i ${last.name}`,
   ];
 };
 

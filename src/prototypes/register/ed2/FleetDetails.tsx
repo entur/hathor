@@ -4,10 +4,12 @@
  * links between records are real (another fleet's panel, a contractual vehicle's, the
  * vehicles filtered on this fleet); the buttons that edit or open a full view do nothing yet.
  */
+import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import { Button, Typography } from '@mui/material';
-import { FLEET_DETAILS, OTHER_CONTRACT_NAMES, type FleetDetail } from '../panelData.ts';
+import { FLEET_DETAILS, type FleetDetail } from '../panelData.ts';
 import {
+  contentText,
   norwegianDate,
   type ContractRow,
   type FleetRow,
@@ -24,7 +26,7 @@ import {
   SidePanel,
 } from './SidePanel.tsx';
 
-const NO_DETAIL: FleetDetail = { createdBy: DASH, responsible: DASH, description: DASH };
+const NO_DETAIL: FleetDetail = { owner: DASH, description: DASH };
 
 /** "22 av 30 kjøretøy levert · 19 oppfyller alle kravene · 3 har avvik". */
 const coverage = (delivered: number, required: number, deviations = 0) => {
@@ -43,11 +45,11 @@ const byModel = (vehicles: readonly RegisterRow[]) => {
 };
 
 /** The contractual vehicles a contract fleet asks for: how many, and the row if the user's
- *  list has it (a vehicle in an agreement the user is not part of has only a name). */
+ *  list has it (one that is not shows its id alone). */
 const askedOf = (d: FleetDetail | undefined, contracts: readonly ContractRow[]) =>
   (d?.contractVehicles ?? []).map(cv => {
     const row = contracts.find(c => c.id === cv.id);
-    return { ...cv, row, name: row?.name ?? OTHER_CONTRACT_NAMES[cv.id] ?? cv.id };
+    return { ...cv, row, name: row?.name ?? cv.id };
   });
 type Asked = ReturnType<typeof askedOf>[number];
 
@@ -89,12 +91,15 @@ export function FleetDetails({
   // By id: an operator often gives its fleet the contract fleet's name.
   const linkId = 'id' in fleet.link ? fleet.link.id : undefined;
   const linked = linkId ? fleets.find(f => f.id === linkId) : undefined;
+  // The owner first, then only the agreement's other side: the owner is always one of the two.
+  const counterpart = isContract
+    ? (['Leverandør', d.supplier ?? DASH] as const)
+    : (['Oppdragsgiver', d.client ?? DASH] as const);
   const fields = [
+    ['Eier', d.owner],
     ['Avtale', fleet.agreement?.name ?? `Ingen ${DASH} lokal flåte`],
     ['Avtale-ID', fleet.agreement?.number ?? DASH],
-    ['Oppdragsgiver', d.client ?? DASH],
-    ['Leverandør', d.supplier ?? DASH],
-    ['Ansvarlig', d.responsible],
+    ...(fleet.agreement ? [counterpart] : []),
     ['Beskrivelse', d.description],
   ] as const;
 
@@ -102,14 +107,19 @@ export function FleetDetails({
     <SidePanel
       id={id}
       title={fleet.name}
-      subtitle={`${fleet.kind}  ·  opprettet av ${d.createdBy}`}
+      subtitle={fleet.kind}
       meta={fleet.id}
       onClose={onClose}
       fullWidth={fullWidth}
       actions={
         <>
           {!isContract && (
-            <Button variant="outlined" size="small" sx={SMALL_BUTTON_SX}>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<AddIcon aria-hidden />}
+              sx={SMALL_BUTTON_SX}
+            >
               Legg til kjøretøy
             </Button>
           )}
@@ -129,7 +139,7 @@ export function FleetDetails({
         <FieldList fields={fields} />
       </PanelSection>
       {isContract ? (
-        <ContractFleetSections fleet={fleet} d={d} linked={linked} contracts={contracts} />
+        <ContractFleetSections d={d} linked={linked} contracts={contracts} />
       ) : (
         <OwnFleetSections
           fleet={fleet}
@@ -167,6 +177,7 @@ function OwnFleetSections({
   const inFleet = vehicles.filter(v => v.fleetList.includes(fleet.name));
   const linkedDetail = linked && FLEET_DETAILS[linked.id];
   const asked = askedOf(linkedDetail, contracts);
+  const required = asked.reduce((n, a) => n + a.count, 0);
   const latest = latestOf(asked);
   return (
     <>
@@ -175,9 +186,7 @@ function OwnFleetSections({
           {linked ? (
             <PanelBox>
               <Typography sx={BOX_TITLE}>{linked.name}</Typography>
-              <Typography sx={{ ...SMALL, fontWeight: 500 }}>
-                {linked.id} · opprettet av {linkedDetail?.createdBy ?? DASH}
-              </Typography>
+              <Typography sx={{ ...SMALL, fontWeight: 500 }}>{linked.id}</Typography>
               {/* Every one it asks for, not just the first (CVT:Fleet:2 asks for two). */}
               {asked.map(a => (
                 <Typography key={a.id} sx={BODY}>
@@ -217,9 +226,7 @@ function OwnFleetSections({
       )}
       {linked && (
         <PanelSection title="Kravdekning">
-          <Typography sx={BODY}>
-            {coverage(inFleet.length, linked.content.count, d.deviations)}
-          </Typography>
+          <Typography sx={BODY}>{coverage(inFleet.length, required, d.deviations)}</Typography>
           <PanelLink>Se hvilke kjøretøy som avviker i full visning</PanelLink>
         </PanelSection>
       )}
@@ -240,58 +247,37 @@ function OwnFleetSections({
 
 /** A contract fleet (02c, 02e): the contractual vehicles it asks for, the operator's fleet
  *  that delivers them, and how well they meet the requirements. */
-function ContractFleetSections({ fleet, d, linked, contracts }: SectionsProps) {
+function ContractFleetSections({ d, linked, contracts }: Omit<SectionsProps, 'fleet'>) {
   const asked = askedOf(d, contracts);
   const total = asked.reduce((n, a) => n + a.count, 0);
-  const one = asked.length === 1 ? asked[0] : undefined;
-  const changed = latestOf(asked);
   return (
     <>
+      {/* One box per type: its name and its requirements, not how many (that is in
+          Kravdekning below). */}
       <PanelSection title="Kontraktskjøretøy">
-        <PanelBox>
-          {one ? (
-            <>
-              <Typography sx={BOX_TITLE}>
-                {one.count} × {one.name}
-              </Typography>
-              <Typography sx={{ ...SMALL, fontWeight: 500 }}>{one.id}</Typography>
-              {one.row && <Typography sx={BODY}>{one.row.requirements}</Typography>}
-            </>
-          ) : (
-            <>
-              <Typography sx={BOX_TITLE}>{total} kontraktskjøretøy</Typography>
-              <PanelLines lines={asked.map(a => `${a.count} × ${a.name} · ${a.id}`)} />
-            </>
-          )}
-          {changed && (
-            <Typography sx={SMALL}>
-              Sist endret {norwegianDate(changed.changed)} av {changed.changedBy}
-              {/* With several, which one: the date is that one's, not all of them. */}
-              {!one && ` (${changed.name})`}
-            </Typography>
-          )}
-          {one?.row ? (
-            <PanelLink to={registerHref('contractual', { id: one.id })}>
-              Se kontraktskjøretøyet
-            </PanelLink>
-          ) : (
-            fleet.agreement && (
-              // Kontraktskjøretøy filtered on the agreement: the ones in the user's list.
-              <PanelLink
-                to={registerHref('contractual', { filters: { usedIn: fleet.agreement.number } })}
-              >
-                Se kontraktskjøretøyene
-              </PanelLink>
-            )
-          )}
-        </PanelBox>
+        {asked.map(a => (
+          <PanelBox key={a.id}>
+            <Typography sx={BOX_TITLE}>{a.name}</Typography>
+            <Typography sx={{ ...SMALL, fontWeight: 500 }}>{a.id}</Typography>
+            {a.row && (
+              <>
+                <Typography sx={BODY}>{a.row.requirements}</Typography>
+                <Typography sx={SMALL}>
+                  Sist endret {norwegianDate(a.row.changed)} av {a.row.changedBy}
+                </Typography>
+                <PanelLink to={registerHref('contractual', { id: a.id })}>
+                  Se kontraktskjøretøyet
+                </PanelLink>
+              </>
+            )}
+          </PanelBox>
+        ))}
       </PanelSection>
       <PanelSection title="Koblet til flåte">
         {linked ? (
           <>
             <Typography sx={BODY}>
-              {linked.name} · {FLEET_DETAILS[linked.id]?.createdBy ?? DASH} · {linked.content.count}{' '}
-              kjøretøy
+              {linked.name} · {contentText(linked.content)}
             </Typography>
             <PanelLink to={registerHref('fleets', { id: linked.id })}>Se flåten</PanelLink>
           </>

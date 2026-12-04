@@ -4,6 +4,7 @@
  * happens, Cancel and a button that says what it does. Nothing is chosen and the button
  * pressed: an error that says how to fix it, the button never greyed out (GOV.UK, Aksel).
  */
+import AddIcon from '@mui/icons-material/Add';
 import { useId, useMemo, useState, type ElementType } from 'react';
 import { Box, Button, ButtonBase, Checkbox, Stack, TextField, Typography } from '@mui/material';
 import { OWN_FLEETS, type RegisterFleet, type RegisterRow } from '../registerData.ts';
@@ -259,6 +260,7 @@ export function FleetAction({
   return (
     <ActionPanel
       label={mode === 'add' ? 'Legg i flåte' : 'Fjern fra flåte'}
+      icon={mode === 'add' ? <AddIcon aria-hidden /> : undefined}
       title={mode === 'add' ? `Legg ${who} i flåte` : `Fjern ${who} fra flåte`}
       headingAs={headingAs}
       underButton={underButton}

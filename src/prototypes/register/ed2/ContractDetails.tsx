@@ -45,7 +45,8 @@ export function ContractDetails({
   // "Brukes i" is said once, in its own section, not again among the fields (sketch 17b has both).
   const fields = [
     ['Transportmodus', modeText(c.transportMode)],
-    ['Opprettet', d ? `${norwegianDate(d.created)} av ${c.createdBy}` : DASH],
+    ['Eier', c.owner],
+    ['Opprettet', d ? norwegianDate(d.created) : DASH],
     ['Sist endret', `${norwegianDate(c.changed)} av ${c.changedBy}`],
     ['Lengde (maks)', d?.maxLength ?? DASH],
     ['Beskrivelse', d?.description ?? DASH],
@@ -61,7 +62,7 @@ export function ContractDetails({
     <SidePanel
       id={id}
       title={c.name}
-      subtitle={`Kontraktskjøretøy  ·  opprettet av ${c.createdBy}`}
+      subtitle="Kontraktskjøretøy"
       meta={c.id}
       onClose={onClose}
       fullWidth={fullWidth}

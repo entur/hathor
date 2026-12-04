@@ -36,6 +36,8 @@ export function OpenRowButton({ id, text }: { id: string; text: string }) {
         font: 'inherit',
         fontWeight: 500,
         color: 'inherit',
+        // A button centres its text; a long name that wraps stays left, as the column does.
+        textAlign: 'left',
         borderRadius: '2px',
         '&.Mui-focusVisible': ring(P.text, 2),
         [CAN_HOVER]: { '&:hover': { textDecoration: 'underline' } },

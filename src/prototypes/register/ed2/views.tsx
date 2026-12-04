@@ -25,6 +25,7 @@ import {
   modeText,
   registerFields,
   VEHICLE_FILTER_OPTIONS,
+  contentText,
   type ContractField,
   type ContractRow,
   type FleetField,
@@ -233,8 +234,8 @@ export const FLEETS: RegisterViewConfig<FleetRow, FleetField> = {
       field: 'content',
       label: 'Innhold',
       // A no-break space: the number stays with its unit when the column wraps.
-      render: r => `${r.content.count}\u00a0${r.content.of}`,
-      text: r => `${r.content.count} ${r.content.of}`,
+      render: r => contentText(r.content),
+      text: r => contentText(r.content),
     },
     { field: 'link', label: 'Koblet til', render: r => <LinkCell link={r.link} /> },
   ],
@@ -295,7 +296,7 @@ const CONTRACT_COLUMNS = [
   'transportMode',
   'requirements',
   'usedInText',
-  'createdBy',
+  'owner',
   'changed',
 ] as const;
 
@@ -315,7 +316,7 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
       render: r => <RequirementsCell requirements={r.requirements} />,
     },
     { field: 'usedInText', label: 'Brukes i', render: r => <UsedInCell usedIn={r.usedIn} /> },
-    { field: 'createdBy', label: 'Opprettet av' },
+    { field: 'owner', label: 'Eier' },
     {
       field: 'changed',
       label: 'Sist endret',
@@ -332,7 +333,7 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
     transportMode: 140,
     requirements: 220,
     usedInText: 170,
-    createdBy: 110,
+    owner: 110,
     changed: 110,
   },
   selectable: false,
@@ -350,10 +351,10 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
       values: r => [modeText(r.transportMode)],
     },
     {
-      key: 'createdBy',
-      label: 'Opprettet av',
-      options: uniq(CONTRACT_ROWS.map(r => r.createdBy)),
-      values: r => [r.createdBy],
+      key: 'owner',
+      label: 'Eier',
+      options: uniq(CONTRACT_ROWS.map(r => r.owner)),
+      values: r => [r.owner],
     },
     {
       key: 'usedIn',
@@ -364,10 +365,10 @@ export const CONTRACTS: RegisterViewConfig<ContractRow, ContractField> = {
     },
   ],
   rowTitle: r => r.name,
-  // Sketch 17b: with the panel open, Hovedkrav and Opprettet av step aside (the panel shows
+  // Sketch 17b: with the panel open, Hovedkrav and Eier step aside (the panel shows
   // both); Sist endret fills what is left.
   panel: {
-    hides: ['requirements', 'createdBy'],
+    hides: ['requirements', 'owner'],
     grows: 'changed',
     widths: { name: 300, transportMode: 140, usedInText: 220, changed: 234 },
   },
