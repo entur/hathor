@@ -368,8 +368,11 @@ export function RegisterLanding({
   const openFleet = view === 'fleets' && openId ? fleetRows.find(f => f.id === openId) : undefined;
   const openContract =
     view === 'contractual' && openId ? contracts.find(c => c.id === openId) : undefined;
+  // The row last opened from the table: while it is the one shown, focus stays in the table.
+  const [openedFromTable, setOpenedFromTable] = useState<string | null>(null);
   const setOpenId = useCallback(
     (id: string | null) => {
+      setOpenedFromTable(id);
       // The open row again: no second, identical history entry for Back to step through.
       if (id === openId) return;
       // The panel's message was about the vehicle it showed.
@@ -377,10 +380,6 @@ export function RegisterLanding({
       setParams(prev => setParam(prev, ID_PARAM, id));
     },
     [openId, setParams]
-  );
-  const rowOpen = useMemo<RowOpen>(
-    () => ({ openId, panelId: PANEL_ID, open: setOpenId }),
-    [openId, setOpenId]
   );
   // Every row has an id: one way to open a row for all three views.
   const tableOpen = useMemo(
@@ -420,6 +419,33 @@ export function RegisterLanding({
   const wrap = useRef<HTMLDivElement>(null);
   const sideBySide = useMeasuredWidth(wrap, fitsSideBySide, Boolean(fullView));
   const panelOpen = Boolean(openVehicle || openFleet || openContract);
+  // Beside the table and opened from it: the table keeps focus. In the list's place, or opened
+  // by a link or a shared address, the panel takes it.
+  const panelTakesFocus = !sideBySide || openId !== openedFromTable;
+  const rowOpen = useMemo<RowOpen>(
+    () => ({ openId, panelId: PANEL_ID, open: setOpenId, panelTakesFocus }),
+    [openId, setOpenId, panelTakesFocus]
+  );
+  // What the panel shows, read out when focus stays in the table (WCAG 4.1.3).
+  const openLabel = openVehicle?.registrationNumber ?? openFleet?.name ?? openContract?.name;
+  // Opening the panel narrows the table, which then draws its rows anew (a frame or two later,
+  // once it has measured its room) and drops focus: put it back on the open row's cell, so the
+  // arrow keys go on from there. Only while focus is lost, for a few frames at most.
+  useEffect(() => {
+    if (!openId || panelTakesFocus) return;
+    let frame = 0;
+    let handle = 0;
+    const restore = () => {
+      if (document.activeElement === document.body)
+        document
+          .querySelector(openButtonSelector(openId))
+          ?.closest<HTMLElement>('[role="gridcell"]')
+          ?.focus();
+      if (++frame < 10) handle = requestAnimationFrame(restore);
+    };
+    handle = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(handle);
+  }, [openId, panelTakesFocus]);
 
   const counts: Record<View, number> = {
     vehicles: vehicles.length,
@@ -505,10 +531,23 @@ export function RegisterLanding({
       <Box role="status" sx={SR_ONLY}>
         {status?.text}
       </Box>
+      <Box role="status" sx={SR_ONLY}>
+        {openLabel && !panelTakesFocus ? `Detaljer for ${openLabel} vises.` : ''}
+      </Box>
       {/* Not stretched to the page's height: then the list would scroll inside itself. The
           page scrolls as a whole, and the panel stays in view while it does. */}
       <Box ref={wrap} sx={{ display: 'flex', alignItems: 'flex-start' }}>
-        <Box sx={listSx}>
+        <Box
+          sx={listSx}
+          // Escape in the table closes the panel beside it too: focus stays in the table now.
+          // The chips' and menus' own panels handle their Escape first (and are elsewhere).
+          onKeyDown={e => {
+            if (e.key === 'Escape' && panelOpen && sideBySide && !e.defaultPrevented) {
+              e.preventDefault();
+              setOpenId(null);
+            }
+          }}
+        >
           <CollectionShell
             titleKey={TITLE_KEY}
             subtitle={page.subtitle(count)}

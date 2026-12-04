@@ -4,8 +4,10 @@
  * traps focus, so it is not used here). An `<aside>` named by its heading: the complementary
  * landmark (WAI-ARIA APG, Landmark Regions).
  *
- * Focus: moves to the heading when the panel opens or shows another record (WCAG 2.4.3); Close
- * and Escape hand back to the page, which returns focus to the row that opened it.
+ * Focus: opened from the table beside it, focus stays on the row, so the arrow keys and Enter
+ * go on to the next one while the panel follows (master–detail); Tab reaches the panel. Opened
+ * any other way (a link, a shared address, the panel in the list's place), the heading takes
+ * focus (WCAG 2.4.3). Close and Escape hand back to the page, which returns focus to the row.
  */
 import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from 'react';
 import { Box, ButtonBase, IconButton, Stack, Typography } from '@mui/material';
@@ -13,6 +15,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { Link as RouterLink } from 'react-router-dom';
 import { APP_HEADER_HEIGHT_PX } from '../../../components/Menu.tsx';
 import { P } from '../registerStyle.ts';
+import { useRowOpen } from './rowOpen.ts';
 import { BODY, PANEL_LINK_SX, PANEL_PX, SMALL } from './panelStyle.ts';
 
 /** The sections' heading level: one under the panel's own (h1 in place of the list, else h2). */
@@ -156,7 +159,17 @@ export function SidePanel({
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   // A new record (or the first): the heading takes focus, so a screen reader starts there.
-  useEffect(() => heading.current?.focus(), [title]);
+  // Not when it was opened from the table beside it: focus stays on the row, the arrow keys
+  // go on to the next, and the page says what the panel shows.
+  // Decided once per record: on the way to the next row the page may, for one render, not
+  // yet know it came from the table.
+  const takesFocus = useRowOpen()?.panelTakesFocus ?? true;
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    if (shown.current === title) return;
+    shown.current = title;
+    if (takesFocus) heading.current?.focus();
+  }, [title, takesFocus]);
 
   return (
     <Stack
