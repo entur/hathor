@@ -2050,21 +2050,21 @@
       ],
       "import": "import { CollectionShell, EntityDetailsShell, NewEntityFab, PageShell } from 'hathor';\nimport { MemoryRouter, Route, Routes } from 'react-router-dom';\nimport { Paper, Typography } from '@mui/material';"
     },
-    "prototypes-register-landing-v7-2nd-edition": {
-      "id": "prototypes-register-landing-v7-2nd-edition",
+    "prototypes-register-landing-v7-vehicles-fleets-and-contracts": {
+      "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts",
       "name": "RegisterLanding",
       "path": "./src/prototypes/register/ed2/RegisterLanding.stories.tsx",
       "jsDocTags": {},
-      "description": "The 2nd edition: the first build with the gaps the Figma review found closed.",
+      "description": "The register landing page with its three views.",
       "reactDocgen": {
-        "description": "The register landing page: title, actions, the Kjøretøy / Flåter / Kontraktskjøretøy\nswitch, search, filter chips and \"Velg kolonner\" over hathor's grid and pager. Only the\nKjøretøy view is built; the other two say so.\n\n@param {RegisterLandingProps} props rows and load state\n@returns {JSX.Element} the page",
+        "description": "The register landing page: title, the view's actions, the Kjøretøy / Flåter /\nKontraktskjøretøy switch, and the shown view.\n\n@param {RegisterLandingProps} props each view's rows, and the load state\n@returns {JSX.Element} the page",
         "methods": [],
         "displayName": "RegisterLanding",
         "definedInFile": "/home/runner/work/hathor/hathor/src/prototypes/register/ed2/RegisterLanding.tsx",
         "actualName": "RegisterLanding",
         "exportName": "RegisterLanding",
         "props": {
-          "rows": {
+          "vehicles": {
             "required": true,
             "tsType": {
               "name": "Array",
@@ -2074,6 +2074,32 @@
                 }
               ],
               "raw": "RegisterRow[]"
+            },
+            "description": ""
+          },
+          "fleets": {
+            "required": true,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "FleetRow"
+                }
+              ],
+              "raw": "FleetRow[]"
+            },
+            "description": ""
+          },
+          "contracts": {
+            "required": true,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "ContractRow"
+                }
+              ],
+              "raw": "ContractRow[]"
             },
             "description": ""
           },
@@ -2107,45 +2133,136 @@
               "value": "null",
               "computed": false
             }
+          },
+          "selectedIds": {
+            "required": false,
+            "tsType": {
+              "name": "Array",
+              "elements": [
+                {
+                  "name": "string"
+                }
+              ],
+              "raw": "string[]"
+            },
+            "description": "Kjøretøy rows ticked from the start, by id: a story's starting point (sketch 12)."
           }
         }
       },
       "stories": [
         {
-          "id": "prototypes-register-landing-v7-2nd-edition--default",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--default",
           "name": "Default",
-          "snippet": "const Default = () => <RegisterLanding rows={REGISTER_ROWS} />;",
-          "description": "The sketch: 40 vehicles in four models, with 0, 1 or 2 fleets each."
+          "snippet": "const Default = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
+          "description": "Kjøretøy (sketch 01): 40 vehicles in four models, with 0, 1 or 2 fleets each."
         },
         {
-          "id": "prototypes-register-landing-v7-2nd-edition--without-side-nav",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--fleets",
+          "name": "Fleets",
+          "snippet": "const Fleets = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
+          "description": "Flåter (sketch 02), opened at `?view=fleets`."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--contractual-vehicles",
+          "name": "Contractual Vehicles",
+          "snippet": "const ContractualVehicles = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
+          "description": "Kontraktskjøretøy (sketch 17), opened at `?view=contractual`."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--vehicle-details",
+          "name": "Vehicle Details",
+          "snippet": "const VehicleDetails = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
+          "description": "Kjøretøy with a vehicle's details open (sketch 10), at `?id=…`. Without the side navigation,\nas the sketch: the panel beside the table. Open another by its Reg.nr. or a click on its row;\nClose, Escape or Back closes it and focus returns to the row."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--vehicle-details-with-side-nav",
+          "name": "Vehicle Details With Side Nav",
+          "snippet": "const VehicleDetailsWithSideNav = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
+          "description": "The same with the side navigation: below about 1560 px there is no room for both, so the\n panel takes the list's place, with a way back (WCAG 1.4.10)."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--fleet-details",
+          "name": "Fleet Details",
+          "snippet": "const FleetDetails = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
+          "description": "Flåter with a fleet's details open (sketch 02b): an operator's fleet, linked to the contract\nfleet on the other side of its agreement. \"Se kontraktsflåten\" opens that one's panel; \"Se\nkjøretøyene i registertabellen\" opens Kjøretøy filtered on the fleet."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--contract-fleet-details",
+          "name": "Contract Fleet Details",
+          "snippet": "const ContractFleetDetails = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
+          "description": "A contract fleet's details (sketch 02c): the contractual vehicles it asks for, the\n operator's fleet that delivers them and how well they meet the requirements."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--local-fleet-details",
+          "name": "Local Fleet Details",
+          "snippet": "const LocalFleetDetails = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
+          "description": "A local fleet with no agreement (sketch 02d): why it links to nothing, and how it could."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--contract-fleet-without-fleet",
+          "name": "Contract Fleet Without Fleet",
+          "snippet": "const ContractFleetWithoutFleet = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
+          "description": "A contract fleet no operator has made a fleet for yet (sketch 02e)."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--contractual-vehicle-details",
+          "name": "Contractual Vehicle Details",
+          "snippet": "const ContractualVehicleDetails = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
+          "description": "Kontraktskjøretøy with a contractual vehicle's details open (sketch 17b): every\n requirement, the contract fleets that use it, and its history."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--selected-rows",
+          "name": "Selected Rows",
+          "snippet": "const SelectedRows = () => <RegisterLanding\n    vehicles={REGISTER_ROWS}\n    fleets={FLEET_ROWS}\n    contracts={CONTRACT_ROWS}\n    selectedIds={['NMR:Vehicle:5134', 'NMR:Vehicle:5137', 'NMR:Vehicle:5135']} />;",
+          "description": "Rows ticked (sketch 12): the bar over the table says how many and what can be done to them —\nLegg i flåte, Fjern fra flåte, Endre and Eksporter (the last two do nothing yet), Fjern valg."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--add-to-fleet",
+          "name": "Add To Fleet",
+          "snippet": "const AddToFleet = () => <RegisterLanding\n    vehicles={REGISTER_ROWS}\n    fleets={FLEET_ROWS}\n    contracts={CONTRACT_ROWS}\n    selectedIds={['NMR:Vehicle:5134', 'NMR:Vehicle:5137', 'NMR:Vehicle:5135']} />;",
+          "description": "\"Legg i flåte\" open (sketch 12): the own fleets as checkboxes, Reserve Agder ticked. The\n button says where they go; a vehicle already in a fleet stays as it is."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--remove-from-fleet",
+          "name": "Remove From Fleet",
+          "snippet": "const RemoveFromFleet = () => <RegisterLanding\n    vehicles={REGISTER_ROWS}\n    fleets={FLEET_ROWS}\n    contracts={CONTRACT_ROWS}\n    selectedIds={['NMR:Vehicle:5134', 'NMR:Vehicle:5137', 'NMR:Vehicle:5135']} />;",
+          "description": "\"Fjern fra flåte\" open (sketch 12b): only the fleets the ticked vehicles are in; with one,\n it is ticked already."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--removed-with-undo",
+          "name": "Removed With Undo",
+          "snippet": "const RemovedWithUndo = () => <RegisterLanding\n    vehicles={REGISTER_ROWS}\n    fleets={FLEET_ROWS}\n    contracts={CONTRACT_ROWS}\n    selectedIds={['NMR:Vehicle:5134', 'NMR:Vehicle:5137', 'NMR:Vehicle:5135']} />;",
+          "description": "Removed, with Undo (sketch 12c). Not the sketch's toast, which goes away by itself before a\nkeyboard or screen reader user reaches Undo (WCAG 2.2.1): the message stays in the bar until\nthe next change, and is read out (WCAG 4.1.3)."
+        },
+        {
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--without-side-nav",
           "name": "Without Side Nav",
-          "snippet": "const WithoutSideNav = () => <RegisterLanding rows={REGISTER_ROWS} />;",
+          "snippet": "const WithoutSideNav = () => <RegisterLanding vehicles={REGISTER_ROWS} fleets={FLEET_ROWS} contracts={CONTRACT_ROWS} />;",
           "description": "Without the side navigation: the sketch's full width."
         },
         {
-          "id": "prototypes-register-landing-v7-2nd-edition--empty",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--empty",
           "name": "Empty",
-          "snippet": "const Empty = () => <RegisterLanding rows={[]} />;",
-          "description": "No vehicles yet."
+          "snippet": "const Empty = () => <RegisterLanding vehicles={[]} fleets={[]} contracts={[]} />;",
+          "description": "Nothing in the register yet."
         },
         {
-          "id": "prototypes-register-landing-v7-2nd-edition--loading",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--loading",
           "name": "Loading",
-          "snippet": "const Loading = () => <RegisterLanding rows={[]} loading />;",
+          "snippet": "const Loading = () => <RegisterLanding vehicles={[]} fleets={[]} contracts={[]} loading />;",
           "description": "While the register loads."
         },
         {
-          "id": "prototypes-register-landing-v7-2nd-edition--failed",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts--failed",
           "name": "Failed",
-          "snippet": "const Failed = () => <RegisterLanding\n    rows={[]}\n    error=\"Vi får ikke hentet registeret akkurat nå. Prøv igjen om litt.\" />;",
+          "snippet": "const Failed = () => <RegisterLanding\n    vehicles={[]}\n    fleets={[]}\n    contracts={[]}\n    error=\"Vi får ikke hentet registeret akkurat nå. Prøv igjen om litt.\" />;",
           "description": "The register could not be read."
         }
       ],
-      "import": "import { RegisterLanding } from 'hathor';\nimport { REGISTER_ROWS } from '../registerData.ts';"
+      "import": "import { RegisterLanding } from 'hathor';\nimport { REGISTER_ROWS, FLEET_ROWS, CONTRACT_ROWS } from '../registerData.ts';"
     },
-    "prototypes-register-landing-v7-2nd-edition-comps-columnpicker": {
-      "id": "prototypes-register-landing-v7-2nd-edition-comps-columnpicker",
+    "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-columnpicker": {
+      "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-columnpicker",
       "name": "ColumnPicker",
       "path": "./src/prototypes/register/ed2/comps/ColumnPicker.stories.tsx",
       "jsDocTags": {},
@@ -2218,7 +2335,7 @@
       },
       "stories": [
         {
-          "id": "prototypes-register-landing-v7-2nd-edition-comps-columnpicker--default",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-columnpicker--default",
           "name": "Default",
           "snippet": "const Default = (args: ColumnPickerProps) => {\n    const [visible, setVisible] = useState<string[]>([...args.visible]);\n\n    return (\n        <Box\n            sx={{ display: 'flex', justifyContent: 'flex-end', width: 600, height: 560 }}>\n            <ColumnPicker\n                fixed={[\n                  { key: 'nmrId', label: 'NMR-ID' },\n                  { key: 'registrationNumber', label: 'Reg.nr.' },\n                ]}\n                groups={[\n                  {\n                    label: 'Kjøretøy',\n                    columns: [\n                      { key: 'operationalNumber', label: 'Driftsnr.' },\n                      { key: 'owner', label: 'Eier' },\n                      { key: 'fleetList', label: 'Flåter' },\n                      { key: 'changed', label: 'Sist endret' },\n                      { key: 'chassisNumber', label: 'Understellsnr.' },\n                    ],\n                  },\n                  {\n                    label: 'Modell',\n                    columns: [\n                      { key: 'model', label: 'Modell' },\n                      { key: 'modelId', label: 'Modell-ID' },\n                    ],\n                  },\n                ]}\n                defaults={['operationalNumber', 'owner', 'fleetList', 'changed', 'model', 'modelId']}\n                visible={visible}\n                onChange={setVisible} />\n        </Box>\n    );\n};",
           "description": "Closed: click \"Velg kolonner\" to open the panel."
@@ -2226,8 +2343,8 @@
       ],
       "import": "import { Box } from '@mui/material';\nimport { ColumnPicker } from 'hathor';"
     },
-    "prototypes-register-landing-v7-2nd-edition-comps-filterchip": {
-      "id": "prototypes-register-landing-v7-2nd-edition-comps-filterchip",
+    "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-filterchip": {
+      "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-filterchip",
       "name": "FilterChip",
       "path": "./src/prototypes/register/ed2/comps/FilterChip.stories.tsx",
       "jsDocTags": {},
@@ -2293,19 +2410,19 @@
       },
       "stories": [
         {
-          "id": "prototypes-register-landing-v7-2nd-edition-comps-filterchip--empty",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-filterchip--empty",
           "name": "Empty",
           "snippet": "const Empty = (args: FilterChipProps) => {\n    const [selected, setSelected] = useState<string[]>([...args.selected]);\n\n    return (\n        <FilterChip\n            label=\"Modell\"\n            options={['Volvo 8900 LE', 'Solaris Urbino 12 electric', \"MAN Lion's City 12 E\"]}\n            selected={selected}\n            onChange={setSelected} />\n    );\n};",
           "description": "Nothing picked."
         },
         {
-          "id": "prototypes-register-landing-v7-2nd-edition-comps-filterchip--two-picked",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-filterchip--two-picked",
           "name": "Two Picked",
           "snippet": "const TwoPicked = (args: FilterChipProps) => {\n    const [selected, setSelected] = useState<string[]>([...args.selected]);\n\n    return (\n        <FilterChip\n            label=\"Modell\"\n            options={['Volvo 8900 LE', 'Solaris Urbino 12 electric', \"MAN Lion's City 12 E\"]}\n            selected={selected}\n            onChange={setSelected} />\n    );\n};",
           "description": "Two picked: the chip turns weak primary and counts them."
         },
         {
-          "id": "prototypes-register-landing-v7-2nd-edition-comps-filterchip--more-filters",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-filterchip--more-filters",
           "name": "More Filters",
           "snippet": "const MoreFilters = (args: FilterChipProps) => {\n    const [selected, setSelected] = useState<string[]>([...args.selected]);\n\n    return (\n        <FilterChip\n            label=\"Flere filtre\"\n            options={['Uten flåte']}\n            selected={selected}\n            onChange={setSelected} />\n    );\n};",
           "description": "\"Flere filtre\": the last chip, with the filters the sketch keeps folded."
@@ -2313,8 +2430,8 @@
       ],
       "import": "import { FilterChip } from 'hathor';"
     },
-    "prototypes-register-landing-v7-2nd-edition-comps-fleetchips": {
-      "id": "prototypes-register-landing-v7-2nd-edition-comps-fleetchips",
+    "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-fleetchips": {
+      "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-fleetchips",
       "name": "FleetChips",
       "path": "./src/prototypes/register/ed2/comps/FleetChips.stories.tsx",
       "jsDocTags": {},
@@ -2351,27 +2468,27 @@
       },
       "stories": [
         {
-          "id": "prototypes-register-landing-v7-2nd-edition-comps-fleetchips--one-fleet",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-fleetchips--one-fleet",
           "name": "One Fleet",
           "snippet": "const OneFleet = () => <FleetChips registrationNumber=\"EB 12341\" fleets={[KRS]} />;",
           "description": "In one fleet: one badge.",
           "warning": "Incomplete snippet: `KRS` could not be resolved statically."
         },
         {
-          "id": "prototypes-register-landing-v7-2nd-edition-comps-fleetchips--two-fleets",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-fleetchips--two-fleets",
           "name": "Two Fleets",
           "snippet": "const TwoFleets = () => <FleetChips registrationNumber=\"EB 12347\" fleets={[KRS, RESERVE]} />;",
           "description": "In two fleets: a badge and \"+1\". Hover or tab to \"+1\" to open the box.",
           "warning": "Incomplete snippet: `KRS`, `RESERVE` could not be resolved statically."
         },
         {
-          "id": "prototypes-register-landing-v7-2nd-edition-comps-fleetchips--no-fleet",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-fleetchips--no-fleet",
           "name": "No Fleet",
           "snippet": "const NoFleet = () => <FleetChips registrationNumber=\"EL 10490\" fleets={[]} />;",
           "description": "In no fleet."
         },
         {
-          "id": "prototypes-register-landing-v7-2nd-edition-comps-fleetchips--badge",
+          "id": "prototypes-register-landing-v7-vehicles-fleets-and-contracts-comps-fleetchips--badge",
           "name": "Badge",
           "snippet": "const Badge = () => (\n  <Stack sx={{ gap: 1 }}>\n    <FleetBadge name=\"Kristiansand bybuss\" />\n    <Box sx={{ width: 90, display: 'flex' }}>\n      <FleetBadge name=\"Kristiansand bybuss\" />\n    </Box>\n  </Stack>\n);",
           "description": "The badge alone, full and in a narrow cell (ellipsis)."
@@ -2382,6 +2499,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 2925
+    "durationMs": 3116
   }
 }
