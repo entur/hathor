@@ -532,6 +532,13 @@ export function RegisterTable<R, K extends string>({
       </Stack>
       <Box
         sx={{
+          // Content-high, but never higher than what is left of the page: a long list scrolls
+          // its rows between the toolbar and the pager, which stays at the bottom, and a short
+          // one ends at its last row.
+          display: 'flex',
+          flexDirection: 'column',
+          flex: '0 1 auto',
+          minHeight: 0,
           '& [data-testid="collection-rows"]': { minHeight: rowsMinPx },
           '& .MuiDataGrid-root .MuiDataGrid-cell': {
             fontWeight: config.cellWeight,

@@ -73,6 +73,9 @@ const modelsOf = (memberIds: readonly string[], vehicles: readonly VehicleRegist
  *
  * @returns {JSX.Element} the page
  */
+// A column the shell fills, so the table inside gets the frame's height and scrolls its rows.
+const FILL_SX = { display: 'flex', flexDirection: 'column', '& > div': { flex: 1, minHeight: 0 } };
+
 export default function RegisterPage() {
   const { t } = useTranslation();
   const { allData, loading, error, refetch: refetchVehicles } = useVehicles();
@@ -242,10 +245,11 @@ export default function RegisterPage() {
 
   // With the panel beside it the page fills the room left, from the left edge.
   const listSx = useMemo(() => {
-    if (!panelOpen) return PAGE_FRAME_SX;
+    if (!panelOpen) return [...PAGE_FRAME_SX, FILL_SX];
     if (!sideBySide) return { display: 'none' };
     return [
       PAGE_SX,
+      FILL_SX,
       {
         flex: 1,
         minWidth: 0,
@@ -290,14 +294,9 @@ export default function RegisterPage() {
       <Box role="status" sx={SR_ONLY}>
         {openLabel && !panelTakesFocus ? t('register.vehicles.details', { name: openLabel }) : ''}
       </Box>
-      {/* Not stretched to the page's height: then the list would scroll inside itself. The page
-          scrolls as a whole, and the panel (fixed to the screen) stays in view while it does.
-          PageShell is a fixed-height frame that clips what overflows it, so the scrolling is
-          done here: without it a long list was cut off and its pager never reached. */}
-      <Box
-        ref={wrap}
-        sx={{ display: 'flex', alignItems: 'flex-start', flex: 1, minHeight: 0, overflowY: 'auto' }}
-      >
+      {/* Stretched to the frame's height, as the other collection pages: the toolbar and pager
+          stay put and only the rows scroll, so the page has one scrollbar, not two. */}
+      <Box ref={wrap} sx={{ display: 'flex', flex: 1, minHeight: 0 }}>
         <Box
           sx={listSx}
           // Escape in the table closes the panel beside it too: focus stays in the table now.
