@@ -18,6 +18,7 @@ import VehicleTypeDetailsPage from './data/vehicle-types/components/VehicleTypeD
 import VehicleCollectionPage from './data/vehicles/components/VehicleCollectionPage.tsx';
 import VehicleDetailsPage from './data/vehicles/components/VehicleDetailsPage.tsx';
 import DeckPlanCollectionPage from './data/deck-plans/components/DeckPlanCollectionPage.tsx';
+import VehicleRegisterPage from './data/vehicles/components/register/VehicleRegisterPage.tsx';
 import DeckPlanDetailsPage from './data/deck-plans/components/DeckPlanDetailsPage.tsx';
 import TransportModeSprite from './components/icons/TransportModeSprite.tsx';
 import MenuIconSprite from './components/icons/MenuIconSprite.tsx';
@@ -46,6 +47,8 @@ export default function App() {
 
   const theme = useAppTheme(themePath, setThemePath);
   const isFeatureOn = useIsFeatureOn();
+  const register = (page: ReactNode) =>
+    isFeatureOn('Register') ? page : <Navigate to="/" replace />;
   const deckPlans = (page: ReactNode) =>
     isFeatureOn('DeckPlans') ? page : <Navigate to="/" replace />;
 
@@ -89,6 +92,7 @@ export default function App() {
                   />
                   <Route path="vehicles" element={<VehicleCollectionPage />} />
                   <Route path="vehicles/:id" element={<VehicleDetailsPage />} />
+                  <Route path="register" element={register(<VehicleRegisterPage />)} />
                   <Route path="deck-plans" element={deckPlans(<DeckPlanCollectionPage />)} />
                   <Route path="deck-plans/:id" element={deckPlans(<DeckPlanDetailsPage />)} />
                 </Route>

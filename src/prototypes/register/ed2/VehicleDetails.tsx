@@ -9,7 +9,7 @@ import { Button, ButtonBase, Stack, Typography } from '@mui/material';
 import { modeText, norwegianDate, type RegisterFleet, type RegisterRow } from '../registerData.ts';
 import { P } from '../../../components/register/registerStyle.ts';
 import type { FleetMode, FleetStatus } from './fleetActions.ts';
-import { FleetBadge } from './FleetChips.tsx';
+import { FleetBadge } from '../../../components/register/FleetBadge.tsx';
 import { FleetAction } from './FleetPicker.tsx';
 import {
   BODY,

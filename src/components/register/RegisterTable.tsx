@@ -6,6 +6,7 @@
  * collection sees them (the collection's own tools are off).
  */
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Box,
   Button,
@@ -24,18 +25,13 @@ import {
   type EntityCollection,
   type EntityCollectionProps,
   type FieldEntry,
-} from '../../../components/collection/index.ts';
-import { useCollectionLabels } from '../../../hooks/useCollectionLabels.ts';
-import { andList } from './fleetActions.ts';
-import {
-  ColumnPicker,
-  type PickerColumn,
-  type PickerGroup,
-} from '../../../components/register/ColumnPicker.tsx';
-import { FilterChip } from '../../../components/register/FilterChip.tsx';
-import { P } from '../../../components/register/registerStyle.ts';
-import { SMALL_BUTTON_SX } from '../../../components/register/panelStyle.ts';
-import { useMeasuredWidth } from '../../../components/register/useMeasuredWidth.ts';
+} from '../collection/index.ts';
+import { useCollectionLabels } from '../../hooks/useCollectionLabels.ts';
+import { ColumnPicker, type PickerColumn, type PickerGroup } from './ColumnPicker.tsx';
+import { FilterChip } from './FilterChip.tsx';
+import { P } from './registerStyle.ts';
+import { SMALL_BUTTON_SX } from './panelStyle.ts';
+import { useMeasuredWidth } from './useMeasuredWidth.ts';
 
 const asIs = (px: number) => px;
 
@@ -127,12 +123,13 @@ type NoHitsProps = NoRowsOverlayPropsOverrides;
  * (Klarspråk; Nielsen #9). The pager's status line says the same text to a screen reader.
  */
 function NoHits({ text, onClear }: NoHitsProps) {
+  const { t } = useTranslation();
   return (
     <Stack sx={{ height: '100%', alignItems: 'center', justifyContent: 'center', gap: 1.5, px: 2 }}>
       <Typography sx={{ fontSize: 14, color: P.text, textAlign: 'center' }}>{text}</Typography>
       {onClear && (
         <Button variant="outlined" size="small" sx={SMALL_BUTTON_SX} onClick={onClear}>
-          Nullstill søk og filtre
+          {t('register.table.reset')}
         </Button>
       )}
     </Stack>
@@ -179,6 +176,7 @@ export function RegisterTable<R, K extends string>({
   filters: givenFilters,
   onFiltersChange,
 }: RegisterTableProps<R, K>) {
+  const { t, i18n } = useTranslation();
   const labels = useCollectionLabels();
   const [search, setSearch] = useState('');
   const searchInput = useRef<HTMLInputElement>(null);
@@ -246,9 +244,13 @@ export function RegisterTable<R, K extends string>({
   const filterCount = Object.values(filters).reduce((n, picked) => n + picked.length, 0);
   const filtered = filterCount > 0;
   const noHits =
-    term || filtered
-      ? `Ingen ${config.noun} passer ${term ? `søket «${term}»` : 'filtrene'}${term && filtered ? ' og filtrene' : ''}.`
-      : null;
+    term && filtered
+      ? t('register.table.noHitsBoth', { noun: config.noun, term })
+      : term
+        ? t('register.table.noHitsSearch', { noun: config.noun, term })
+        : filtered
+          ? t('register.table.noHitsFilters', { noun: config.noun })
+          : null;
   // The button goes as the rows come back: focus goes to the search, where the reset began.
   const reset = useCallback(() => {
     setSearch('');
@@ -302,7 +304,10 @@ export function RegisterTable<R, K extends string>({
     .filter(c => panelHides.includes(c.field))
     .map(c => c.label ?? c.field);
   const hiddenNote = hiddenLabels.length
-    ? `${andList(hiddenLabels)} er skjult mens detaljene er åpne.`
+    ? t('register.table.hidden', {
+        count: hiddenLabels.length,
+        columns: new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(hiddenLabels),
+      })
     : null;
   // The card's last row: what is hidden while the panel is open, the view's footnote otherwise.
   const footnote = hiddenNote ?? config.footnote;
@@ -315,11 +320,11 @@ export function RegisterTable<R, K extends string>({
         // The collection's own grid is English for every page: a question for the shared
         // GridView, not fixed here.
         localeText: {
-          checkboxSelectionHeaderName: 'Velg',
-          checkboxSelectionSelectAllRows: 'Velg alle rader',
-          checkboxSelectionUnselectAllRows: 'Fjern valg av alle rader',
-          checkboxSelectionSelectRow: 'Velg rad',
-          checkboxSelectionUnselectRow: 'Fjern valg av rad',
+          checkboxSelectionHeaderName: t('register.table.select'),
+          checkboxSelectionSelectAllRows: t('register.table.selectAll'),
+          checkboxSelectionUnselectAllRows: t('register.table.unselectAll'),
+          checkboxSelectionSelectRow: t('register.table.selectRow'),
+          checkboxSelectionUnselectRow: t('register.table.unselectRow'),
         },
         columnHeaderHeight: HEADER_PX,
         rowHeight: config.rowHeight,
@@ -368,7 +373,7 @@ export function RegisterTable<R, K extends string>({
         },
       },
     }),
-    [config, widths, open, grows, minWidths]
+    [config, widths, open, grows, minWidths, t]
   );
   // The selection rides along with the grid's other props, so it survives a remount.
   const slots = useMemo<EntityCollectionProps<R, K>['slotProps']>(
@@ -495,7 +500,9 @@ export function RegisterTable<R, K extends string>({
             onClick={() => setFiltersShown(s => !s)}
             sx={{ ...SMALL_BUTTON_SX, mt: '8px' }}
           >
-            Filtre{filterCount ? ` (${filterCount})` : ''}
+            {filterCount
+              ? t('register.table.filtersCount', { count: filterCount })
+              : t('register.table.filters')}
           </Button>
         )}
         {(!phone || filtersShown) &&

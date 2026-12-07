@@ -63,6 +63,13 @@ const menuItems: MenuItem[] = [
   },
   { textKey: 'vehicles.title', path: '/vehicles', iconKey: 'vehicles', requiresOrg: true },
   {
+    textKey: 'register.vehicles.menu',
+    path: '/register',
+    iconKey: 'vehicles',
+    requiresOrg: true,
+    flag: 'Register',
+  },
+  {
     textKey: 'home.features.deckplans.headline',
     path: '/deck-plans',
     iconKey: 'deckPlans',

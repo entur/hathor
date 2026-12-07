@@ -32,7 +32,7 @@ import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import UploadIcon from '@mui/icons-material/Upload';
 import { useMatch, useSearchParams } from 'react-router-dom';
 import CollectionShell from '../../../pages/shell/CollectionShell.tsx';
-import { RegisterTable } from './RegisterTable.tsx';
+import { RegisterTable } from '../../../components/register/RegisterTable.tsx';
 import {
   openButtonSelector,
   RowOpenContext,
@@ -58,85 +58,18 @@ import { FleetDetails } from './FleetDetails.tsx';
 import { ID_PARAM, VIEW_PARAM, isView, registerHref, type View } from './registerHref.ts';
 import type { ContractRow, FleetRow, RegisterFleet, RegisterRow } from '../registerData.ts';
 import { P } from '../../../components/register/registerStyle.ts';
+import {
+  PAGE_FRAME_SX,
+  PAGE_SX,
+  fitsSideBySide,
+  setParam,
+} from '../../../components/register/pageStyle.ts';
 
 // CollectionShell translates its title by key; the prototype's key lives here, not in the
 // product's translation files.
 const TITLE_KEY = 'prototypes.register.title';
 i18next.addResource('nb', 'translation', TITLE_KEY, 'Registeret');
 i18next.addResource('en', 'translation', TITLE_KEY, 'Registeret');
-
-/**
- * The page's width in every view (the sketches' 1344 px card): the same frame whichever view
- * or columns are shown, so nothing moves sideways on a switch (Nielsen #4). The columns share
- * it in the sketch's proportions; more than fit, and the table scrolls inside its card.
- */
-const PAGE_PX = 1344;
-
-// The sketch's look over hathor's components, for this page only.
-const PAGE_SX = {
-  color: P.text,
-  // CollectionShell's column: 20 px from the title block to the segmented control.
-  '& > div': { gap: '20px' },
-  // The title row: the title and its subtitle first, the actions under them when the two do
-  // not fit side by side (a phone), instead of squeezing the title. CollectionShell's own row,
-  // reached from here so the shared shell is unchanged.
-  '& div:has(> div > h1)': { flexWrap: 'wrap', rowGap: '16px' },
-  '& div:has(> h1)': { flex: '1 1 260px' },
-  '& h1': { fontSize: 28, lineHeight: '41px', fontWeight: 600, color: P.text },
-  '& [data-testid="collection-subtitle"]': {
-    color: P.textSubdued,
-    fontSize: 14,
-    fontWeight: 400,
-    lineHeight: '20px',
-    mt: '4px',
-  },
-  '& .MuiButton-root': { px: '18px' },
-  // The sketch's secondary buttons are white on the tinted page, not see-through.
-  '& .MuiButton-outlined': { bgcolor: P.surface },
-  '& .MuiDataGrid-root': {
-    bgcolor: P.surface,
-    border: `1px solid ${P.borderLight}`,
-    borderRadius: `${P.controlRadius}px`,
-    color: P.text,
-    fontSize: 14,
-    '--DataGrid-rowBorderColor': P.border,
-    // The grid paints its header from this variable, so a plain background rule loses.
-    '--DataGrid-t-header-background-base': P.muted,
-  },
-  // The grid's own rule outranks a plain one: the sketch has no separators at all.
-  '& .MuiDataGrid-columnSeparator': { display: 'none !important' },
-  '& .MuiDataGrid-columnHeaderTitle': { color: P.textSubdued, fontWeight: 500 },
-  // Through the grid root: the grid's own padding rule outranks a plain one.
-  // Not the empty filler cell after the last column: padded, it made the row 24 px wider than
-  // its card, which then scrolled sideways.
-  '& .MuiDataGrid-root .MuiDataGrid-cell:not(.MuiDataGrid-cellEmpty), & .MuiDataGrid-root .MuiDataGrid-columnHeader':
-    { px: '12px' },
-  // The checkbox column (48 px) has no padding, its box centred, so the header's box lines up
-  // with the rows' and is not cut off at the right edge.
-  '& .MuiDataGrid-root .MuiDataGrid-columnHeaderCheckbox, & .MuiDataGrid-root .MuiDataGrid-cellCheckbox':
-    { px: 0, justifyContent: 'center' },
-  // The sketch's checkbox: a 20 px box, 2 px kant-sterk border, ticked in primær.
-  '& .MuiDataGrid-root .MuiCheckbox-root': {
-    color: P.borderStrong,
-    '&.Mui-checked, &.MuiCheckbox-indeterminate': { color: P.text },
-    '& svg': { fontSize: 20 },
-  },
-} as const;
-
-/** The page alone: PAGE_PX wide, centred on the whole screen, not just the room beside the
- *  side navigation. The left margin puts the page's middle at the screen's middle and is never
- *  below 0, so where the side navigation is in the way the page moves right just enough to
- *  clear it. A fixed margin (not auto) keeps it filling the room up to PAGE_PX on a narrower
- *  screen. */
-const PAGE_FRAME_SX = [
-  PAGE_SX,
-  {
-    flex: 1,
-    minWidth: 0,
-    maxWidth: PAGE_PX,
-    ml: `max(0px, calc((100vw - ${PAGE_PX}px) / 2 - var(--nav-rail-width, 0px) - var(--page-inline-pad, 0px)))`,
-  },
-];
 
 const SEGMENT_SX = {
   // Wraps on a narrow screen, so no view hides past the edge (WCAG 1.4.10).
@@ -173,16 +106,6 @@ const FILTER_KEYS: Record<View, readonly string[]> = {
   contractual: CONTRACTS.filters.map(f => f.key),
 };
 const PANEL_ID = 'register-details';
-/** Narrower than the panel plus this, and the panel takes the list's place (WCAG 1.4.10). */
-const MIN_LIST_PX = 600;
-/** Side by side when the room holds the panel and a usable list. */
-const fitsSideBySide = (px: number) => px >= PANEL_PX + MIN_LIST_PX;
-const setParam = (prev: URLSearchParams, key: string, value: string | null) => {
-  const p = new URLSearchParams(prev);
-  if (value === null) p.delete(key);
-  else p.set(key, value);
-  return p;
-};
 const rowIdOf = (r: RegisterRow) => r.id;
 
 /**
