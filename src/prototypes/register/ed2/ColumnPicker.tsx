@@ -13,6 +13,7 @@ import {
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import ViewColumnOutlinedIcon from '@mui/icons-material/ViewColumnOutlined';
 import { P } from '../registerStyle.ts';
+import { CHECKBOX_SX, POPUP_SX } from './panelStyle.ts';
 
 export interface PickerColumn {
   key: string;
@@ -47,9 +48,7 @@ const ROW_SX = {
   pl: 1,
   pr: '12px',
   '& .MuiFormControlLabel-label': { fontSize: 14, lineHeight: '20px' },
-  '& .MuiCheckbox-root': { p: 0, color: P.borderStrong },
-  '& .MuiCheckbox-root.Mui-checked': { color: P.text },
-  '& .MuiCheckbox-root svg': { fontSize: 20 },
+  '& .MuiCheckbox-root': CHECKBOX_SX,
 } as const;
 
 /**
@@ -139,13 +138,11 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
             sx: {
               width: 380,
               mt: 1,
-              color: P.text,
+              ...POPUP_SX,
               maxHeight,
               display: 'flex',
               flexDirection: 'column',
               borderRadius: '10px',
-              border: `1px solid ${P.borderLight}`,
-              boxShadow: '0 8px 24px rgba(15, 20, 31, 0.16)',
               '& .MuiDivider-root': { borderColor: P.borderLight },
             },
           },
@@ -179,8 +176,7 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
               key={c.key}
               sx={{
                 ...ROW_SX,
-                // Locked: ticked in primær, faded; the label subdued; a lock at the end.
-                '& .MuiCheckbox-root.Mui-disabled': { color: P.text, opacity: 0.45 },
+                // Locked: the label subdued; a lock at the end.
                 '& .MuiFormControlLabel-label.Mui-disabled': { color: P.textSubdued, flex: 1 },
               }}
               control={<Checkbox checked disabled />}

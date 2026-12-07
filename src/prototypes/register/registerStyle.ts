@@ -20,7 +20,9 @@ export const P = {
   borderLight: '#d9dae8', // farge/kant-lys: table card, segment track, panel border, dividers
   border: '#b3b4bd', // farge/kant: row lines, filter chips
   borderStrong: FIELD_BORDER, // farge/kant-sterk: checkboxes, field border
-  primaryWeak: HOVER_FILL, // farge/primær-svak: fleet chips
+  primaryWeak: HOVER_FILL, // farge/primær-svak: fleet chips, the Flåte badge
+  contractWeak: '#fff4db', // farge/advarsel-svak: the Kontraktsflåte badge (sketch 02)
+  success: '#1a8e60', // the status dot "Oppfyller kravene" (sketch 10)
   chipRadius: 16, // radius/brikke
   controlRadius: BUTTON_RADIUS_PX, // radius/kontroll
   controlRadiusSmall: BUTTON_RADIUS_SMALL_PX, // radius/kontroll-liten
