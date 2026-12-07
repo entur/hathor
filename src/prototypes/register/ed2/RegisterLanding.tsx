@@ -33,7 +33,11 @@ import UploadIcon from '@mui/icons-material/Upload';
 import { useMatch, useSearchParams } from 'react-router-dom';
 import CollectionShell from '../../../pages/shell/CollectionShell.tsx';
 import { RegisterTable } from './RegisterTable.tsx';
-import { openButtonSelector, RowOpenContext, type RowOpen } from './rowOpen.ts';
+import {
+  openButtonSelector,
+  RowOpenContext,
+  type RowOpen,
+} from '../../../components/register/rowOpen.ts';
 import {
   changeFleets,
   fleetCounts,
@@ -42,10 +46,10 @@ import {
   type FleetMode,
   type FleetStatus,
 } from './fleetActions.ts';
-import { PANEL_PX } from './panelStyle.ts';
+import { PANEL_PX } from '../../../components/register/panelStyle.ts';
 import { SR_ONLY } from '../../../utils/srOnly.ts';
 import { SelectionBar } from './SelectionBar.tsx';
-import { useMeasuredWidth } from './useMeasuredWidth.ts';
+import { useMeasuredWidth } from '../../../components/register/useMeasuredWidth.ts';
 import { VehicleDetails } from './VehicleDetails.tsx';
 import { VehicleFullView } from './VehicleFullView.tsx';
 import { CONTRACTS, FLEETS, VEHICLES } from './views.tsx';
@@ -53,7 +57,7 @@ import { ContractDetails } from './ContractDetails.tsx';
 import { FleetDetails } from './FleetDetails.tsx';
 import { ID_PARAM, VIEW_PARAM, isView, registerHref, type View } from './registerHref.ts';
 import type { ContractRow, FleetRow, RegisterFleet, RegisterRow } from '../registerData.ts';
-import { P } from '../registerStyle.ts';
+import { P } from '../../../components/register/registerStyle.ts';
 
 // CollectionShell translates its title by key; the prototype's key lives here, not in the
 // product's translation files.

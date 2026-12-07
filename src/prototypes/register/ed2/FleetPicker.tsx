@@ -8,7 +8,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { useId, useMemo, useState, type ElementType } from 'react';
 import { Box, Button, ButtonBase, Checkbox, Stack, TextField, Typography } from '@mui/material';
 import { OWN_FLEETS, type RegisterFleet, type RegisterRow } from '../registerData.ts';
-import { P } from '../registerStyle.ts';
+import { P } from '../../../components/register/registerStyle.ts';
 import { ActionPanel } from './ActionPanel.tsx';
 import {
   agreementText,
@@ -23,7 +23,7 @@ import {
   SMALL,
   SMALL_BUTTON_SX,
   SMALL_FILLED_SX,
-} from './panelStyle.ts';
+} from '../../../components/register/panelStyle.ts';
 
 /** More fleets than this, and a field to find one (sketch 12 has one at any length). */
 const SEARCH_FROM = 7;

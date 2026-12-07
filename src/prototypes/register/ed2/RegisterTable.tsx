@@ -27,11 +27,15 @@ import {
 } from '../../../components/collection/index.ts';
 import { useCollectionLabels } from '../../../hooks/useCollectionLabels.ts';
 import { andList } from './fleetActions.ts';
-import { ColumnPicker, type PickerColumn, type PickerGroup } from './ColumnPicker.tsx';
-import { FilterChip } from './FilterChip.tsx';
-import { P } from '../registerStyle.ts';
-import { SMALL_BUTTON_SX } from './panelStyle.ts';
-import { useMeasuredWidth } from './useMeasuredWidth.ts';
+import {
+  ColumnPicker,
+  type PickerColumn,
+  type PickerGroup,
+} from '../../../components/register/ColumnPicker.tsx';
+import { FilterChip } from '../../../components/register/FilterChip.tsx';
+import { P } from '../../../components/register/registerStyle.ts';
+import { SMALL_BUTTON_SX } from '../../../components/register/panelStyle.ts';
+import { useMeasuredWidth } from '../../../components/register/useMeasuredWidth.ts';
 
 const asIs = (px: number) => px;
 

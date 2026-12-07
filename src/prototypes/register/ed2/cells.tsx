@@ -5,9 +5,9 @@ import { Box, ButtonBase, Stack, Typography } from '@mui/material';
 import LinkIcon from '@mui/icons-material/Link';
 import { CAN_HOVER, ring } from '../../../theme/createThemeFromConfig.ts';
 import type { ContractRow, FleetRow } from '../registerData.ts';
-import { P } from '../registerStyle.ts';
+import { P } from '../../../components/register/registerStyle.ts';
 import { contractFleetsText } from './fleetActions.ts';
-import { useRowOpen } from './rowOpen.ts';
+import { useRowOpen } from '../../../components/register/rowOpen.ts';
 
 /**
  * The row's way into its details panel (sketch 10): the registration number as a button, so

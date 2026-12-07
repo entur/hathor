@@ -8,7 +8,7 @@ import { Button, Typography } from '@mui/material';
 import { CONTRACT_DETAILS, FLEET_DETAILS } from '../panelData.ts';
 import { modeText, norwegianDate, type ContractRow, type FleetRow } from '../registerData.ts';
 import { contractFleetsText } from './fleetActions.ts';
-import { BODY, DASH, SMALL, SMALL_BUTTON_SX } from './panelStyle.ts';
+import { BODY, DASH, SMALL, SMALL_BUTTON_SX } from '../../../components/register/panelStyle.ts';
 import { registerHref } from './registerHref.ts';
 import {
   FieldList,
@@ -17,7 +17,7 @@ import {
   PanelLink,
   PanelSection,
   SidePanel,
-} from './SidePanel.tsx';
+} from '../../../components/register/SidePanel.tsx';
 
 export interface ContractDetailsProps {
   id: string;

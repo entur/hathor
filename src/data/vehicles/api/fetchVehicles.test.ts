@@ -28,6 +28,8 @@ describe('fetchVehicles', () => {
         {
           netexId: 'NMR:Vehicle:1',
           version: 2,
+          dataOwnerRef: 'NOG:Authority:1',
+          changed: '2026-11-09T10:15:00',
           registrationNumber: 'RAIL-001',
           operationalNumber: 'OP-77',
           buildDate: '2020-01-01',
@@ -41,6 +43,15 @@ describe('fetchVehicles', () => {
             name: { value: 'Rail Type' },
             transportMode: 'RAIL',
           },
+          fleets: [
+            {
+              netexId: 'NMR:Fleet:1',
+              name: { value: 'Kristiansand bybuss' },
+              fleetKind: 'PHYSICAL',
+              contractNumber: 'AVT-2025-114',
+            },
+            { netexId: 'NMR:Fleet:3', name: null, fleetKind: 'PHYSICAL', contractNumber: null },
+          ],
         },
       ])
     );
@@ -48,6 +59,17 @@ describe('fetchVehicles', () => {
       {
         id: 'NMR:Vehicle:1',
         version: 2,
+        dataOwnerRef: 'NOG:Authority:1',
+        changed: '2026-11-09T10:15:00',
+        fleets: [
+          {
+            id: 'NMR:Fleet:1',
+            name: { value: 'Kristiansand bybuss' },
+            fleetKind: 'PHYSICAL',
+            contractNumber: 'AVT-2025-114',
+          },
+          { id: 'NMR:Fleet:3', name: undefined, fleetKind: 'PHYSICAL', contractNumber: undefined },
+        ],
         registrationNumber: 'RAIL-001',
         operationalNumber: 'OP-77',
         buildDate: '2020-01-01',

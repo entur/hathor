@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
 import { ButtonBase, Checkbox, ListItemText, Menu, MenuItem } from '@mui/material';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import { CAN_HOVER } from '../../../theme/createThemeFromConfig.ts';
-import { P } from '../registerStyle.ts';
+import { CAN_HOVER } from '../../theme/createThemeFromConfig.ts';
+import { P } from './registerStyle.ts';
 
 export interface FilterChipProps {
   label: string;

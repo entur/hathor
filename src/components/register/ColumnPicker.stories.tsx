@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Box } from '@mui/material';
-import { ColumnPicker, type ColumnPickerProps } from '../ColumnPicker.tsx';
+import { ColumnPicker, type ColumnPickerProps } from './ColumnPicker.tsx';
 
 const DEFAULTS = ['operationalNumber', 'owner', 'fleetList', 'changed', 'model', 'modelId'];
 
 /** "Velg kolonner": the button and its panel of column checkboxes (sketch 01c). */
 const meta: Meta<typeof ColumnPicker> = {
-  title: 'prototypes/Register landing (v7)/Vehicles, fleets and contracts/comps/ColumnPicker',
+  title: 'components/register/ColumnPicker',
   component: ColumnPicker,
   parameters: {
     docs: {

@@ -418,5 +418,16 @@
   "editFooter.nothing": "Ingen endringer å lagre",
   "editFooter.saved": "Alle endringer er lagret",
   "vehicleType.section.propulsion": "Fremdrift og ytelse",
-  "formSections.toc": "Seksjoner"
+  "formSections.toc": "Seksjoner",
+  "register.undo": "Angre",
+  "register.columns.button": "Velg kolonner",
+  "register.columns.shown": "{{shown}} av {{total}} vises",
+  "register.columns.find": "Søk etter felt",
+  "register.columns.alwaysVisible": "Alltid synlig",
+  "register.columns.locked": "Låst",
+  "register.columns.noMatch": "Ingen felt heter «{{find}}».",
+  "register.columns.reset": "Tilbakestill til standard",
+  "register.columns.done": "Ferdig",
+  "register.panel.backToList": "← Tilbake til listen",
+  "register.panel.close": "Lukk detaljene"
 }

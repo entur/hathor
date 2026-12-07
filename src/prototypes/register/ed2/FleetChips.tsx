@@ -3,7 +3,7 @@ import { Box, ButtonBase, Stack, Tooltip, Typography } from '@mui/material';
 import fleetIcon from '../fleet-icon.svg';
 import type { RegisterFleet } from '../registerData.ts';
 import { ACCENT, ring } from '../../../theme/createThemeFromConfig.ts';
-import { P } from '../registerStyle.ts';
+import { P } from '../../../components/register/registerStyle.ts';
 
 /**
  * The sketch's fleet badge (Flåtemerke v5): fleet icon + name on the weak primary fill,

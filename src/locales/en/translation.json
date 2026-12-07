@@ -419,5 +419,16 @@
   "editFooter.nothing": "No changes to save",
   "editFooter.saved": "All changes saved",
   "vehicleType.section.propulsion": "Propulsion and performance",
-  "formSections.toc": "Sections"
+  "formSections.toc": "Sections",
+  "register.undo": "Undo",
+  "register.columns.button": "Choose columns",
+  "register.columns.shown": "{{shown}} of {{total}} shown",
+  "register.columns.find": "Find a field",
+  "register.columns.alwaysVisible": "Always visible",
+  "register.columns.locked": "Locked",
+  "register.columns.noMatch": "No field is called “{{find}}”.",
+  "register.columns.reset": "Reset to default",
+  "register.columns.done": "Done",
+  "register.panel.backToList": "← Back to the list",
+  "register.panel.close": "Close the details"
 }

@@ -12,7 +12,7 @@ import { CustomizationProvider } from '../../contexts/CustomizationContext.tsx';
 import { EditingProvider } from '../../contexts/EditingContext.tsx';
 import { NavRailProvider, NAV_DESKTOP_PX, RAIL_W } from '../../contexts/NavRailContext.tsx';
 import { SessionProvider } from '../../contexts/SessionContext.tsx';
-import { P } from './registerStyle.ts';
+import { P } from '../../components/register/registerStyle.ts';
 
 interface ChromeProps {
   children: ReactNode;
