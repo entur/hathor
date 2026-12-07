@@ -8,7 +8,8 @@
  *
  * Each view has its own URL (`?view=fleets`, `?view=contractual`), so links share and Back
  * moves between views. Each view is a {@link RegisterTable} with its config from `views.tsx`.
- * The page is as wide as the shown view's table and centred on the screen.
+ * Every view is as wide (sketches 02 and 17: 1344 px) and centred on the screen, so the
+ * title, actions and views stay put when the view changes.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import i18next from 'i18next';
@@ -16,6 +17,7 @@ import {
   Box,
   Button,
   IconButton,
+  ListItemIcon,
   Menu,
   MenuItem,
   Stack,
@@ -25,7 +27,9 @@ import {
   useMediaQuery,
   type Theme,
 } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import UploadIcon from '@mui/icons-material/Upload';
 import { useMatch, useSearchParams } from 'react-router-dom';
 import CollectionShell from '../../../pages/shell/CollectionShell.tsx';
 import { RegisterTable } from './RegisterTable.tsx';
@@ -45,6 +49,9 @@ import { useMeasuredWidth } from './useMeasuredWidth.ts';
 import { VehicleDetails } from './VehicleDetails.tsx';
 import { VehicleFullView } from './VehicleFullView.tsx';
 import { CONTRACTS, FLEETS, VEHICLES } from './views.tsx';
+import { ContractDetails } from './ContractDetails.tsx';
+import { FleetDetails } from './FleetDetails.tsx';
+import { ID_PARAM, VIEW_PARAM, isView, registerHref, type View } from './registerHref.ts';
 import type { ContractRow, FleetRow, RegisterFleet, RegisterRow } from '../registerData.ts';
 import { P } from '../registerStyle.ts';
 
@@ -55,10 +62,11 @@ i18next.addResource('nb', 'translation', TITLE_KEY, 'Registeret');
 i18next.addResource('en', 'translation', TITLE_KEY, 'Registeret');
 
 /**
- * The page is never narrower than this, so the toolbar (search, chips, Velg kolonner) fits on
- * one line even when few columns are shown.
+ * The page's width in every view (the sketches' 1344 px card): the same frame whichever view
+ * or columns are shown, so nothing moves sideways on a switch (Nielsen #4). The columns share
+ * it in the sketch's proportions; more than fit, and the table scrolls inside its card.
  */
-const MIN_PAGE_PX = 1080;
+const PAGE_PX = 1344;
 
 // The sketch's look over hathor's components, for this page only.
 const PAGE_SX = {
@@ -111,6 +119,21 @@ const PAGE_SX = {
   },
 } as const;
 
+/** The page alone: PAGE_PX wide, centred on the whole screen, not just the room beside the
+ *  side navigation. The left margin puts the page's middle at the screen's middle and is never
+ *  below 0, so where the side navigation is in the way the page moves right just enough to
+ *  clear it. A fixed margin (not auto) keeps it filling the room up to PAGE_PX on a narrower
+ *  screen. */
+const PAGE_FRAME_SX = [
+  PAGE_SX,
+  {
+    flex: 1,
+    minWidth: 0,
+    maxWidth: PAGE_PX,
+    ml: `max(0px, calc((100vw - ${PAGE_PX}px) / 2 - var(--nav-rail-width, 0px) - var(--page-inline-pad, 0px)))`,
+  },
+];
+
 const SEGMENT_SX = {
   // Wraps on a narrow screen, so no view hides past the edge (WCAG 1.4.10).
   flexWrap: 'wrap',
@@ -139,13 +162,12 @@ const SEGMENT_SX = {
   },
 } as const;
 
-type View = 'vehicles' | 'fleets' | 'contractual';
-const VIEW_PARAM = 'view';
-/** The open row, in the address: a shared link opens the same panel, Back closes it. */
-const ID_PARAM = 'id';
-/** A view's address: its own, with no row open. */
-const viewHref = (params: URLSearchParams, v: View) =>
-  `?${setParam(setParam(params, VIEW_PARAM, v === 'vehicles' ? null : v), ID_PARAM, null)}`;
+/** Each view's filter keys: in the address while the view is shown, gone when it changes. */
+const FILTER_KEYS: Record<View, readonly string[]> = {
+  vehicles: VEHICLES.filters.map(f => f.key),
+  fleets: FLEETS.filters.map(f => f.key),
+  contractual: CONTRACTS.filters.map(f => f.key),
+};
 const PANEL_ID = 'register-details';
 /** Narrower than the panel plus this, and the panel takes the list's place (WCAG 1.4.10). */
 const MIN_LIST_PX = 600;
@@ -158,7 +180,13 @@ const setParam = (prev: URLSearchParams, key: string, value: string | null) => {
   return p;
 };
 const rowIdOf = (r: RegisterRow) => r.id;
-const isView = (v: string | null): v is View => v === 'fleets' || v === 'contractual';
+
+/**
+ * An action's icon, before its words: Add on what creates, Upload on the import. Decoration:
+ * the words say it, so a screen reader reads them once (MUI's icons are aria-hidden).
+ */
+const actionIcon = (action: string) =>
+  action === 'Importer fil' ? <UploadIcon aria-hidden /> : <AddIcon aria-hidden />;
 
 /** What the page shows around each view: its tab, subtitle, main action and empty text. */
 const VIEW_PAGE: Record<
@@ -224,6 +252,7 @@ function MoreActions({ actions }: { actions: string[] }) {
       >
         {actions.map(a => (
           <MenuItem key={a} onClick={() => setAnchor(null)}>
+            <ListItemIcon sx={{ color: P.text }}>{actionIcon(a)}</ListItemIcon>
             {a}
           </MenuItem>
         ))}
@@ -286,20 +315,64 @@ export function RegisterLanding({
       },
     });
   };
+  // The row whose panel was open last, and the segments: where focus goes when it closes.
+  const lastOpen = useRef<{ id: string; view: View } | null>(null);
+  const segments = useRef<HTMLDivElement>(null);
   // A new history entry per view, so Back returns to the view before. A new view closes the
   // panel: the open row belongs to the view it was opened in.
   const show = (next: View) => {
     setStatus(null);
-    setParams(prev =>
-      setParam(setParam(prev, VIEW_PARAM, next === 'vehicles' ? null : next), ID_PARAM, null)
-    );
+    // Focus stays on the view's link the user chose, not sent into the table below.
+    lastOpen.current = null;
+    setParams(new URLSearchParams(registerHref(next)));
   };
+  // The shown view's filters, read from the address and written back to it. Replaced, not
+  // pushed: Back steps between views and panels, not through every filter click.
+  const filterKeys = FILTER_KEYS[view];
+  // Keyed on the filters' own values, so opening a row (a new address) keeps the same object
+  // and the table does not filter its rows again.
+  const filterKey = JSON.stringify(Object.fromEntries(filterKeys.map(k => [k, params.getAll(k)])));
+  const urlFilters = useMemo(() => JSON.parse(filterKey) as Record<string, string[]>, [filterKey]);
+  const setUrlFilters = useCallback(
+    (next: Record<string, string[]>) =>
+      setParams(
+        prev => {
+          const p = new URLSearchParams(prev);
+          for (const k of filterKeys) {
+            p.delete(k);
+            for (const value of next[k] ?? []) p.append(k, value);
+          }
+          return p;
+        },
+        { replace: true }
+      ),
+    [filterKeys, setParams]
+  );
 
-  // The details panel (sketch 10), for vehicles so far.
-  const openId = view === 'vehicles' ? params.get(ID_PARAM) : null;
-  const openVehicle = openId ? vehicles.find(v => v.id === openId) : undefined;
+  // Fleets with today's vehicle counts: the Innhold column, the panel and the vehicles
+  // filtered on a fleet say the same number, also after Legg i flåte or Fjern.
+  const fleetRows = useMemo(
+    () =>
+      fleets.map(f =>
+        f.content.of === 'kjøretøy'
+          ? { ...f, content: { ...f.content, count: fleetSizes.get(f.name) ?? 0 } }
+          : f
+      ),
+    [fleets, fleetSizes]
+  );
+
+  // The details panel: a vehicle (sketch 10), a fleet (02b–02e), a contractual vehicle (17b).
+  const openId = params.get(ID_PARAM);
+  const openVehicle =
+    view === 'vehicles' && openId ? vehicles.find(v => v.id === openId) : undefined;
+  const openFleet = view === 'fleets' && openId ? fleetRows.find(f => f.id === openId) : undefined;
+  const openContract =
+    view === 'contractual' && openId ? contracts.find(c => c.id === openId) : undefined;
+  // The row last opened from the table: while it is the one shown, focus stays in the table.
+  const [openedFromTable, setOpenedFromTable] = useState<string | null>(null);
   const setOpenId = useCallback(
     (id: string | null) => {
+      setOpenedFromTable(id);
       // The open row again: no second, identical history entry for Back to step through.
       if (id === openId) return;
       // The panel's message was about the vehicle it showed.
@@ -308,47 +381,75 @@ export function RegisterLanding({
     },
     [openId, setParams]
   );
-  const rowOpen = useMemo<RowOpen>(
-    () => ({ openId, panelId: PANEL_ID, open: setOpenId }),
-    [openId, setOpenId]
-  );
-  const vehicleOpen = useMemo(
+  // Every row has an id: one way to open a row for all three views.
+  const tableOpen = useMemo(
     () => ({
-      isOpen: (v: RegisterRow) => v.id === openId,
-      onOpen: (v: RegisterRow) => setOpenId(v.id),
+      isOpen: (r: { id: string }) => r.id === openId,
+      onOpen: (r: { id: string }) => setOpenId(r.id),
     }),
     [openId, setOpenId]
   );
   // When the panel closes, by Close, Escape or Back, focus goes back to the row that opened it;
   // if the row is gone from view (another page, filtered away), to the chosen view's segment,
-  // so focus never falls to the page's start (WCAG 2.4.3).
-  const lastOpen = useRef<string | null>(null);
-  const segments = useRef<HTMLDivElement>(null);
+  // so focus never falls to the page's start (WCAG 2.4.3). A link from the panel to another
+  // view ("Se kjøretøyene i registertabellen") sends focus into that view's table instead:
+  // the list the user asked for, not the controls above it.
   useEffect(() => {
     if (openId) {
-      lastOpen.current = openId;
+      lastOpen.current = { id: openId, view };
       return;
     }
-    const id = lastOpen.current;
+    const last = lastOpen.current;
     lastOpen.current = null;
-    if (id)
+    if (last)
       requestAnimationFrame(() =>
         (
-          document.querySelector<HTMLElement>(openButtonSelector(id)) ??
-          segments.current?.querySelector<HTMLElement>('[aria-current="page"]')
+          (last.view === view
+            ? document.querySelector<HTMLElement>(openButtonSelector(last.id))
+            : // The table's first column header (not Velg alle, which a Space would tick).
+              document.querySelector<HTMLElement>(
+                '[role="grid"] [role="columnheader"]:not([data-field="__check__"])'
+              )) ?? segments.current?.querySelector<HTMLElement>('[aria-current="page"]')
         )?.focus()
       );
-  }, [openId]);
+  }, [openId, view]);
 
   // Side by side when there is room for both; otherwise the panel takes the list's place.
   const fullView = useMatch('/register/kjoretoy/:id');
   const wrap = useRef<HTMLDivElement>(null);
   const sideBySide = useMeasuredWidth(wrap, fitsSideBySide, Boolean(fullView));
-  const panelOpen = Boolean(openVehicle);
+  const panelOpen = Boolean(openVehicle || openFleet || openContract);
+  // Beside the table and opened from it: the table keeps focus. In the list's place, or opened
+  // by a link or a shared address, the panel takes it.
+  const panelTakesFocus = !sideBySide || openId !== openedFromTable;
+  const rowOpen = useMemo<RowOpen>(
+    () => ({ openId, panelId: PANEL_ID, open: setOpenId, panelTakesFocus }),
+    [openId, setOpenId, panelTakesFocus]
+  );
+  // What the panel shows, read out when focus stays in the table (WCAG 4.1.3).
+  const openLabel = openVehicle?.registrationNumber ?? openFleet?.name ?? openContract?.name;
+  // Opening the panel narrows the table, which then draws its rows anew (a frame or two later,
+  // once it has measured its room) and drops focus: put it back on the open row's cell, so the
+  // arrow keys go on from there. Only while focus is lost, for a few frames at most.
+  useEffect(() => {
+    if (!openId || panelTakesFocus) return;
+    let frame = 0;
+    let handle = 0;
+    const restore = () => {
+      if (document.activeElement === document.body)
+        document
+          .querySelector(openButtonSelector(openId))
+          ?.closest<HTMLElement>('[role="gridcell"]')
+          ?.focus();
+      if (++frame < 10) handle = requestAnimationFrame(restore);
+    };
+    handle = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(handle);
+  }, [openId, panelTakesFocus]);
 
   const counts: Record<View, number> = {
     vehicles: vehicles.length,
-    fleets: fleets.length,
+    fleets: fleetRows.length,
     contractual: contracts.length,
   };
   const page = VIEW_PAGE[view];
@@ -369,26 +470,9 @@ export function RegisterLanding({
     };
   }, []);
 
-  // The shown table's width, reported by the view; the page matches it and centres.
-  const [tableWidth, setTableWidth] = useState(MIN_PAGE_PX);
-  const pageWidth = Math.max(tableWidth, MIN_PAGE_PX);
-  const pageSx = useMemo(
-    () => [
-      PAGE_SX,
-      {
-        maxWidth: pageWidth,
-        // Centred on the whole screen, not just the room beside the side navigation: the left
-        // margin puts the page's middle at the screen's middle, and is never below 0, so where
-        // the side navigation is in the way the page moves right just enough to clear it.
-        // A fixed margin (not auto) keeps it filling the room up to maxWidth on a narrow screen.
-        ml: `max(0px, calc((100vw - ${pageWidth}px) / 2 - var(--nav-rail-width, 0px) - var(--page-inline-pad, 0px)))`,
-      },
-    ],
-    [pageWidth]
-  );
   // With the panel beside it the page fills the room left, from the left edge.
   const listSx = useMemo(() => {
-    if (!panelOpen) return [...pageSx, { flex: 1, minWidth: 0 }];
+    if (!panelOpen) return PAGE_FRAME_SX;
     if (!sideBySide) return { display: 'none' };
     return [
       PAGE_SX,
@@ -401,11 +485,21 @@ export function RegisterLanding({
         mr: `calc(${PANEL_PX + 32}px - var(--page-inline-pad, 0px))`,
       },
     ];
-  }, [panelOpen, sideBySide, pageSx]);
+  }, [panelOpen, sideBySide]);
 
-  // Importer kjøretøy in every view (the designer's call, though sketch 17 has none); Ny flåte
-  // too, except in Flåter, where it is the main action. Buttons that do nothing yet.
-  const secondary = ['Importer kjøretøy', 'Ny flåte'].filter(a => a !== page.primary);
+  // What every view's table gets alike.
+  const tableProps = {
+    open: tableOpen,
+    panelOpen: panelOpen && sideBySide,
+    filters: urlFilters,
+    onFiltersChange: setUrlFilters,
+  };
+
+  // Importer fil in every view (the designer's call, though sketch 17 has none): named by its
+  // source, not its content, since a file may hold vehicles, fleets or contractual vehicles and
+  // what an import accepts is not decided yet. Ny flåte too, except in Flåter, where it is the
+  // main action. Buttons that do nothing yet.
+  const secondary = ['Importer fil', 'Ny flåte'].filter(a => a !== page.primary);
   const actions = (
     <Stack
       direction="row"
@@ -414,11 +508,11 @@ export function RegisterLanding({
     >
       {!phone &&
         secondary.map(a => (
-          <Button key={a} variant="outlined">
+          <Button key={a} variant="outlined" startIcon={actionIcon(a)}>
             {a}
           </Button>
         ))}
-      <Button variant="contained" disableElevation>
+      <Button variant="contained" disableElevation startIcon={actionIcon(page.primary)}>
         {page.primary}
       </Button>
       {/* On a phone the main action first, the menu after it: read and tabbed in that order. */}
@@ -437,10 +531,23 @@ export function RegisterLanding({
       <Box role="status" sx={SR_ONLY}>
         {status?.text}
       </Box>
+      <Box role="status" sx={SR_ONLY}>
+        {openLabel && !panelTakesFocus ? `Detaljer for ${openLabel} vises.` : ''}
+      </Box>
       {/* Not stretched to the page's height: then the list would scroll inside itself. The
           page scrolls as a whole, and the panel stays in view while it does. */}
       <Box ref={wrap} sx={{ display: 'flex', alignItems: 'flex-start' }}>
-        <Box sx={listSx}>
+        <Box
+          sx={listSx}
+          // Escape in the table closes the panel beside it too: focus stays in the table now.
+          // The chips' and menus' own panels handle their Escape first (and are elsewhere).
+          onKeyDown={e => {
+            if (e.key === 'Escape' && panelOpen && sideBySide && !e.defaultPrevented) {
+              e.preventDefault();
+              setOpenId(null);
+            }
+          }}
+        >
           <CollectionShell
             titleKey={TITLE_KEY}
             subtitle={page.subtitle(count)}
@@ -467,7 +574,7 @@ export function RegisterLanding({
                       key={v}
                       value={v}
                       component="a"
-                      href={viewHref(params, v)}
+                      href={registerHref(v)}
                       aria-pressed={undefined}
                       // Every view a Tab stop, as links in a navigation are (the group would make
                       // them one stop with arrow keys, a toolbar's way).
@@ -502,9 +609,7 @@ export function RegisterLanding({
                 <RegisterTable
                   config={VEHICLES}
                   rows={vehicles}
-                  onWidth={setTableWidth}
-                  open={vehicleOpen}
-                  panelOpen={panelOpen && sideBySide}
+                  {...tableProps}
                   selection={{
                     rowId: rowIdOf,
                     initial: selectedIds,
@@ -530,10 +635,10 @@ export function RegisterLanding({
                 />
               )}
               {view === 'fleets' && (
-                <RegisterTable config={FLEETS} rows={fleets} onWidth={setTableWidth} />
+                <RegisterTable config={FLEETS} rows={fleetRows} {...tableProps} />
               )}
               {view === 'contractual' && (
-                <RegisterTable config={CONTRACTS} rows={contracts} onWidth={setTableWidth} />
+                <RegisterTable config={CONTRACTS} rows={contracts} {...tableProps} />
               )}
             </Stack>
           </CollectionShell>
@@ -550,6 +655,26 @@ export function RegisterLanding({
             onChange={(mode, fleets, focus) =>
               changeFleetsOf(mode, [openVehicle], fleets, 'panel', focus)
             }
+          />
+        )}
+        {openFleet && (
+          <FleetDetails
+            id={PANEL_ID}
+            fleet={openFleet}
+            fleets={fleetRows}
+            contracts={contracts}
+            vehicles={vehicles}
+            onClose={() => setOpenId(null)}
+            fullWidth={!sideBySide}
+          />
+        )}
+        {openContract && (
+          <ContractDetails
+            id={PANEL_ID}
+            contract={openContract}
+            fleets={fleetRows}
+            onClose={() => setOpenId(null)}
+            fullWidth={!sideBySide}
           />
         )}
       </Box>

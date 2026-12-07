@@ -3,6 +3,20 @@
 import { CAN_HOVER, ring } from '../../../theme/createThemeFromConfig.ts';
 import { P } from '../registerStyle.ts';
 
+/** What the panel shows for a value it does not have. */
+export const DASH = '–';
+
+/** The panel's text sizes (sketch 10, 02b, 17b): running text, the small grey line, a box's
+ *  title. Regular weight, as the panel's text; a caller adds Medium where the sketch has it. */
+export const BODY = { fontSize: 14, lineHeight: '20px', fontWeight: 400 } as const;
+export const SMALL = {
+  fontSize: 12,
+  lineHeight: '17px',
+  fontWeight: 400,
+  color: P.textSubdued,
+} as const;
+export const BOX_TITLE = { fontSize: 16, lineHeight: '23px', fontWeight: 600 } as const;
+
 /** The sketch's panel width. */
 export const PANEL_PX = 480;
 

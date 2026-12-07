@@ -1,10 +1,12 @@
 /** Cells of the register views (`views.tsx`): two-line values, the fleet kind badge,
  *  "Koblet til" and "Brukes i". Components only, so fast refresh keeps working. */
+import type { ReactNode } from 'react';
 import { Box, ButtonBase, Stack, Typography } from '@mui/material';
 import LinkIcon from '@mui/icons-material/Link';
 import { CAN_HOVER, ring } from '../../../theme/createThemeFromConfig.ts';
 import type { ContractRow, FleetRow } from '../registerData.ts';
 import { P } from '../registerStyle.ts';
+import { contractFleetsText } from './fleetActions.ts';
 import { useRowOpen } from './rowOpen.ts';
 
 /**
@@ -34,6 +36,8 @@ export function OpenRowButton({ id, text }: { id: string; text: string }) {
         font: 'inherit',
         fontWeight: 500,
         color: 'inherit',
+        // A button centres its text; a long name that wraps stays left, as the column does.
+        textAlign: 'left',
         borderRadius: '2px',
         '&.Mui-focusVisible': ring(P.text, 2),
         [CAN_HOVER]: { '&:hover': { textDecoration: 'underline' } },
@@ -50,7 +54,8 @@ export function CentredText({
   subdued = false,
   strong = false,
 }: {
-  text: string;
+  /** Text, or the row's open button around it. */
+  text: ReactNode;
   subdued?: boolean;
   /** Medium, for a name; Regular otherwise (sketches 02, 17). */
   strong?: boolean;
@@ -193,7 +198,7 @@ export function RequirementsCell({ requirements }: { requirements: string }) {
 /** "Brukes i": how many contract fleets, in which agreements — or not in use. */
 export function UsedInCell({ usedIn }: { usedIn: ContractRow['usedIn'] }) {
   if (!usedIn) return <CentredText text="Ikke i bruk" />;
-  const fleets = `${usedIn.fleets} kontraktsflåte${usedIn.fleets === 1 ? '' : 'r'}`;
+  const fleets = contractFleetsText(usedIn.fleets);
   const others = usedIn.others ? ` + ${usedIn.others} du ikke er part i` : '';
-  return <TwoLines main={fleets} sub={`${usedIn.agreements}${others}`} />;
+  return <TwoLines main={fleets} sub={`${usedIn.agreements.join(', ')}${others}`} />;
 }
