@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Box } from '@mui/material';
 import fleetIcon from './fleet-icon.svg';
 import { P } from './registerStyle.ts';
@@ -9,7 +10,7 @@ import { P } from './registerStyle.ts';
  * @param {{ name: string }} props the fleet's name
  * @returns {JSX.Element} the badge
  */
-export function FleetBadge({ name }: { name: string }) {
+export const FleetBadge = memo(function FleetBadge({ name }: { name: string }) {
   return (
     <Box
       component="span"
@@ -39,4 +40,4 @@ export function FleetBadge({ name }: { name: string }) {
       </Box>
     </Box>
   );
-}
+});

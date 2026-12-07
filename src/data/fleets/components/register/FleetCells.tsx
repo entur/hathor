@@ -1,3 +1,4 @@
+import { memo } from 'react';
 /** Cells of the Flåter view: the fleet's kind as a badge and "Koblet til". */
 import { Box, Stack, Typography } from '@mui/material';
 import LinkIcon from '@mui/icons-material/Link';
@@ -7,7 +8,7 @@ import type { VehicleTypeKind } from '../../../vehicle-types/types/vehicleTypeTy
 import type { FleetRegisterRow } from './fleetRegisterRow.ts';
 
 /** The fleet's kind as a badge: contract fleets in the sketch's yellow, fleets in lavender. */
-export function KindBadge({ kind }: { kind: VehicleTypeKind }) {
+export const KindBadge = memo(function KindBadge({ kind }: { kind: VehicleTypeKind }) {
   const { t } = useTranslation();
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
@@ -29,10 +30,10 @@ export function KindBadge({ kind }: { kind: VehicleTypeKind }) {
       </Box>
     </Box>
   );
-}
+});
 
 /** "Koblet til": the fleet on the other side of the contract number, or that there is none. */
-export function LinkCell({ link }: { link: FleetRegisterRow['link'] }) {
+export const LinkCell = memo(function LinkCell({ link }: { link: FleetRegisterRow['link'] }) {
   const { t } = useTranslation();
   if (!link)
     return (
@@ -59,4 +60,4 @@ export function LinkCell({ link }: { link: FleetRegisterRow['link'] }) {
       </Stack>
     </Stack>
   );
-}
+});

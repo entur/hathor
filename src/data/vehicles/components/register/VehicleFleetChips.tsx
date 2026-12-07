@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Box, ButtonBase, Stack, Tooltip, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { FleetBadge } from '../../../../components/register/FleetBadge.tsx';
@@ -31,7 +31,7 @@ interface FleetChipsProps {
  * focus and click (touch), stays while hovered and closes on Escape (WCAG 1.4.13, 2.1.1). Its
  * own component, so only a row with two or more fleets mounts the state and the tooltip.
  */
-function MoreFleets({ registrationNumber, fleets }: FleetChipsProps) {
+const MoreFleets = memo(function MoreFleets({ registrationNumber, fleets }: FleetChipsProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const contractText = useFleetContractText();
@@ -95,7 +95,7 @@ function MoreFleets({ registrationNumber, fleets }: FleetChipsProps) {
       </ButtonBase>
     </Tooltip>
   );
-}
+});
 
 /**
  * A vehicle's fleets in a grid cell: the first as a badge, the rest folded into "+N", or
@@ -104,7 +104,10 @@ function MoreFleets({ registrationNumber, fleets }: FleetChipsProps) {
  * @param {FleetChipsProps} props the registration number and the fleets
  * @returns {JSX.Element} the badges, or the no-fleet text
  */
-export function VehicleFleetChips({ registrationNumber, fleets }: FleetChipsProps) {
+export const VehicleFleetChips = memo(function VehicleFleetChips({
+  registrationNumber,
+  fleets,
+}: FleetChipsProps) {
   const { t } = useTranslation();
   if (fleets.length === 0) {
     return (
@@ -121,4 +124,4 @@ export function VehicleFleetChips({ registrationNumber, fleets }: FleetChipsProp
       {fleets.length > 1 && <MoreFleets registrationNumber={registrationNumber} fleets={fleets} />}
     </Box>
   );
-}
+});

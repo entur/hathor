@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Box, ButtonBase } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { CAN_HOVER, ring } from '../../theme/createThemeFromConfig.ts';
@@ -10,7 +11,13 @@ import { useRowOpen } from './rowOpen.ts';
  * alone is not keyboard accessible). Its name holds the visible text (WCAG 2.5.3);
  * `aria-expanded` says whether its panel is open.
  */
-export function OpenRowButton({ id, text }: { id: string; text: string }) {
+export const OpenRowButton = memo(function OpenRowButton({
+  id,
+  text,
+}: {
+  id: string;
+  text: string;
+}) {
   const { t } = useTranslation();
   const rowOpen = useRowOpen();
   // Medium: the number people know the vehicle by stands out in the row (squint test).
@@ -42,4 +49,4 @@ export function OpenRowButton({ id, text }: { id: string; text: string }) {
       {text}
     </ButtonBase>
   );
-}
+});
