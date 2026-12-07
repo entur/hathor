@@ -6,11 +6,7 @@
  */
 import { useEffect, useId, useRef, useState, type ElementType, type ReactNode } from 'react';
 import { Box, Button, ClickAwayListener, Typography } from '@mui/material';
-import {
-  POPUP_SX,
-  SMALL_BUTTON_SX,
-  SMALL_FILLED_SX,
-} from '../../../components/register/panelStyle.ts';
+import { POPUP_SX, SMALL_BUTTON_SX, SMALL_FILLED_SX } from './panelStyle.ts';
 
 /** The sketch's panel: 360 px. */
 const PANEL_PX = 360;

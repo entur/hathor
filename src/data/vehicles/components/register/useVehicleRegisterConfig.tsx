@@ -142,7 +142,7 @@ export function useVehicleRegisterConfig(
         fleetList: 220,
         changed: 100,
       },
-      selectable: false,
+      selectable: true,
       rowHeight: 44,
       cellWeight: 400,
       initialSort: { field: 'registrationNumber', dir: 'asc' },

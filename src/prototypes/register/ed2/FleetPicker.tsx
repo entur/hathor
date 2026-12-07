@@ -9,7 +9,7 @@ import { useId, useMemo, useState, type ElementType } from 'react';
 import { Box, Button, ButtonBase, Checkbox, Stack, TextField, Typography } from '@mui/material';
 import { OWN_FLEETS, type RegisterFleet, type RegisterRow } from '../registerData.ts';
 import { P } from '../../../components/register/registerStyle.ts';
-import { ActionPanel } from './ActionPanel.tsx';
+import { ActionPanel } from '../../../components/register/ActionPanel.tsx';
 import {
   agreementText,
   fleetCounts,

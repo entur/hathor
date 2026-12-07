@@ -12,7 +12,7 @@ import type { Vehicle, VehicleFleet } from '../../types/vehicle.ts';
 export const NO_VALUE = '–';
 
 /** A fleet's name, or its id when it has none. */
-export const fleetName = (f: VehicleFleet) => f.name?.value || f.id;
+export const fleetName = (f: { id: string; name?: { value: string } }) => f.name?.value || f.id;
 
 export interface VehicleRegisterRow {
   /** The vehicle's NeTEx id: the row's identity, also shown whole in the NMR-ID column. */

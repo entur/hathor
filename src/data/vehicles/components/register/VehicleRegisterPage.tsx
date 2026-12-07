@@ -29,7 +29,10 @@ import {
 import { useMeasuredWidth } from '../../../../components/register/useMeasuredWidth.ts';
 import { useOrganisationsContext } from '../../../../contexts/useOrganisationsContext.ts';
 import { SR_ONLY } from '../../../../utils/srOnly.ts';
+import { useFleets } from '../../../fleets/hooks/useFleets.ts';
 import { useVehicles } from '../../hooks/useVehicles.ts';
+import { SelectionBar } from './SelectionBar.tsx';
+import { selectionKey, useFleetChanges } from './useFleetChanges.ts';
 import { VehicleRegisterDetails } from './VehicleRegisterDetails.tsx';
 import { toRegisterRow, type VehicleRegisterRow } from './vehicleRegisterRow.ts';
 import { useVehicleRegisterConfig } from './useVehicleRegisterConfig.tsx';
@@ -45,8 +48,9 @@ const ID_PARAM = 'id';
  */
 export default function VehicleRegisterPage() {
   const { t } = useTranslation();
-  const { allData, loading, error } = useVehicles();
-  const { data: organisations } = useOrganisationsContext();
+  const { allData, loading, error, refetch: refetchVehicles } = useVehicles();
+  const { allData: physicalFleets, refetch: refetchFleets } = useFleets('PHYSICAL');
+  const { data: organisations, currentOrganisation } = useOrganisationsContext();
   const [params, setParams] = useSearchParams();
 
   const rows = useMemo(() => {
@@ -54,6 +58,17 @@ export default function VehicleRegisterPage() {
     return allData.map(v => toRegisterRow(v, ref => names.get(ref) ?? ref));
   }, [allData, organisations]);
   const config = useVehicleRegisterConfig(rows);
+  // The fleets vehicles can be put in: the organisation's own. A fleet shared with it is read
+  // only, and Sobek refuses a change to it.
+  const ownFleets = useMemo(
+    () => physicalFleets.filter(f => f.dataOwnerRef === currentOrganisation?.id),
+    [physicalFleets, currentOrganisation?.id]
+  );
+  const refetchAll = useCallback(
+    () => Promise.all([refetchVehicles(), refetchFleets()]),
+    [refetchVehicles, refetchFleets]
+  );
+  const { status, clearStatus, change } = useFleetChanges({ rows, refetch: refetchAll });
 
   // The filters, read from the address and written back to it. Replaced, not pushed: Back steps
   // between panels, not through every filter click.
@@ -85,11 +100,13 @@ export default function VehicleRegisterPage() {
   const setOpenId = useCallback(
     (id: string | null) => {
       setOpenedFromTable(id);
+      // The panel's message was about the vehicle it showed.
+      if (id !== openId) clearStatus();
       // The open row again: no second, identical history entry for Back to step through.
       if (id === openId) return;
       setParams(prev => setParam(prev, ID_PARAM, id));
     },
-    [openId, setParams]
+    [openId, setParams, clearStatus]
   );
   const tableOpen = useMemo(
     () => ({
@@ -190,6 +207,11 @@ export default function VehicleRegisterPage() {
 
   return (
     <RowOpenContext.Provider value={rowOpen}>
+      {/* The page's one status region, always there, so a new message is read out (WCAG 4.1.3);
+          what is shown sits where the change was made. */}
+      <Box role="status" sx={SR_ONLY}>
+        {status?.text}
+      </Box>
       {/* What the panel shows, read out when focus stays in the table (WCAG 4.1.3). */}
       <Box role="status" sx={SR_ONLY}>
         {openLabel && !panelTakesFocus ? t('register.vehicles.details', { name: openLabel }) : ''}
@@ -210,7 +232,8 @@ export default function VehicleRegisterPage() {
           <CollectionShell
             titleKey={TITLE_KEY}
             subtitle={t('register.vehicles.subtitle', { count: rows.length })}
-            loading={loading}
+            // Stale while it reads again after a change: the table keeps its ticks and search.
+            loading={loading && allData.length === 0}
             error={error}
             actions={action}
             empty={
@@ -231,6 +254,27 @@ export default function VehicleRegisterPage() {
               panelOpen={panelOpen && sideBySide}
               filters={urlFilters}
               onFiltersChange={setUrlFilters}
+              selection={{
+                rowId: r => r.id,
+                bar: (selected, clear, onlyTicked) => (
+                  <SelectionBar
+                    selected={selected}
+                    fleets={ownFleets}
+                    onlyTicked={onlyTicked}
+                    // Only beside the rows it is about: tick others, and it goes.
+                    status={
+                      status?.where === 'table' && status.about === selectionKey(selected)
+                        ? status
+                        : null
+                    }
+                    onChange={(mode, fleets) => void change(mode, selected, fleets, 'table')}
+                    onClear={() => {
+                      clearStatus();
+                      clear();
+                    }}
+                  />
+                ),
+              }}
             />
           </CollectionShell>
         </Box>
@@ -241,6 +285,11 @@ export default function VehicleRegisterPage() {
             modelCount={rows.filter(r => r.modelId === openVehicle.modelId).length}
             onClose={() => setOpenId(null)}
             fullWidth={!sideBySide}
+            fleets={ownFleets}
+            status={status?.where === 'panel' ? status : null}
+            onChange={(mode, fleets, focus) =>
+              void change(mode, [openVehicle], fleets, 'panel', focus)
+            }
           />
         )}
       </Box>

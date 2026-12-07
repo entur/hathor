@@ -4,11 +4,16 @@
  * with the fleet actions.
  */
 import EditIcon from '@mui/icons-material/Edit';
-import { Button, Stack, Typography } from '@mui/material';
+import { Button, ButtonBase, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import { FleetBadge } from '../../../../components/register/FleetBadge.tsx';
-import { BODY, BOX_TITLE, SMALL_BUTTON_SX } from '../../../../components/register/panelStyle.ts';
+import {
+  BODY,
+  BOX_TITLE,
+  PANEL_LINK_SX,
+  SMALL_BUTTON_SX,
+} from '../../../../components/register/panelStyle.ts';
 import { P } from '../../../../components/register/registerStyle.ts';
 import {
   FieldList,
@@ -17,7 +22,12 @@ import {
   PanelSection,
   SidePanel,
 } from '../../../../components/register/SidePanel.tsx';
+import { StatusLine } from '../../../../components/register/StatusLine.tsx';
+import type { Fleet } from '../../../fleets/types/fleet.ts';
+import type { FleetMode } from '../../../fleets/utils/fleetChange.ts';
 import { transportModeLabelKey } from '../../../netex/transportMode.ts';
+import { FleetAction } from './FleetAction.tsx';
+import type { FleetStatus } from './useFleetChanges.ts';
 import { useFleetContractText } from './useFleetContractText.ts';
 import { fleetName, formatDay, NO_VALUE, type VehicleRegisterRow } from './vehicleRegisterRow.ts';
 
@@ -30,6 +40,12 @@ export interface VehicleRegisterDetailsProps {
   modelCount: number;
   onClose: () => void;
   fullWidth: boolean;
+  /** The fleets the vehicle can be put in: the organisation's own physical fleets. */
+  fleets: readonly Fleet[];
+  /** The last change made in the panel, with Undo. */
+  status: FleetStatus | null;
+  /** Its fleets changed; `focus` says where focus goes after. */
+  onChange: (mode: FleetMode, fleets: Fleet[], focus?: FleetStatus['focus']) => void;
 }
 
 /**
@@ -44,6 +60,9 @@ export function VehicleRegisterDetails({
   modelCount,
   onClose,
   fullWidth,
+  fleets,
+  status,
+  onChange,
 }: VehicleRegisterDetailsProps) {
   const { t, i18n } = useTranslation();
   const contractText = useFleetContractText();
@@ -66,16 +85,27 @@ export function VehicleRegisterDetails({
       onClose={onClose}
       fullWidth={fullWidth}
       actions={
-        <Button
-          component={RouterLink}
-          to={`/vehicles/${encodeURIComponent(v.id)}`}
-          variant="outlined"
-          size="small"
-          startIcon={<EditIcon aria-hidden />}
-          sx={SMALL_BUTTON_SX}
-        >
-          {t('register.details.edit')}
-        </Button>
+        <>
+          <Button
+            component={RouterLink}
+            to={`/vehicles/${encodeURIComponent(v.id)}`}
+            variant="outlined"
+            size="small"
+            startIcon={<EditIcon aria-hidden />}
+            sx={SMALL_BUTTON_SX}
+          >
+            {t('register.details.edit')}
+          </Button>
+          <FleetAction
+            mode="add"
+            vehicles={[v]}
+            fleets={fleets}
+            onChange={(mode, chosen) => onChange(mode, chosen)}
+            headingAs="h3"
+            // From the panel's left edge: under the button it would run off the screen.
+            underButton={false}
+          />
+        </>
       }
     >
       <PanelSection title={t('register.details.vehicle')}>
@@ -102,6 +132,7 @@ export function VehicleRegisterDetails({
       )}
 
       <PanelSection title={t('register.details.fleets', { count: v.fleets.length })}>
+        {status && <StatusLine status={status} />}
         {v.fleets.length === 0 ? (
           <Typography sx={{ ...BODY, color: P.textSubdued }}>
             {t('register.details.noFleets')}
@@ -112,16 +143,39 @@ export function VehicleRegisterDetails({
               <Stack
                 component="li"
                 key={f.id}
+                direction="row"
                 sx={{
-                  gap: '4px',
+                  gap: '12px',
                   pt: '6px',
                   pb: '10px',
-                  alignItems: 'flex-start',
                   borderBottom: `1px solid ${P.borderLight}`,
                 }}
               >
-                <FleetBadge name={fleetName(f)} />
-                <Typography sx={SMALL}>{contractText(f)}</Typography>
+                <Stack sx={{ gap: '4px', flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
+                  <FleetBadge name={fleetName(f)} />
+                  <Typography sx={SMALL}>{contractText(f)}</Typography>
+                </Stack>
+                {/* Only a fleet of one's own can be changed: a shared one is read only. */}
+                {fleets.some(own => own.id === f.id) && (
+                  <ButtonBase
+                    aria-label={t('register.details.removeFrom', {
+                      reg: v.registrationNumber || v.id,
+                      fleet: fleetName(f),
+                    })}
+                    // Undoable, so no question first; the button goes with its fleet, so focus
+                    // moves to Undo.
+                    onClick={() =>
+                      onChange(
+                        'remove',
+                        fleets.filter(own => own.id === f.id),
+                        'undo'
+                      )
+                    }
+                    sx={{ ...PANEL_LINK_SX, alignSelf: 'flex-start' }}
+                  >
+                    {t('register.details.remove')}
+                  </ButtonBase>
+                )}
               </Stack>
             ))}
           </Stack>
