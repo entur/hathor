@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{_t as t,gt as n,mt as r,vt as i}from"./iframe-DGDtU8xY.js";var a,o;function s(){return(s=e((()=>{t(),a=e=>r(e.trim().startsWith(`hsl`)?n(e):e).values,o=(e,t)=>{try{let n=a(e),r=a(t),o=r[3]??1,s=[0,1,2].map(e=>Math.round(n[e]*(1-o)+r[e]*o));return i({type:`rgb`,values:s})}catch{return t}}})))()}export{o as n,s as t};

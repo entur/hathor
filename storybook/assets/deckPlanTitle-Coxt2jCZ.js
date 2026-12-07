@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{i as t,t as n}from"./multilingualString-CC8aBCwE.js";var r;function i(){return(i=e((()=>{n(),r=e=>t(e.name)||e.id})))()}export{i as n,r as t};

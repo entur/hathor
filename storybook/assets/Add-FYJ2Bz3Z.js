@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{$t as t}from"./iframe-DGDtU8xY.js";import{n,t as r}from"./createSvgIcon-C_VOmpNT.js";var i,a;function o(){return(o=e((()=>{n(),i=t(),a=r((0,i.jsx)(`path`,{d:`M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z`}),`Add`)})))()}export{o as n,a as t};
