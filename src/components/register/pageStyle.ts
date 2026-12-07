@@ -86,3 +86,32 @@ export const setParam = (prev: URLSearchParams, key: string, value: string | nul
   else p.set(key, value);
   return p;
 };
+
+/** The view switch over the table: a segmented control of links, one per view. */
+export const SEGMENT_SX = {
+  // Wraps on a narrow screen, so no view hides past the edge (WCAG 1.4.10).
+  flexWrap: 'wrap',
+  maxWidth: '100%',
+  bgcolor: P.borderLight,
+  p: '4px',
+  gap: '4px',
+  borderRadius: `${P.controlRadius}px`,
+  '& .MuiToggleButton-root': {
+    height: 36,
+    px: 2,
+    border: 0,
+    borderRadius: `${P.controlRadiusSmall}px !important`,
+    textTransform: 'none',
+    fontSize: 14,
+    lineHeight: '20px',
+    fontWeight: 400,
+    // Linje SegmentedControl: every choice in primær, 11.3:1 on the track. The sketch's
+    // tekst-svak is 4.0:1 there (WCAG 1.4.3 asks 4.5); the white fill marks the chosen one.
+    color: P.text,
+  },
+  '& .MuiToggleButton-root.Mui-selected': {
+    color: P.text,
+    fontWeight: 600,
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.08)',
+  },
+} as const;

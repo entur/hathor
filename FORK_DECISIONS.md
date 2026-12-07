@@ -1035,4 +1035,12 @@ The register prototype (`src/prototypes/register/`) is one landing page with thr
 ### Consequences
 
 - `Vehicle` gains `dataOwnerRef`, `changed` and `fleets`; the vehicles query and its fixtures carry them.
-- `useFleets` and the `Fleets` query exist for the Flåter view; nothing reads them yet.
+- `useFleets` and the `Fleets` query feed the Flåter view and the fleet choices.
+
+### Fleets (added 2026-12-07)
+
+- **The page is `src/pages/register/RegisterPage.tsx`**: it spans vehicles and fleets, so it is not an entity's page. The switch between Kjøretøy and Flåter is `?view=fleets`; the row and filters are in the address too.
+- **Vehicles are put in fleets for real**, on `addToFleet` / `removeFromFleet`. A change is planned first (`planFleetChange`): a vehicle already in, or not in, a fleet is left out, so the message says only what changed and Undo is the same steps the other way round. Sobek takes one fleet per call, so several fleets are several calls, stopped at the first failure; the lists are read again afterwards, without the loading page, so the table keeps its ticks and search.
+- **Only the organisation's own physical fleets can be chosen**; a fleet shared with it is read only. A contract fleet holds requirements, not vehicles.
+- **"Koblet til" is a convention**: the physical fleet and the contract fleet that share a contract number. Sobek has no such relation; if it gets one, `toFleetRows` is the one place to change.
+- **Left out:** agreement names, "Kravdekning" (requirements met) and creating or editing a fleet, none of which Sobek's schema carries or the page offers yet. No button that does nothing.
