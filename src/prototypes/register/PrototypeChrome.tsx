@@ -78,11 +78,12 @@ function PrototypeChrome({ children, sideNav, sketchPadding, search }: ChromePro
                     // the screen (MUI Container's own: 16 / 24 px, or the sketch's 48).
                     '--page-inline-pad': { xs: '16px', sm: sketchPadding ? '48px' : '24px' },
                     ...(sketchPadding && {
-                      // The gutter as PageShell's variable, so the padding and it agree.
+                      // The sketch's gutter, as padding and as PageShell's variable, so the two agree.
                       '& .MuiContainer-root': {
                         pt: '32px',
                         pb: '64px',
                         [PAGE_GUTTER_VAR]: { sm: '48px' },
+                        px: `var(${PAGE_GUTTER_VAR})`,
                       },
                     }),
                   }}

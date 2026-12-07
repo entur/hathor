@@ -12,7 +12,7 @@ const RESERVE = { name: 'Reserve Agder', detail: 'Lokal flåte – ingen avtale'
 
 /** The fleet cell of the register table: badges, and a "+N" button that opens the white box. */
 const meta: Meta<typeof FleetChips> = {
-  title: 'prototypes/Register landing (v7)/2nd edition/comps/FleetChips',
+  title: 'prototypes/Register landing (v7)/Vehicles, fleets and contracts/comps/FleetChips',
   component: FleetChips,
   parameters: {
     docs: {

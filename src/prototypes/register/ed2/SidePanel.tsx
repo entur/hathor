@@ -4,25 +4,33 @@
  * traps focus, so it is not used here). An `<aside>` named by its heading: the complementary
  * landmark (WAI-ARIA APG, Landmark Regions).
  *
- * Focus: moves to the heading when the panel opens or shows another record (WCAG 2.4.3); Close
- * and Escape hand back to the page, which returns focus to the row that opened it.
+ * Focus: opened from the table beside it, focus stays on the row, so the arrow keys and Enter
+ * go on to the next one while the panel follows (master–detail); Tab reaches the panel. Opened
+ * any other way (a link, a shared address, the panel in the list's place), the heading takes
+ * focus (WCAG 2.4.3). Close and Escape hand back to the page, which returns focus to the row.
  */
-import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { ButtonBase, IconButton, Stack, Typography } from '@mui/material';
+import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from 'react';
+import { Box, ButtonBase, IconButton, Stack, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import { Link as RouterLink } from 'react-router-dom';
 import { APP_HEADER_HEIGHT_PX } from '../../../components/Menu.tsx';
 import { P } from '../registerStyle.ts';
-import { PANEL_LINK_SX, PANEL_PX } from './panelStyle.ts';
+import { useRowOpen } from './rowOpen.ts';
+import { BODY, PANEL_LINK_SX, PANEL_PX, SMALL } from './panelStyle.ts';
+
+/** The sections' heading level: one under the panel's own (h1 in place of the list, else h2). */
+const SectionLevel = createContext<'h2' | 'h3'>('h3');
 
 /** A section's small heading (sketch: "KJØRETØY"): written as a word, shown in capitals, so a
  *  screen reader reads the word, not letters. */
 export function PanelSection({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
+  const level = useContext(SectionLevel);
   return (
     <Stack component="section" aria-labelledby={id} sx={{ gap: '12px', width: '100%' }}>
       <Typography
         id={id}
-        component="h3"
+        component={level}
         sx={{
           fontSize: 12,
           lineHeight: '17px',
@@ -34,6 +42,85 @@ export function PanelSection({ title, children }: { title: string; children: Rea
         {title}
       </Typography>
       {children}
+    </Stack>
+  );
+}
+
+/**
+ * A section's fields, label beside value (sketch: "Driftsnr. 2102"). A description list, so
+ * each label is tied to its value (WCAG 1.3.1); stacked on a narrow screen (WCAG 1.4.10).
+ */
+export function FieldList({ fields }: { fields: readonly (readonly [string, string])[] }) {
+  return (
+    <Box
+      component="dl"
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', sm: '170px 1fr' },
+        columnGap: '12px',
+        rowGap: '8px',
+        m: 0,
+        fontSize: 14,
+        lineHeight: '20px',
+        '& dt': { color: P.textSubdued },
+        '& dd': { m: 0, mb: { xs: 1, sm: 0 }, color: P.text, overflowWrap: 'anywhere' },
+      }}
+    >
+      {fields.map(([label, value]) => (
+        <Box key={label} sx={{ display: 'contents' }}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+/** The grey box that sets one related record apart (sketch: the model, the linked fleet). */
+export function PanelBox({ children }: { children: ReactNode }) {
+  return (
+    <Stack sx={{ gap: '6px', bgcolor: P.muted, borderRadius: '8px', px: 2, py: '14px' }}>
+      {children}
+    </Stack>
+  );
+}
+
+/**
+ * A text action that goes somewhere (sketch: "Se kontraktsflåten →"): a real link when it has
+ * an address, so it opens in a new tab and can be copied; a button that does nothing yet in
+ * the prototype otherwise. The arrow is decoration.
+ */
+// As wide as its words, in a section's column; centred with the buttons in the actions row.
+const LINK_SX = { ...PANEL_LINK_SX, width: 'fit-content' } as const;
+
+export function PanelLink({
+  to,
+  strong = false,
+  children,
+}: {
+  to?: string;
+  /** Medium, in the actions row under the title; Regular in a section (sketches 02b, 17b). */
+  strong?: boolean;
+  children: ReactNode;
+}) {
+  const link = to ? { component: RouterLink, to } : {};
+  return (
+    <ButtonBase {...link} sx={strong ? LINK_SX : { ...LINK_SX, fontWeight: 400 }}>
+      {children}
+      <span aria-hidden="true">&nbsp;→</span>
+    </ButtonBase>
+  );
+}
+
+/** A section's plain lines (history, the vehicles by model): a list, one item a line. */
+export function PanelLines({ lines }: { lines: readonly string[] }) {
+  return (
+    <Stack component="ul" sx={{ gap: '12px', m: 0, p: 0, listStyle: 'none' }}>
+      {lines.map(line => (
+        <Typography component="li" key={line} sx={BODY}>
+          {line}
+        </Typography>
+      ))}
     </Stack>
   );
 }
@@ -72,7 +159,17 @@ export function SidePanel({
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   // A new record (or the first): the heading takes focus, so a screen reader starts there.
-  useEffect(() => heading.current?.focus(), [title]);
+  // Not when it was opened from the table beside it: focus stays on the row, the arrow keys
+  // go on to the next, and the page says what the panel shows.
+  // Decided once per record: on the way to the next row the page may, for one render, not
+  // yet know it came from the table.
+  const takesFocus = useRowOpen()?.panelTakesFocus ?? true;
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    if (shown.current === title) return;
+    shown.current = title;
+    if (takesFocus) heading.current?.focus();
+  }, [title, takesFocus]);
 
   return (
     <Stack
@@ -130,7 +227,8 @@ export function SidePanel({
           <Typography
             ref={heading}
             id={headingId}
-            component="h2"
+            // The page's own heading when the panel takes the list's place (its h1 is hidden).
+            component={fullWidth ? 'h1' : 'h2'}
             tabIndex={-1}
             sx={{
               fontSize: 22,
@@ -144,18 +242,8 @@ export function SidePanel({
           >
             {title}
           </Typography>
-          {subtitle && (
-            <Typography sx={{ fontSize: 14, lineHeight: '20px', color: P.textSubdued }}>
-              {subtitle}
-            </Typography>
-          )}
-          {meta && (
-            <Typography
-              sx={{ fontSize: 12, lineHeight: '17px', fontWeight: 500, color: P.textSubdued }}
-            >
-              {meta}
-            </Typography>
-          )}
+          {subtitle && <Typography sx={{ ...BODY, color: P.textSubdued }}>{subtitle}</Typography>}
+          {meta && <Typography sx={{ ...SMALL, fontWeight: 500 }}>{meta}</Typography>}
         </Stack>
         {!fullWidth && (
           <IconButton
@@ -168,11 +256,15 @@ export function SidePanel({
         )}
       </Stack>
       {actions && (
-        <Stack direction="row" sx={{ gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+        // Positioned: a button's panel (Legg i flåte) opens from this row's left edge.
+        <Stack
+          direction="row"
+          sx={{ gap: '12px', alignItems: 'center', flexWrap: 'wrap', position: 'relative' }}
+        >
           {actions}
         </Stack>
       )}
-      {children}
+      <SectionLevel.Provider value={fullWidth ? 'h2' : 'h3'}>{children}</SectionLevel.Provider>
     </Stack>
   );
 }

@@ -10,6 +10,9 @@ export interface RowOpen {
   /** The panel's element id, for the open button's `aria-controls`. */
   panelId: string;
   open: (id: string) => void;
+  /** The panel takes focus as it shows a record: not when the row was opened from the table
+   *  beside it, so the keyboard can go on to the next row (master–detail). */
+  panelTakesFocus: boolean;
 }
 
 export const RowOpenContext = createContext<RowOpen | null>(null);
