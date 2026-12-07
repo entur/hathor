@@ -291,8 +291,13 @@ export default function RegisterPage() {
         {openLabel && !panelTakesFocus ? t('register.vehicles.details', { name: openLabel }) : ''}
       </Box>
       {/* Not stretched to the page's height: then the list would scroll inside itself. The page
-          scrolls as a whole, and the panel stays in view while it does. */}
-      <Box ref={wrap} sx={{ display: 'flex', alignItems: 'flex-start' }}>
+          scrolls as a whole, and the panel (fixed to the screen) stays in view while it does.
+          PageShell is a fixed-height frame that clips what overflows it, so the scrolling is
+          done here: without it a long list was cut off and its pager never reached. */}
+      <Box
+        ref={wrap}
+        sx={{ display: 'flex', alignItems: 'flex-start', flex: 1, minHeight: 0, overflowY: 'auto' }}
+      >
         <Box
           sx={listSx}
           // Escape in the table closes the panel beside it too: focus stays in the table now.
