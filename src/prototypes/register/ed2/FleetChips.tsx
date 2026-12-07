@@ -28,7 +28,8 @@ export function FleetBadge({ name }: { name: string }) {
         bgcolor: P.primaryWeak,
         color: P.text,
         fontSize: 12,
-        fontWeight: 500,
+        // Regular: in a table the badges are context, the registration number leads (squint test).
+        fontWeight: 400,
         lineHeight: '20px',
       }}
     >
