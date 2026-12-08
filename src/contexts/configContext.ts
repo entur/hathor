@@ -18,11 +18,6 @@ export interface SandboxFeatures {
    * picture above the TOC on their form pages. Off, those places have no picture.
    */
   BusPictures?: boolean;
-  /**
-   * The register: the vehicles as one table with a details panel, at `/register`, and its
-   * nav-rail item. The prototype's Kjøretøy view on real data; off, there is no route.
-   */
-  Register?: boolean;
 }
 
 export interface Config {

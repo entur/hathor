@@ -13,13 +13,13 @@ export default meta;
 
 type Story = StoryObj;
 
-/** `/register`: the table, with the search, the filter chips and the column picker. */
-export const Default: Story = { render: () => <AppAt path="/register" /> };
+/** `/vehicles`: the table, with the search, the filter chips and the column picker. */
+export const Default: Story = { render: () => <AppAt path="/vehicles" /> };
 
 /** `?view=fleets`: the fleets, with the fleet on the other side of each contract number. */
-export const Fleets: Story = { render: () => <AppAt path="/register?view=fleets" /> };
+export const Fleets: Story = { render: () => <AppAt path="/vehicles?view=fleets" /> };
 
-/** `/register?id=…`: a vehicle's details panel beside the table. */
+/** `/vehicles?id=…`: a vehicle's details panel beside the table. */
 export const DetailsOpen: Story = {
-  render: () => <AppAt path="/register?id=NMR:Vehicle:rail-1" />,
+  render: () => <AppAt path="/vehicles?id=NMR:Vehicle:rail-1" />,
 };

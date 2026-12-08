@@ -1019,7 +1019,7 @@ The register prototype (`src/prototypes/register/`) is one landing page with thr
 ### Decision
 
 - **Generic parts move to `src/components/register/`**, translated through i18next: `RegisterTable`, `FilterChip`, `ColumnPicker`, `SidePanel`, `StatusLine`, `OpenRowButton`, `FleetBadge`, the page frame (`pageStyle.ts`) and the sketch's tokens (`registerStyle.ts`, `panelStyle.ts`). The prototype imports them from there, so the story and the app draw the same pieces.
-- **The app page is built on real data, one view at a time.** Kjøretøy is `/register` (`data/vehicles/components/register/`): a `Vehicle` from the vehicles query folded into a row (`toRegisterRow`), with its fleets from `Vehicle.fleets`. Flåter and the fleet actions follow; Kontraktskjøretøy waits for Sobek's agreement model.
+- **The app page is built on real data, one view at a time.** Kjøretøy is `/register` while it is flagged, then `/vehicles` (`data/vehicles/components/register/`): a `Vehicle` from the vehicles query folded into a row (`toRegisterRow`), with its fleets from `Vehicle.fleets`. Flåter and the fleet actions follow; Kontraktskjøretøy waits for Sobek's agreement model.
 - **Behind `sandboxFeatures.Register`**, route and nav item, alongside `/vehicles` and `/vehicle-types`, which stay until the register replaces them.
 - **Search and filters run in the browser** over the organisation's full list, as the prototype does and as `useVehicles` already fetches it. `VehicleFilter` has no filter on fleet or registration number.
 - **The row's model summary** ("Buss · 12,0 m · Lavgulv …") and the panel's history are left out: the vehicles query carries only the vehicle type's name and mode, and Sobek returns no per-vehicle history.
@@ -1044,3 +1044,10 @@ The register prototype (`src/prototypes/register/`) is one landing page with thr
 - **Only the organisation's own physical fleets can be chosen**; a fleet shared with it is read only. A contract fleet holds requirements, not vehicles.
 - **"Koblet til" is a convention**: the physical fleet and the contract fleet that share a contract number. Sobek has no such relation; if it gets one, `toFleetRows` is the one place to change.
 - **Left out:** agreement names, "Kravdekning" (requirements met) and creating or editing a fleet, none of which Sobek's schema carries or the page offers yet. No button that does nothing.
+
+### The register replaces the vehicle list (added 2026-12-08)
+
+- **`/vehicles` is the register.** It was built at `/register`; the route is now the vehicles' list itself. `VehicleCollectionPage`, `vehicleCollectionConfig` and the vehicles collection story are removed; the nav rail and the home card keep pointing at `/vehicles`. `/register` was never released, so it has no redirect.
+- **`/vehicles/:id` stays** as the vehicle's own page (and `/vehicles/new`), until "edit one vehicle" is rebuilt in the register. Back returns to `/vehicles`, the register.
+- **The `Register` flag is gone**, since a flag-off app would have no vehicle list. The page is on for everyone, with its fleet changes.
+- **e2e:** `vehicles.spec.ts` enters the form page from the register's details panel; the Cards toggle and focus-ring tests belonged to the old list and are dropped. The import-state-refresh check no longer visits the vehicles list (no Edit links, filters in its own URL).

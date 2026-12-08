@@ -15,7 +15,6 @@ import SessionExpiredDialog from './components/dialogs/SessionExpiredDialog.tsx'
 import PageShell from './pages/shell/PageShell.tsx';
 import VehicleTypeCollectionPage from './data/vehicle-types/components/VehicleTypeCollectionPage.tsx';
 import VehicleTypeDetailsPage from './data/vehicle-types/components/VehicleTypeDetailsPage.tsx';
-import VehicleCollectionPage from './data/vehicles/components/VehicleCollectionPage.tsx';
 import VehicleDetailsPage from './data/vehicles/components/VehicleDetailsPage.tsx';
 import DeckPlanCollectionPage from './data/deck-plans/components/DeckPlanCollectionPage.tsx';
 import RegisterPage from './pages/register/RegisterPage.tsx';
@@ -47,8 +46,6 @@ export default function App() {
 
   const theme = useAppTheme(themePath, setThemePath);
   const isFeatureOn = useIsFeatureOn();
-  const register = (page: ReactNode) =>
-    isFeatureOn('Register') ? page : <Navigate to="/" replace />;
   const deckPlans = (page: ReactNode) =>
     isFeatureOn('DeckPlans') ? page : <Navigate to="/" replace />;
 
@@ -90,9 +87,10 @@ export default function App() {
                     path="contractual-vehicle-types/:id"
                     element={<VehicleTypeDetailsPage kind="CONTRACTUAL" />}
                   />
-                  <Route path="vehicles" element={<VehicleCollectionPage />} />
+                  {/* The list is the register; the vehicle's own page stays until its editor is rebuilt there. */}
+                  <Route path="vehicles" element={<RegisterPage />} />
                   <Route path="vehicles/:id" element={<VehicleDetailsPage />} />
-                  <Route path="register" element={register(<RegisterPage />)} />
+                  <Route path="register" element={<RegisterPage />} />
                   <Route path="deck-plans" element={deckPlans(<DeckPlanCollectionPage />)} />
                   <Route path="deck-plans/:id" element={deckPlans(<DeckPlanDetailsPage />)} />
                 </Route>

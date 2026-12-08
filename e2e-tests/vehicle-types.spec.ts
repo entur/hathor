@@ -34,7 +34,7 @@ const BELOW_FOLD = 20;
 const footerSave = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
 /** The form page's footer Cancel. */
 const footerCancel = (page: Page) => page.getByRole('button', { name: 'Cancel', exact: true });
-/** A Menu link off the form page (the rail's Vehicles item). */
+/** A Menu link off the form page (the rail's register item, the vehicles' list). */
 const menuVehicles = (page: Page) => page.getByTestId('nav-rail').locator('a[href="/vehicles"]');
 /** The form page's table of contents (the list from `lg` up). */
 const toc = (page: Page) => page.getByRole('navigation', { name: 'Sections' });

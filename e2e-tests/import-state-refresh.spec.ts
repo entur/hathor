@@ -139,7 +139,8 @@ test.describe('#141 import filter leaks into sibling lists', () => {
     // prior hop. The #141 signature is exactly the report's: what a full reload (F5) shows must equal
     // what client-side navigation shows. A leak would filter the sibling list (count drops to 0/1)
     // while F5 shows the full org list — so the two counts would diverge.
-    for (const href of ['/vehicles', '/deck-plans']) {
+    // The register is not here: it keeps its filters in its own URL, and has no Edit links to count.
+    for (const href of ['/deck-plans']) {
       // Ground truth: a full reload of the list (F5 clears the leak).
       await page.goto(href);
       await selectFirstOrg(page);

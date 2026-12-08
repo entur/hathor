@@ -24,7 +24,7 @@ if (STORY_THEME.fonts)
 
 // Stories render every flag-gated feature; a missing flag would hide it (useIsFeatureOn).
 const STORY_CONFIG: Config = {
-  sandboxFeatures: { DeckPlans: true, BusPictures: true, Register: true },
+  sandboxFeatures: { DeckPlans: true, BusPictures: true },
 };
 
 const preview: Preview = {
