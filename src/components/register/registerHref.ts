@@ -1,22 +1,16 @@
 /**
- * The register's addresses: which view, which row's panel is open, and which filters are on.
- * All in the query string, so a link shares the same view, panel and filters, and Back steps
+ * The register's addresses: which view (its path), which row's panel is open and which filters
+ * are on (the query string), so a link shares the same view, panel and filters, and Back steps
  * between them.
  */
+import { REGISTER_VIEWS, placeInfo, type RegisterView } from './registryPlaces.ts';
 
-export type RegisterView = 'vehicles' | 'fleets';
 /** The open row: a shared link opens the same panel, Back closes it. */
 export const ID_PARAM = 'id';
 
-/** Each view is a page of its own: `/vehicles` and `/fleets`. */
-export const REGISTER_PATHS: Record<RegisterView, string> = {
-  vehicles: '/vehicles',
-  fleets: '/fleets',
-};
-
-/** The view an address shows. */
+/** The view an address shows; Kjøretøy for any other. */
 export const viewOfPath = (pathname: string): RegisterView =>
-  pathname === REGISTER_PATHS.fleets ? 'fleets' : 'vehicles';
+  REGISTER_VIEWS.find(v => placeInfo(v).path === pathname) ?? 'vehicles';
 
 /**
  * A register address, from nothing: the view's path, the open row and filters by key, as the
@@ -34,5 +28,6 @@ export const registerHref = (
   if (to.id) p.set(ID_PARAM, to.id);
   for (const [key, value] of Object.entries(to.filters ?? {})) p.append(key, value);
   const query = p.toString();
-  return query ? `${REGISTER_PATHS[view]}?${query}` : REGISTER_PATHS[view];
+  const { path } = placeInfo(view);
+  return query ? `${path}?${query}` : path;
 };

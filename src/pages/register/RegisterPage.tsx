@@ -23,12 +23,8 @@ import {
 import { P } from '../../components/register/registerStyle.ts';
 import { RegisterNav } from '../../components/register/RegisterNav.tsx';
 import { RegisterTable } from '../../components/register/RegisterTable.tsx';
-import {
-  ID_PARAM,
-  registerHref,
-  viewOfPath,
-  type RegisterView,
-} from '../../components/register/registerHref.ts';
+import { ID_PARAM, registerHref, viewOfPath } from '../../components/register/registerHref.ts';
+import type { RegisterView } from '../../components/register/registryPlaces.ts';
 import {
   RowOpenContext,
   openButtonSelector,
