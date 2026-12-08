@@ -1,6 +1,6 @@
 import { Box, Container } from '@mui/material';
 import { Outlet } from 'react-router-dom';
-import { APP_HEADER_HEIGHT_PX, PAGE_GUTTER_VAR } from '../../components/Menu.tsx';
+import { APP_HEADER_HEIGHT_PX, PAGE_GUTTER_VAR } from '../../components/layout.ts';
 
 const GUTTER = { xs: 2, sm: 3 } as const; // theme spacing per breakpoint: MUI Container's own
 

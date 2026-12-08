@@ -16,8 +16,8 @@ type Story = StoryObj;
 /** `/vehicles`: the table, with the search, the filter chips and the column picker. */
 export const Default: Story = { render: () => <AppAt path="/vehicles" /> };
 
-/** `?view=fleets`: the fleets, with the fleet on the other side of each contract number. */
-export const Fleets: Story = { render: () => <AppAt path="/vehicles?view=fleets" /> };
+/** `/fleets`: the fleets, with the fleet on the other side of each contract number. */
+export const Fleets: Story = { render: () => <AppAt path="/fleets" /> };
 
 /** `/vehicles?id=…`: a vehicle's details panel beside the table. */
 export const DetailsOpen: Story = {

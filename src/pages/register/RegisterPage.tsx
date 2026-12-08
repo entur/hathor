@@ -1,33 +1,32 @@
 /**
  * The register: the vehicles and the fleets the organisation has access to, one table each,
  * with a details panel beside the shown one. Vehicle type, model and vehicle read as one row
- * in Kjøretøy. Each view has its own address (`?view=fleets`); the open row (`?id=`) and the
+ * in Kjøretøy. Each view has its own address (`/vehicles`, `/fleets`); the open row (`?id=`) and the
  * filters are in it too, so a link shares them and Back closes the panel or returns to the
  * view before. Side by side when the room holds both, else the panel takes the list's place
  * (WCAG 1.4.10). Focus stays in the table when a row is opened from it (the panel follows),
  * and returns to the row when the panel closes.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink, useSearchParams } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import CollectionShell from '../shell/CollectionShell.tsx';
 import { PANEL_PX } from '../../components/register/panelStyle.ts';
 import {
-  PAGE_FRAME_SX,
+  PAGE_FULL_SX,
   PAGE_SX,
-  SEGMENT_SX,
   fitsSideBySide,
   setParam,
 } from '../../components/register/pageStyle.ts';
 import { P } from '../../components/register/registerStyle.ts';
+import { RegisterNav } from '../../components/register/RegisterNav.tsx';
 import { RegisterTable } from '../../components/register/RegisterTable.tsx';
 import {
   ID_PARAM,
-  VIEW_PARAM,
-  isRegisterView,
   registerHref,
+  viewOfPath,
   type RegisterView,
 } from '../../components/register/registerHref.ts';
 import {
@@ -57,7 +56,6 @@ import {
 
 const TITLE_KEY = 'register.vehicles.title';
 const PANEL_ID = 'register-details';
-const VIEWS: readonly RegisterView[] = ['vehicles', 'fleets'];
 
 /** A physical fleet's vehicles by model, the most first. */
 const modelsOf = (memberIds: readonly string[], vehicles: readonly VehicleRegisterRow[]) => {
@@ -82,8 +80,8 @@ export default function RegisterPage() {
   const { allData: fleets, refetch: refetchFleets } = useFleets();
   const { data: organisations, currentOrganisation } = useOrganisationsContext();
   const [params, setParams] = useSearchParams();
-  const rawView = params.get(VIEW_PARAM);
-  const view: RegisterView = isRegisterView(rawView) ? rawView : 'vehicles';
+  const view: RegisterView = viewOfPath(useLocation().pathname);
+  const navigate = useNavigate();
 
   const orgName = useMemo(() => {
     const names = new Map(organisations.map(o => [o.id, o.name?.value ?? o.id]));
@@ -184,7 +182,7 @@ export default function RegisterPage() {
     clearStatus();
     // Focus stays on the view's link the user chose, not sent into the table below.
     lastOpen.current = null;
-    setParams(new URLSearchParams(registerHref(next)));
+    void navigate(registerHref(next));
   };
 
   // When the panel closes, focus goes back to the row that opened it; if the row is gone from
@@ -245,7 +243,7 @@ export default function RegisterPage() {
 
   // With the panel beside it the page fills the room left, from the left edge.
   const listSx = useMemo(() => {
-    if (!panelOpen) return [...PAGE_FRAME_SX, FILL_SX];
+    if (!panelOpen) return [...PAGE_FULL_SX, FILL_SX];
     if (!sideBySide) return { display: 'none' };
     return [
       PAGE_SX,
@@ -253,9 +251,8 @@ export default function RegisterPage() {
       {
         flex: 1,
         minWidth: 0,
-        // The sketch's 32 px page margin beside the panel; on the right, room for the panel
+        // From the shell's own gutter, as without the panel; on the right, room for the panel
         // fixed to the screen's edge.
-        ml: 'calc(32px - var(--page-inline-pad, 0px))',
         mr: `calc(${PANEL_PX + 32}px - var(--page-inline-pad, 0px))`,
       },
     ];
@@ -309,6 +306,15 @@ export default function RegisterPage() {
         >
           <CollectionShell
             titleKey={TITLE_KEY}
+            // Stale counts are not shown while the first load runs.
+            nav={
+              <RegisterNav
+                ref={segments}
+                current={view}
+                counts={loading && allData.length === 0 ? undefined : counts}
+                onShowView={show}
+              />
+            }
             subtitle={t(`register.${view}.subtitle`, { count: counts[view] })}
             // Stale while it reads again after a change: the table keeps its ticks and search.
             loading={loading && allData.length === 0}
@@ -326,46 +332,6 @@ export default function RegisterPage() {
             }
           >
             <Stack sx={{ gap: '20px', flexGrow: 1, minHeight: 0 }}>
-              {/* The views are pages with their own address: links in a navigation, the shown
-                  one aria-current, not toggle buttons (WCAG 1.3.1). A plain click stays in the
-                  page (show); a link can still open in a new tab or be copied. */}
-              <Box component="nav" aria-label={t('register.views.label')}>
-                <ToggleButtonGroup ref={segments} exclusive value={view} sx={SEGMENT_SX}>
-                  {VIEWS.map(v => (
-                    <ToggleButton
-                      key={v}
-                      value={v}
-                      component="a"
-                      href={registerHref(v)}
-                      aria-pressed={undefined}
-                      // Every view a Tab stop, as links in a navigation are.
-                      tabIndex={0}
-                      aria-current={v === view ? 'page' : undefined}
-                      onClick={e => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                        e.preventDefault();
-                        if (v !== view) show(v);
-                      }}
-                    >
-                      {t(`register.views.${v}`)}
-                      <Box
-                        component="span"
-                        // Subdued only on the chosen one's white (5.6:1), not on the track. The
-                        // space (trimmed on screen) keeps "Kjøretøy 40" two words to a screen reader.
-                        sx={{
-                          ml: '6px',
-                          color: v === view ? P.textSubdued : 'inherit',
-                          fontSize: 12,
-                          fontWeight: 500,
-                        }}
-                      >
-                        {' '}
-                        {counts[v]}
-                      </Box>
-                    </ToggleButton>
-                  ))}
-                </ToggleButtonGroup>
-              </Box>
               {view === 'vehicles' ? (
                 <RegisterTable
                   config={vehicleConfig}

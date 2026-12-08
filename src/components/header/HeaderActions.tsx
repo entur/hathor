@@ -1,28 +1,22 @@
 import { Box, IconButton, Badge, Button, Chip } from '@mui/material';
 import { getIconUrl } from '../../utils/iconLoaderUtils.ts';
 import { useTranslation } from 'react-i18next';
-import { useNavRail } from '../../contexts/NavRailContext.tsx';
 import SelectOrganisation from '../../data/organisations/components/SelectOrganisation.tsx';
 
 interface HeaderActionsProps {
-  isMobile: boolean;
   onUserIconClick: () => void;
   onSettingsIconClick: () => void;
-  onMenuIconClick: () => void;
   isAuthenticated: boolean;
   authConfigured: boolean;
 }
 
 export default function HeaderActions({
-  isMobile,
   onUserIconClick,
   onSettingsIconClick,
-  onMenuIconClick,
   isAuthenticated,
   authConfigured,
 }: HeaderActionsProps) {
   const { t } = useTranslation();
-  const { mobileOpen } = useNavRail();
 
   const renderHeaderIcon = (key: string, size = 28) => (
     <Box
@@ -73,16 +67,6 @@ export default function HeaderActions({
       >
         {renderHeaderIcon('settings')}
       </IconButton>
-      {isMobile && (
-        <IconButton
-          color="inherit"
-          onClick={onMenuIconClick}
-          aria-label={mobileOpen ? t('rail.collapse') : t('rail.expand')}
-          aria-expanded={mobileOpen}
-        >
-          {renderHeaderIcon('menu')}
-        </IconButton>
-      )}
     </Box>
   );
 }

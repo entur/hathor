@@ -34,8 +34,8 @@ const BELOW_FOLD = 20;
 const footerSave = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
 /** The form page's footer Cancel. */
 const footerCancel = (page: Page) => page.getByRole('button', { name: 'Cancel', exact: true });
-/** A Menu link off the form page (the rail's register item, the vehicles' list). */
-const menuVehicles = (page: Page) => page.getByTestId('nav-rail').locator('a[href="/vehicles"]');
+/** A link off the form page: the header's way home (the registry's bar is on the lists only). */
+const menuVehicles = (page: Page) => page.locator('header a[href="/"]').first();
 /** The form page's table of contents (the list from `lg` up). */
 const toc = (page: Page) => page.getByRole('navigation', { name: 'Sections' });
 
@@ -123,8 +123,8 @@ const interceptRailRows = (page: Page, n: number) =>
  *     Cancel at the form's end, Cancel asks before discarding and reverts, still editing;
  *     Deactivate asks first, then freezes the page under a red "Deactivated"; from `lg` a
  *     wheel over the page's left side scrolls the form too (#435)
- *   - leaving with unsaved edits (#282): a Menu link or browser Back asks first — the dialog's
- *     Cancel stays, Discard follows; with no edits a Menu link goes straight through; a create's
+ *   - leaving with unsaved edits (#282): a link out (the header's) or browser Back asks first — the dialog's
+ *     Cancel stays, Discard follows; with no edits a link out goes straight through; a create's
  *     own redirect to its new id after Save never asks; the dialog's Save saves and stays,
  *     and offers no Save while a save runs (or once it has landed clean), when the fields read
  *     only — as during a Retry read; an organisation switch asks the same way (Cancel keeps
@@ -586,7 +586,7 @@ test.describe('/vehicle-types page shell', () => {
     await expect(page).toHaveURL(new RegExp(`${LIST}$`));
   });
 
-  test('a Menu link with unsaved edits asks first: Cancel stays, Discard follows', async ({
+  test('a link out with unsaved edits asks first: Cancel stays, Discard follows', async ({
     page,
   }) => {
     const typed = edited(await openFirstRecord(page));
@@ -602,10 +602,10 @@ test.describe('/vehicle-types page shell', () => {
 
     await menuVehicles(page).click();
     await dialog.getByRole('button', { name: 'Discard' }).click();
-    await expect(page).toHaveURL(/\/vehicles$/);
+    await expect(page).toHaveURL(url => url.pathname === '/');
   });
 
-  test("the leave dialog's Save saves and stays; then the Menu link goes through", async ({
+  test("the leave dialog's Save saves and stays; then the link out goes through", async ({
     page,
   }) => {
     test.skip(IS_LIVE, 'fixture id; saves');
@@ -619,7 +619,7 @@ test.describe('/vehicle-types page shell', () => {
     await expect(page).toHaveURL(new RegExp(`${LIST}/[^/]+$`));
     await expect(name).toHaveValue('Type Omega');
     await menuVehicles(page).click();
-    await expect(page).toHaveURL(/\/vehicles$/);
+    await expect(page).toHaveURL(url => url.pathname === '/');
   });
 
   test('while a save runs the fields read only and the leave dialog offers no Save', async ({
@@ -782,10 +782,10 @@ test.describe('/vehicle-types page shell', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  test('with no unsaved edits a Menu link goes straight through', async ({ page }) => {
+  test('with no unsaved edits a link out goes straight through', async ({ page }) => {
     await openFirstRecord(page);
     await menuVehicles(page).click();
-    await expect(page).toHaveURL(/\/vehicles$/);
+    await expect(page).toHaveURL(url => url.pathname === '/');
     expect(await page.getByRole('dialog').count()).toBe(0);
   });
 });

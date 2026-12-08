@@ -45,17 +45,10 @@ export const Fleets: Story = { parameters: { search: '?view=fleets' } };
 export const ContractualVehicles: Story = { parameters: { search: '?view=contractual' } };
 
 /**
- * Kjøretøy with a vehicle's details open (sketch 10), at `?id=…`. Without the side navigation,
- * as the sketch: the panel beside the table. Open another by its Reg.nr. or a click on its row;
+ * Kjøretøy with a vehicle's details open (sketch 10), at `?id=…`. The panel beside the table. Open another by its Reg.nr. or a click on its row;
  * Close, Escape or Back closes it and focus returns to the row.
  */
 export const VehicleDetails: Story = {
-  parameters: { sideNav: false, search: '?id=NMR:Vehicle:5132' },
-};
-
-/** The same with the side navigation: below about 1560 px there is no room for both, so the
- *  panel takes the list's place, with a way back (WCAG 1.4.10). */
-export const VehicleDetailsWithSideNav: Story = {
   parameters: { search: '?id=NMR:Vehicle:5132' },
 };
 
@@ -65,29 +58,29 @@ export const VehicleDetailsWithSideNav: Story = {
  * kjøretøyene i registertabellen" opens Kjøretøy filtered on the fleet.
  */
 export const FleetDetails: Story = {
-  parameters: { sideNav: false, search: '?view=fleets&id=NMR:Fleet:1' },
+  parameters: { search: '?view=fleets&id=NMR:Fleet:1' },
 };
 
 /** A contract fleet's details (sketch 02c): the contractual vehicles it asks for, the
  *  operator's fleet that delivers them and how well they meet the requirements. */
 export const ContractFleetDetails: Story = {
-  parameters: { sideNav: false, search: '?view=fleets&id=CVT:Fleet:1' },
+  parameters: { search: '?view=fleets&id=CVT:Fleet:1' },
 };
 
 /** A local fleet with no agreement (sketch 02d): why it links to nothing, and how it could. */
 export const LocalFleetDetails: Story = {
-  parameters: { sideNav: false, search: '?view=fleets&id=NMR:Fleet:3' },
+  parameters: { search: '?view=fleets&id=NMR:Fleet:3' },
 };
 
 /** A contract fleet no operator has made a fleet for yet (sketch 02e). */
 export const ContractFleetWithoutFleet: Story = {
-  parameters: { sideNav: false, search: '?view=fleets&id=CVT:Fleet:2' },
+  parameters: { search: '?view=fleets&id=CVT:Fleet:2' },
 };
 
 /** Kontraktskjøretøy with a contractual vehicle's details open (sketch 17b): every
  *  requirement, the contract fleets that use it, and its history. */
 export const ContractualVehicleDetails: Story = {
-  parameters: { sideNav: false, search: '?view=contractual&id=CVT:VehicleType:1' },
+  parameters: { search: '?view=contractual&id=CVT:VehicleType:1' },
 };
 
 /** Three vehicles ticked, as sketch 12: two in no fleet, one in Reserve Agder. */
@@ -99,7 +92,6 @@ const SKETCH_12_IDS = ['NMR:Vehicle:5134', 'NMR:Vehicle:5137', 'NMR:Vehicle:5135
  */
 export const SelectedRows: Story = {
   args: { selectedIds: SKETCH_12_IDS },
-  parameters: { sideNav: false },
 };
 
 /** "Legg i flåte" open (sketch 12): the own fleets as checkboxes, Reserve Agder ticked. The
@@ -133,9 +125,6 @@ export const RemovedWithUndo: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Fjern fra Reserve Agder' }));
   },
 };
-
-/** Without the side navigation: the sketch's full width. */
-export const WithoutSideNav: Story = { parameters: { sideNav: false } };
 
 /** Nothing in the register yet. */
 export const Empty: Story = { args: { vehicles: [], fleets: [], contracts: [] } };

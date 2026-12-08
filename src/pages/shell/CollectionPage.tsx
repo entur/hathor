@@ -6,6 +6,7 @@ import NewEntityFab from '../../components/NewEntityFab.tsx';
 import { useOrganisationsContext } from '../../contexts/useOrganisationsContext.ts';
 import { NEW_SELECTION } from '../../hooks/useEntityEditor.ts';
 import { netexText } from '../../data/netex/multilingualString.ts';
+import { RegisterNav, type RegisterNavKey } from '../../components/register/RegisterNav.tsx';
 import CollectionShell from './CollectionShell.tsx';
 
 /** The old list's deep link, `?selected=<id>` (`new` = create): bookmarks and shared links. */
@@ -16,6 +17,8 @@ interface CollectionPageProps {
   listPath: string;
   /** i18n keys: page title, New's label, the empty state (gets `{{org}}`). */
   keys: { title: string; new: string; empty: string };
+  /** Which place this list is in the registry's bar. */
+  navKey: RegisterNavKey;
   /** Test id of the New action. */
   newTestId: string;
   /** Rows in the org's list: the subtitle's count; 0 → the empty state. */
@@ -38,6 +41,7 @@ interface CollectionPageProps {
 export default function CollectionPage({
   listPath,
   keys,
+  navKey,
   newTestId,
   count,
   loading,
@@ -60,6 +64,7 @@ export default function CollectionPage({
   return (
     <CollectionShell
       titleKey={keys.title}
+      nav={<RegisterNav current={navKey} />}
       loading={loading}
       error={error}
       subtitle={[orgName, t('data.totalEntries', { count })].filter(Boolean).join(' · ')}

@@ -14,7 +14,7 @@ import { Box, ButtonBase, IconButton, Stack, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
-import { APP_HEADER_HEIGHT_PX } from '../Menu.tsx';
+import { APP_HEADER_HEIGHT_PX } from '../layout.ts';
 import { P } from './registerStyle.ts';
 import { useRowOpen } from './rowOpen.ts';
 import { BODY, PANEL_LINK_SX, PANEL_PX, SMALL } from './panelStyle.ts';

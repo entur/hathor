@@ -22,6 +22,7 @@ export default function DeckPlanCollectionPage() {
     <CollectionPage
       listPath={DECK_PLANS_PATH}
       keys={KEYS}
+      navKey="deckPlans"
       newTestId="create-deck-plan-fab"
       count={allData.length}
       loading={loading}

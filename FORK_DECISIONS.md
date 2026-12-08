@@ -1039,7 +1039,7 @@ The register prototype (`src/prototypes/register/`) is one landing page with thr
 
 ### Fleets (added 2026-12-07)
 
-- **The page is `src/pages/register/RegisterPage.tsx`**: it spans vehicles and fleets, so it is not an entity's page. The switch between Kjøretøy and Flåter is `?view=fleets`; the row and filters are in the address too.
+- **The page is `src/pages/register/RegisterPage.tsx`**: it spans vehicles and fleets, so it is not an entity's page. Kjøretøy and Flåter are `/vehicles` and `/fleets`; the open row and the filters are in the query string.
 - **Vehicles are put in fleets for real**, on `addToFleet` / `removeFromFleet`. A change is planned first (`planFleetChange`): a vehicle already in, or not in, a fleet is left out, so the message says only what changed and Undo is the same steps the other way round. Sobek takes one fleet per call, so several fleets are several calls, stopped at the first failure; the lists are read again afterwards, without the loading page, so the table keeps its ticks and search.
 - **Only the organisation's own physical fleets can be chosen**; a fleet shared with it is read only. A contract fleet holds requirements, not vehicles.
 - **"Koblet til" is a convention**: the physical fleet and the contract fleet that share a contract number. Sobek has no such relation; if it gets one, `toFleetRows` is the one place to change.
@@ -1050,4 +1050,5 @@ The register prototype (`src/prototypes/register/`) is one landing page with thr
 - **`/vehicles` is the register.** It was built at `/register`; the route is now the vehicles' list itself. `VehicleCollectionPage`, `vehicleCollectionConfig` and the vehicles collection story are removed; the nav rail and the home card keep pointing at `/vehicles`. `/register` was never released, so it has no redirect.
 - **`/vehicles/:id` stays** as the vehicle's own page (and `/vehicles/new`), until "edit one vehicle" is rebuilt in the register. Back returns to `/vehicles`, the register.
 - **The `Register` flag is gone**, since a flag-off app would have no vehicle list. The page is on for everyone, with its fleet changes.
+- **The side navigation is gone.** The nav rail, its drawer and the header's menu button are removed. The lists share one bar, `RegisterNav` (Kjøretøy, Flåter, Vehicle types, Contractual vehicle types, Deck plans), shown under the title by `CollectionShell` on each list; Kjøretøy and Flåter are `/vehicles` and `/fleets`, one page with two views, and the others keep their own addresses. Home is reached by the header's logo, and a form page by its list or Back. The bar is not on the form pages or on Home.
 - **e2e:** `vehicles.spec.ts` enters the form page from the register's details panel; the Cards toggle and focus-ring tests belonged to the old list and are dropped. The import-state-refresh check no longer visits the vehicles list (no Edit links, filters in its own URL).

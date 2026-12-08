@@ -32,6 +32,7 @@ export default function VehicleTypeCollectionPage({ kind }: { kind: VehicleTypeK
     <CollectionPage
       listPath={path}
       keys={keys}
+      navKey={kind === 'PHYSICAL' ? 'vehicleTypes' : 'contractualVehicleTypes'}
       newTestId={newTestId}
       count={allData.length}
       loading={loading}

@@ -68,7 +68,6 @@ No state library — uses React Context API exclusively:
 - **EditingContext** — the mounted editor's dirty flag, read by the header's org picker (asks before an org switch drops edits)
 - **CustomizationContext** — the active theme out of `config.themeConfigs`, picked in Settings (≥ 2 listed), persisted to localStorage
 - **SessionContext** — OIDC token expiry monitoring
-- **NavRailContext** — the mobile side-navigation drawer's open state, the rail width and Linje's desktop breakpoint (#418)
 
 Data fetching uses custom hooks per entity with local `useState` (e.g. `useVehicleTypes`).
 
@@ -93,7 +92,7 @@ When in doubt about whether a single hathor query has drifted, grep the canonica
 
 ### Routing
 
-React Router v7 data router — `createBrowserRouter` in `src/main.tsx` with one splat route around the providers (so the signin callback can navigate, and a form page can `useBlocker`, #282), routes as descendant `<Routes>` in `src/App.tsx`, wrapped in the persistent left **Nav Rail** shell (`NavRailProvider` / `AppShell`, #65). Protected routes use `<ProtectedRoute>` (OIDC check). Entity editing is a form page at `/<entity>/:id`.
+React Router v7 data router — `createBrowserRouter` in `src/main.tsx` with one splat route around the providers (so the signin callback can navigate, and a form page can `useBlocker`, #282), routes as descendant `<Routes>` in `src/App.tsx`, with no side navigation: the lists of the vehicle registry (`/vehicles`, `/vehicle-types`, `/contractual-vehicle-types`, `/deck-plans`) share one bar, `RegisterNav` (`src/components/register/`), under the title (`CollectionShell`'s `nav`). Protected routes use `<ProtectedRoute>` (OIDC check). Entity editing is a form page at `/<entity>/:id`.
 
 ### Internationalization
 

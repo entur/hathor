@@ -61,20 +61,22 @@ export const PAGE_SX = {
   },
 } as const;
 
-/** The page alone: PAGE_PX wide, centred on the whole screen, not just the room beside the
- *  side navigation. The left margin puts the page's middle at the screen's middle and is never
- *  below 0, so where the side navigation is in the way the page moves right just enough to
- *  clear it. A fixed margin (not auto) keeps it filling the room up to PAGE_PX on a narrower
- *  screen. */
+/** The page alone: PAGE_PX wide, centred on the screen. The left margin puts the page's middle
+ *  at the screen's middle and is never below 0; a fixed margin (not auto) keeps it filling
+ *  the room up to PAGE_PX on a narrower screen. */
 export const PAGE_FRAME_SX = [
   PAGE_SX,
   {
     flex: 1,
     minWidth: 0,
     maxWidth: PAGE_PX,
-    ml: `max(0px, calc((100vw - ${PAGE_PX}px) / 2 - var(--nav-rail-width, 0px) - var(--page-inline-pad, 0px)))`,
+    ml: `max(0px, calc((100vw - ${PAGE_PX}px) / 2 - var(--page-inline-pad, 0px)))`,
   },
 ];
+
+/** The page at the whole width the shell gives it, as the other lists: no cap, no centring.
+ *  The app's register uses this; the prototype keeps the sketch's PAGE_FRAME_SX. */
+export const PAGE_FULL_SX = [PAGE_SX, { flex: 1, minWidth: 0 }];
 
 /** Narrower than the panel plus this, and the panel takes the list's place (WCAG 1.4.10). */
 export const MIN_LIST_PX = 600;
