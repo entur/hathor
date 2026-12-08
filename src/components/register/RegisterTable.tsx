@@ -539,6 +539,7 @@ export function RegisterTable<R, K extends string>({
           flexDirection: 'column',
           flex: '0 1 auto',
           minHeight: 0,
+          position: 'relative',
           '& [data-testid="collection-rows"]': { minHeight: rowsMinPx },
           '& .MuiDataGrid-root .MuiDataGrid-cell': {
             fontWeight: config.cellWeight,
@@ -580,12 +581,30 @@ export function RegisterTable<R, K extends string>({
               borderBottomLeftRadius: 0,
               borderBottomRightRadius: 0,
             }),
-            // The selection bar is the card's top (sketch 12): square top corners.
-            ...(bar && { borderTopLeftRadius: 0, borderTopRightRadius: 0 }),
           },
         }}
       >
-        {bar}
+        {/* The bar floats over the grid's header row while rows are ticked (as a contextual action
+            bar replaces the header), so it takes no room of its own: the grid does not resize
+            when the first row is ticked. */}
+        {bar && (
+          <Box
+            sx={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              zIndex: 2,
+              '& > [role="region"]': {
+                minHeight: HEADER_PX + 1,
+                py: '4px',
+                borderBottom: `1px solid ${P.border}`,
+              },
+            }}
+          >
+            {bar}
+          </Box>
+        )}
         <Collection
           // A new column set remounts the grid: its widths come from `initialState`, read only
           // on mount. Sort and page are in `query`, so they stay.
