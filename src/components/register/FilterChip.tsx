@@ -4,9 +4,15 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { CAN_HOVER } from '../../theme/createThemeFromConfig.ts';
 import { P } from './registerStyle.ts';
 
+/**
+ * A choice: its `value` is what a row is matched on and what the address keeps, so it must not
+ * change with the language; its `label` is what the menu shows. A plain string is both.
+ */
+export type FilterOption = string | { value: string; label: string };
+
 export interface FilterChipProps {
   label: string;
-  options: readonly string[];
+  options: readonly FilterOption[];
   selected: readonly string[];
   onChange: (next: string[]) => void;
 }
@@ -62,7 +68,9 @@ export function FilterChip({ label, options, selected, onChange }: FilterChipPro
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
       >
-        {options.map(o => {
+        {options.map(option => {
+          const { value: o, label: optionLabel } =
+            typeof option === 'string' ? { value: option, label: option } : option;
           const checked = selected.includes(o);
           return (
             <MenuItem
@@ -78,7 +86,7 @@ export function FilterChip({ label, options, selected, onChange }: FilterChipPro
                 sx={{ p: 0, mr: 1 }}
                 slotProps={{ input: { tabIndex: -1, 'aria-hidden': true } }}
               />
-              <ListItemText>{o}</ListItemText>
+              <ListItemText>{optionLabel}</ListItemText>
             </MenuItem>
           );
         })}

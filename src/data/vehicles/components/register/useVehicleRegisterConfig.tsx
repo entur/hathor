@@ -25,6 +25,9 @@ type Entry = FieldEntry<VehicleRegisterField, VehicleRegisterRow>;
 /** One collection for every render: the grid keeps its identity. */
 const Collection = createEntityCollection(vehicleRegisterFields);
 
+/** The address's value for "no fleet", whatever language its label is in. */
+const NO_FLEET = 'none';
+
 const uniqueSorted = (values: readonly string[], language: string) =>
   [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, language));
 
@@ -174,8 +177,12 @@ export function useVehicleRegisterConfig(
         {
           key: 'transportMode',
           label: t('register.vehicles.col.transportMode'),
-          options: () => uniqueSorted(rows.map(modeText), language),
-          values: r => [modeText(r)],
+          // The mode itself is what the address keeps; only its name follows the language.
+          options: () =>
+            [...new Set(rows.map(r => r.transportMode))]
+              .map(mode => ({ value: mode, label: t(transportModeLabelKey(mode)) }))
+              .sort((a, b) => a.label.localeCompare(b.label, language)),
+          values: r => [r.transportMode],
         },
         {
           key: 'owner',
@@ -187,8 +194,8 @@ export function useVehicleRegisterConfig(
         {
           key: 'more',
           label: t('register.vehicles.filter.more'),
-          options: [noFleet],
-          values: r => (r.fleets.length === 0 ? [noFleet] : []),
+          options: [{ value: NO_FLEET, label: noFleet }],
+          values: r => (r.fleets.length === 0 ? [NO_FLEET] : []),
         },
       ],
       rowTitle: r => r.registrationNumber || r.id,

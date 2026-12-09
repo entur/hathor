@@ -108,11 +108,12 @@ export function useFleetRegisterConfig(
         {
           key: 'kind',
           label: t('register.fleets.col.kind'),
+          // The kind itself is what the address keeps; only its name follows the language.
           options: () => [
-            t('register.fleets.kind.CONTRACTUAL'),
-            t('register.fleets.kind.PHYSICAL'),
+            { value: 'CONTRACTUAL', label: t('register.fleets.kind.CONTRACTUAL') },
+            { value: 'PHYSICAL', label: t('register.fleets.kind.PHYSICAL') },
           ],
-          values: r => [kindText(r)],
+          values: r => [r.kind],
         },
         {
           key: 'organisation',

@@ -28,7 +28,7 @@ import {
 } from '../collection/index.ts';
 import { useCollectionLabels } from '../../hooks/useCollectionLabels.ts';
 import { ColumnPicker, type PickerColumn, type PickerGroup } from './ColumnPicker.tsx';
-import { FilterChip } from './FilterChip.tsx';
+import { FilterChip, type FilterOption } from './FilterChip.tsx';
 import { P } from './registerStyle.ts';
 import { SMALL_BUTTON_SX } from './panelStyle.ts';
 import { useMeasuredWidth } from './useMeasuredWidth.ts';
@@ -39,8 +39,10 @@ const asIs = (px: number) => px;
 export interface RegisterFilter<R> {
   key: string;
   label: string;
-  /** The choices; a function when they are translated, so they follow the current language. */
-  options: readonly string[] | (() => readonly string[]);
+  /** The choices; a function when their labels are translated, so they follow the current
+   *  language. A choice's value is kept in the address and matched against `values`, so it is
+   *  a stable key (an enum member), never a translated text; only its label is translated. */
+  options: readonly FilterOption[] | (() => readonly FilterOption[]);
   values: (row: R) => readonly string[];
 }
 
