@@ -5,7 +5,15 @@
  * search, filter, column and paging state, and filters and searches the rows itself before the
  * collection sees them (the collection's own tools are off).
  */
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -34,6 +42,32 @@ import { SMALL_BUTTON_SX } from './panelStyle.ts';
 import { useMeasuredWidth } from './useMeasuredWidth.ts';
 
 const asIs = (px: number) => px;
+
+/** The selection bar the page drew for the ticked rows, for the grid's toolbar to show. */
+const BarContext = createContext<ReactNode>(null);
+
+/**
+ * The grid's toolbar slot: the selection bar, in the grid's card above the header. Its own
+ * border and corners are the grid card's here.
+ *
+ * @returns {JSX.Element} the bar
+ */
+function SelectionToolbar() {
+  const bar = useContext(BarContext);
+  return (
+    <Box
+      sx={{
+        '& > [role="region"]': {
+          border: 0,
+          borderBottom: `1px solid ${P.border}`,
+          borderRadius: 0,
+        },
+      }}
+    >
+      {bar}
+    </Box>
+  );
+}
 
 /** A filter chip: its choices, and the values a row has for it (OR within, AND across). */
 export interface RegisterFilter<R> {
@@ -377,6 +411,11 @@ export function RegisterTable<R, K extends string>({
     }),
     [config, widths, open, grows, minWidths, t]
   );
+  // The ticked rows that are shown ("exclude": all but those ids, as the header checkbox
+  // ticks). Not the ones a search or filter hides: an action must not reach rows nobody sees.
+  // Cheap at the prototype's size, so not memoised.
+  const selected = selectable ? shownRows.filter(isTicked) : [];
+  const barShown = selected.length > 0;
   // The selection rides along with the grid's other props, so it survives a remount.
   const slots = useMemo<EntityCollectionProps<R, K>['slotProps']>(
     () => ({
@@ -384,7 +423,11 @@ export function RegisterTable<R, K extends string>({
         ...gridSlots?.dataGrid,
         rowSelectionModel: selection,
         onRowSelectionModelChange: setSelection,
-        slots: { noRowsOverlay: NoHits },
+        // The selection bar is the grid's own toolbar, above its header: part of the grid, in
+        // its reading order, and nothing covered. It is drawn from `BarContext`, so a new bar
+        // does not hand the grid new props.
+        slots: { noRowsOverlay: NoHits, toolbar: SelectionToolbar },
+        showToolbar: barShown,
         slotProps: {
           noRowsOverlay: {
             text: noHits ?? labels.empty,
@@ -393,12 +436,8 @@ export function RegisterTable<R, K extends string>({
         },
       },
     }),
-    [gridSlots, selection, noHits, labels.empty, reset]
+    [gridSlots, selection, barShown, noHits, labels.empty, reset]
   );
-  // The ticked rows that are shown ("exclude": all but those ids, as the header checkbox
-  // ticks). Not the ones a search or filter hides: an action must not reach rows nobody sees.
-  // Cheap at the prototype's size, so not memoised.
-  const selected = selectable ? shownRows.filter(isTicked) : [];
   const bar =
     selectable && selected.length > 0
       ? selectable.bar(
@@ -541,7 +580,6 @@ export function RegisterTable<R, K extends string>({
           flexDirection: 'column',
           flex: '0 1 auto',
           minHeight: 0,
-          position: 'relative',
           '& [data-testid="collection-rows"]': { minHeight: rowsMinPx },
           '& .MuiDataGrid-root .MuiDataGrid-cell': {
             fontWeight: config.cellWeight,
@@ -586,40 +624,21 @@ export function RegisterTable<R, K extends string>({
           },
         }}
       >
-        {/* The bar floats over the grid's header row while rows are ticked (as a contextual action
-            bar replaces the header), so it takes no room of its own: the grid does not resize
-            when the first row is ticked. */}
-        {bar && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              zIndex: 2,
-              '& > [role="region"]': {
-                minHeight: HEADER_PX + 1,
-                py: '4px',
-                borderBottom: `1px solid ${P.border}`,
-              },
-            }}
-          >
-            {bar}
-          </Box>
-        )}
-        <Collection
-          // A new column set remounts the grid: its widths come from `initialState`, read only
-          // on mount. Sort and page are in `query`, so they stay.
-          key={`${panelOpen}:${columns.map(c => c.field).join()}`}
-          rows={shownRows}
-          columns={columns}
-          labels={viewLabels}
-          tools={false}
-          rowTitle={config.rowTitle}
-          slotProps={slots}
-          query={query}
-          onQueryChange={setQuery}
-        />
+        <BarContext.Provider value={bar}>
+          <Collection
+            // A new column set remounts the grid: its widths come from `initialState`, read only
+            // on mount. Sort and page are in `query`, so they stay.
+            key={`${panelOpen}:${columns.map(c => c.field).join()}`}
+            rows={shownRows}
+            columns={columns}
+            labels={viewLabels}
+            tools={false}
+            rowTitle={config.rowTitle}
+            slotProps={slots}
+            query={query}
+            onQueryChange={setQuery}
+          />
+        </BarContext.Provider>
         {footnote &&
           (footInCard ? (
             // The card's last row (sketch: inside the card, under the rows' own line).
