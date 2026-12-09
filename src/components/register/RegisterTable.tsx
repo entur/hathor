@@ -98,6 +98,9 @@ export interface RegisterViewConfig<R, K extends string> {
   /** With minWidths: cells wrap to more lines and a row grows to hold them (long names,
    *  agreements). Left out: one line per row at the sketch's height (short values). */
   wrapCells?: boolean;
+  /** With wrapCells: the cells hold more than one line (a name with its id under it), so rows
+   *  grow to hold them also with the panel open, when the shared room (minWidths) is off. */
+  multiline?: boolean;
   widths: Partial<Record<K, number>>;
   /** A checkbox column (row selection), as the Kjøretøy view has. */
   selectable: boolean;
@@ -334,6 +337,8 @@ export function RegisterTable<R, K extends string>({
   // Shared room (minWidths) only with the panel shut: open, the panel's own rule decides
   // which columns step aside, by their fixed widths.
   const minWidths = panelOpen ? undefined : config.minWidths;
+  // Cells wrap and rows grow: in the shared room, or always for cells of more than one line.
+  const wraps = Boolean(config.wrapCells && (minWidths || config.multiline));
   // Said in the card's last row, so no one wonders where the columns went (sketch 02b, 17b).
   // In the table's column order, as the sketch says them (Motpart og Koblet til).
   const hiddenLabels = config.columns
@@ -365,7 +370,7 @@ export function RegisterTable<R, K extends string>({
         columnHeaderHeight: HEADER_PX,
         rowHeight: config.rowHeight,
         // Wrapping columns: a row as tall as its text needs, never cut, the sketch's height at least.
-        ...(minWidths && config.wrapCells && { getRowHeight: () => 'auto' as const }),
+        ...(wraps && { getRowHeight: () => 'auto' as const }),
         ...(open && {
           // The open row: a bar on its left edge, not the checked rows' fill, so "open" and
           // "selected" never look alike. The row's button says it in words (aria-expanded).
@@ -585,15 +590,14 @@ export function RegisterTable<R, K extends string>({
             fontWeight: config.cellWeight,
             // Shrunk columns wrap instead of cutting the text (minWidths).
             // Centred in the row as before, now that a line is 20 px, not the row's height.
-            ...(minWidths &&
-              config.wrapCells && {
-                whiteSpace: 'normal',
-                lineHeight: '20px',
-                display: 'flex',
-                alignItems: 'center',
-                minHeight: config.rowHeight,
-                py: '8px',
-              }),
+            ...(wraps && {
+              whiteSpace: 'normal',
+              lineHeight: '20px',
+              display: 'flex',
+              alignItems: 'center',
+              minHeight: config.rowHeight,
+              py: '8px',
+            }),
           },
           // A click anywhere on the row opens it (onCellClick): the hand says so.
           ...(open && { '& .MuiDataGrid-row': { cursor: 'pointer' } }),

@@ -75,6 +75,7 @@ export default function App() {
                 {/* The list is the register; the vehicle's own page stays until its editor is rebuilt there. */}
                 <Route path="vehicles" element={<RegisterPage />} />
                 <Route path="fleets" element={<RegisterPage />} />
+                <Route path="contractual-vehicles-v2" element={<RegisterPage />} />
                 <Route path="vehicles/:id" element={<VehicleDetailsPage />} />
                 <Route path="register" element={<RegisterPage />} />
                 <Route path="deck-plans" element={deckPlans(<DeckPlanCollectionPage />)} />
