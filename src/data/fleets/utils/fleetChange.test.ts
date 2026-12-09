@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { changedVehicleIds, invertMode, planFleetChange } from './fleetChange.ts';
+import { changedVehicleIds, groupSteps, invertMode, planFleetChange } from './fleetChange.ts';
 
 const A = { id: 'NMR:Fleet:1', name: 'Kristiansand bybuss' };
 const B = { id: 'NMR:Fleet:2', name: 'Reserve Agder' };
@@ -35,5 +35,25 @@ describe('invertMode and changedVehicleIds', () => {
   it('counts a vehicle once however many fleets it changes in', () => {
     const steps = planFleetChange('add', [v2], [A, B]);
     expect(changedVehicleIds(steps)).toEqual([v2.id]);
+  });
+});
+
+describe('groupSteps', () => {
+  it('keeps who went into which fleet: different vehicles are different groups', () => {
+    // One vehicle changes in A, two in B (v1 is already in A).
+    const steps = planFleetChange('add', [v1, v2], [A, B]);
+    expect(groupSteps(steps)).toEqual([
+      { vehicleIds: [v2.id], fleetNames: [A.name] },
+      { vehicleIds: [v1.id, v2.id], fleetNames: [B.name] },
+    ]);
+  });
+
+  it('joins the fleets that changed for the same vehicles', () => {
+    const steps = planFleetChange('add', [v2], [A, B]);
+    expect(groupSteps(steps)).toEqual([{ vehicleIds: [v2.id], fleetNames: [A.name, B.name] }]);
+  });
+
+  it('is empty for no steps', () => {
+    expect(groupSteps([])).toEqual([]);
   });
 });

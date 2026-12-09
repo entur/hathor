@@ -14,7 +14,7 @@ import { changeFleets } from '../../../fleets/api/changeFleet.ts';
 import type { Fleet } from '../../../fleets/types/fleet.ts';
 import { graphqlErrMsg } from '../../../graphqlErrMsg.ts';
 import {
-  changedVehicleIds,
+  groupSteps,
   invertMode,
   planFleetChange,
   type FleetMode,
@@ -93,12 +93,15 @@ export function useFleetChanges({ rows, refetch }: Options) {
       // Read again also after a failure: the steps before it went through.
       await refetch().catch(() => {});
       const { done, error } = result;
-      const doneText = done.length
-        ? t(mode === 'add' ? 'register.change.added' : 'register.change.removed', {
-            who: whoText(changedVehicleIds(done)),
-            fleets: listText(done.map(s => s.fleetName)),
+      // One sentence per set of vehicles: they did not all go into every fleet named.
+      const doneText = groupSteps(done)
+        .map(g =>
+          t(mode === 'add' ? 'register.change.added' : 'register.change.removed', {
+            who: whoText(g.vehicleIds),
+            fleets: listText(g.fleetNames),
           })
-        : '';
+        )
+        .join(' ');
       if (error) {
         const reason = graphqlErrMsg(error);
         announce({

@@ -49,3 +49,28 @@ export const invertMode = (mode: FleetMode): FleetMode => (mode === 'add' ? 'rem
 export const changedVehicleIds = (steps: readonly FleetStep[]): string[] => [
   ...new Set(steps.flatMap(s => s.vehicleIds)),
 ];
+
+/** Fleets that changed for the same vehicles. */
+export interface StepGroup {
+  vehicleIds: string[];
+  fleetNames: string[];
+}
+
+/**
+ * The steps grouped by the vehicles they changed, so a message can say who went into which
+ * fleets: the same vehicles in two fleets are one sentence, different vehicles another. In the
+ * order the groups first appear.
+ *
+ * @param {readonly FleetStep[]} steps the steps that went through
+ * @returns {StepGroup[]} one group per distinct set of vehicles
+ */
+export function groupSteps(steps: readonly FleetStep[]): StepGroup[] {
+  const groups = new Map<string, StepGroup>();
+  for (const s of steps) {
+    const key = [...s.vehicleIds].sort().join('|');
+    const group = groups.get(key);
+    if (group) group.fleetNames.push(s.fleetName);
+    else groups.set(key, { vehicleIds: s.vehicleIds, fleetNames: [s.fleetName] });
+  }
+  return [...groups.values()];
+}
