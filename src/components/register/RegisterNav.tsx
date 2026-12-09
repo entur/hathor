@@ -1,7 +1,7 @@
 /**
- * The bar over the vehicle registry's lists: Kjøretøy and Flåter (two views of one page), then
- * the vehicle types, the contractual vehicle types and the deck plans (pages of their own,
- * with their own addresses). One bar on each of those lists, in place of a side navigation.
+ * The bar over the vehicle registry's lists: Kjøretøy, Flåter and the contractual vehicle types
+ * (views of one page), then the vehicle types and the deck plans (pages of their own, with
+ * their own addresses). One bar on each of those lists, in place of a side navigation.
  * The views are links in a navigation, the shown one `aria-current` (WCAG 1.3.1); a plain
  * click moves within the app, and the link can still be opened in a new tab or copied.
  */

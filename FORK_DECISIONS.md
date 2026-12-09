@@ -835,7 +835,7 @@ Sobek stores two vehicle-type kinds behind one GraphQL type, told apart by `vehi
 
 ### Decision
 
-- One page set (`VehicleTypeCollectionPage`, `VehicleTypeDetailsPage`) takes `kind`; each kind gets its own routes and menu item: `/vehicle-types`, `/contractual-vehicle-types` (`App.tsx`).
+- One page set (`VehicleTypeCollectionPage`, `VehicleTypeDetailsPage`) takes `kind`; each kind gets its own routes and menu item: `/vehicle-types`, `/contractual-vehicle-types` (`App.tsx`).  The contractual list later became a view of the register page (`/contractual-vehicle-types`); its form pages still use `VehicleTypeDetailsPage`.
 - What differs per kind — route, i18n keys, test ids, `showVehicles` — is one entry in `vehicleTypeKindConfig.ts`. Fetch, fetch-by-id and serialize pass the kind to Sobek.
 - `kind` defaults to `PHYSICAL`, so the vehicle form's type picker and the Autosys import are unchanged.
 - No Vehicles section on a contractual type: a vehicle may only refer to a physical one.

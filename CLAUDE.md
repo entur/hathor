@@ -54,7 +54,7 @@ Each entity has two routes under the `PageShell` layout route (`src/pages/shell/
 1. **Collection page** `/<entity>` — `CollectionPage` / `CollectionShell` around the entity's collection, built once by `createEntityCollection(<entity>Fields, { filterFields })` (`src/components/collection/`, wired in `data/<feature>/components/<entity>CollectionConfig.tsx`): toolbar search / filter / sort, grid or cards, pager, an Edit link per row.
 2. **Form page** `/<entity>/:id` (`new` = create) — `EntityDetailsShell` hosts the feature's `*Details`: `useEntityEditor` (read, save, deactivate) + `EditorFrame` (title row, sticky Save / Cancel footer, `LeaveGuard`) around the feature's `*Sections` (`FormSections`, table of contents).
 
-Vehicle types have two kinds, each with its own routes: `/vehicle-types` (PHYSICAL) and `/contractual-vehicle-types` (CONTRACTUAL). One page set takes a `kind` prop; what differs (route, i18n keys, test ids, the Vehicles section) is in `vehicleTypeKindConfig.ts`.
+Vehicle types have two kinds, each with its own routes: `/vehicle-types` (PHYSICAL) and `/contractual-vehicle-types` (CONTRACTUAL). The PHYSICAL list is a collection page; the CONTRACTUAL list is a view of the register page (`RegisterPage`), and only its form pages (`/contractual-vehicle-types/:id`) are the shared page set. One page set takes a `kind` prop; what differs (route, i18n keys, test ids, the Vehicles section) is in `vehicleTypeKindConfig.ts`.
 
 To add an entity: types + field mapping → data hook → `*CollectionConfig` + `*CollectionPage` → `*Sections` + `*Details` + `*DetailsPage` → routes in `App.tsx`.
 
@@ -92,7 +92,7 @@ When in doubt about whether a single hathor query has drifted, grep the canonica
 
 ### Routing
 
-React Router v7 data router — `createBrowserRouter` in `src/main.tsx` with one splat route around the providers (so the signin callback can navigate, and a form page can `useBlocker`, #282), routes as descendant `<Routes>` in `src/App.tsx`, with no side navigation: the lists of the vehicle registry (`/vehicles`, `/vehicle-types`, `/contractual-vehicle-types`, `/deck-plans`) share one bar, `RegisterNav` (`src/components/register/`), under the title (`CollectionShell`'s `nav`). Protected routes use `<ProtectedRoute>` (OIDC check). Entity editing is a form page at `/<entity>/:id`.
+React Router v7 data router — `createBrowserRouter` in `src/main.tsx` with one splat route around the providers (so the signin callback can navigate, and a form page can `useBlocker`, #282), routes as descendant `<Routes>` in `src/App.tsx`, with no side navigation: the lists of the vehicle registry (`/vehicles`, `/fleets` and `/contractual-vehicle-types` as views of `RegisterPage`, `/vehicle-types`, `/deck-plans`) share one bar, `RegisterNav` (`src/components/register/`), under the title (`CollectionShell`'s `nav`). Protected routes use `<ProtectedRoute>` (OIDC check). Entity editing is a form page at `/<entity>/:id`.
 
 ### Internationalization
 
