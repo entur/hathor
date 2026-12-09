@@ -24,13 +24,7 @@ export const REGISTRY_PLACES = {
   vehicleTypes: { path: '/vehicle-types', labelKey: 'home.features.vehicletypes.headline' },
   contractualVehicleTypes: {
     path: '/contractual-vehicle-types',
-    labelKey: 'contractualVehicleTypes.menu',
-  },
-  // The register's own view of the contractual vehicle types (sketch 17), beside the older
-  // list while it is built; the older one goes when this replaces it.
-  contractualVehiclesV2: {
-    path: '/contractual-vehicles-v2',
-    labelKey: 'register.views.contractualVehiclesV2',
+    labelKey: 'register.views.contractualVehicleTypes',
     hostedBy: 'register',
   },
   deckPlans: {

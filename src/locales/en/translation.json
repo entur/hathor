@@ -581,7 +581,7 @@
   "register.fleets.details.vehicles": "Vehicles ({{count}})",
   "register.fleets.details.noVehicles": "No vehicles in the fleet yet.",
   "register.fleets.details.seeVehicles": "See the vehicles in the register table",
-  "register.views.contractualVehiclesV2": "Contract vehicles (v2)",
+  "register.views.contractualVehicleTypes": "Contract vehicles",
   "register.contractual.subtitle_one": "{{count}} contract vehicle you have created or that is used in your agreements",
   "register.contractual.subtitle_other": "{{count}} contract vehicles you have created or that are used in your agreements",
   "register.contractual.empty": "You have no contract vehicles yet.",

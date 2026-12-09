@@ -59,7 +59,7 @@ import {
 const TITLE_KEY = 'register.vehicles.title';
 const PANEL_ID = 'register-details';
 /** A view's texts sit under `register.<this>`: its own key, but for the contract vehicles. */
-const copyOf = (view: RegisterView) => (view === 'contractualVehiclesV2' ? 'contractual' : view);
+const copyOf = (view: RegisterView) => (view === 'contractualVehicleTypes' ? 'contractual' : view);
 /** The form page of a contractual vehicle type: the editor until the register has its own. */
 const CONTRACTUAL_PATH = VEHICLE_TYPE_KIND_CONFIG.CONTRACTUAL.path;
 
@@ -114,11 +114,13 @@ export default function RegisterPage() {
   const loading = {
     vehicles: vehiclesPending,
     fleets: fleetsPending,
-    contractualVehiclesV2: typesPending,
+    contractualVehicleTypes: typesPending,
   }[view];
-  const error = { vehicles: vehiclesError, fleets: fleetsError, contractualVehiclesV2: typesError }[
-    view
-  ];
+  const error = {
+    vehicles: vehiclesError,
+    fleets: fleetsError,
+    contractualVehicleTypes: typesError,
+  }[view];
 
   const orgName = useMemo(() => {
     const names = new Map(organisations.map(o => [o.id, o.name?.value ?? o.id]));
@@ -158,7 +160,7 @@ export default function RegisterPage() {
     const config = {
       vehicles: vehicleConfig,
       fleets: fleetConfig,
-      contractualVehiclesV2: contractualConfig,
+      contractualVehicleTypes: contractualConfig,
     };
     return config[view].filters.map(f => f.key);
   }, [view, vehicleConfig, fleetConfig, contractualConfig]);
@@ -187,7 +189,7 @@ export default function RegisterPage() {
     view === 'vehicles' && openId ? vehicleRows.find(r => r.id === openId) : undefined;
   const openFleet = view === 'fleets' && openId ? fleetRows.find(r => r.id === openId) : undefined;
   const openContractual =
-    view === 'contractualVehiclesV2' && openId
+    view === 'contractualVehicleTypes' && openId
       ? contractualRows.find(r => r.id === openId)
       : undefined;
   // The row last opened from the table: while it is the one shown, focus stays in the table.
@@ -311,17 +313,18 @@ export default function RegisterPage() {
   const counts: Record<RegisterView, number> = {
     vehicles: vehicleRows.length,
     fleets: fleetRows.length,
-    contractualVehiclesV2: contractualRows.length,
+    contractualVehicleTypes: contractualRows.length,
   };
   // The bar's counts: a view's own, once its query has answered, not a 0 for one that failed.
   const navCounts: Partial<Record<RegisterView, number>> = {
     vehicles: vehiclesPending || vehiclesError ? undefined : counts.vehicles,
     fleets: fleetsPending || fleetsError ? undefined : counts.fleets,
-    contractualVehiclesV2: typesPending || typesError ? undefined : counts.contractualVehiclesV2,
+    contractualVehicleTypes:
+      typesPending || typesError ? undefined : counts.contractualVehicleTypes,
   };
   // Kjøretøy and Kontraktskjøretøy have a main action: it opens the record's form page.
-  const newPath = { vehicles: '/vehicles/new', contractualVehiclesV2: `${CONTRACTUAL_PATH}/new` }[
-    view as 'vehicles' | 'contractualVehiclesV2'
+  const newPath = { vehicles: '/vehicles/new', contractualVehicleTypes: `${CONTRACTUAL_PATH}/new` }[
+    view as 'vehicles' | 'contractualVehicleTypes'
   ];
   const action = newPath ? (
     <Button

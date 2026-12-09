@@ -580,7 +580,7 @@
   "register.fleets.details.vehicles": "Kjøretøy ({{count}})",
   "register.fleets.details.noVehicles": "Ingen kjøretøy i flåten ennå.",
   "register.fleets.details.seeVehicles": "Se kjøretøyene i registertabellen",
-  "register.views.contractualVehiclesV2": "Kontraktskjøretøy (v2)",
+  "register.views.contractualVehicleTypes": "Kontraktskjøretøy",
   "register.contractual.subtitle_one": "{{count}} kontraktskjøretøy du har opprettet eller som brukes i dine avtaler",
   "register.contractual.subtitle_other": "{{count}} kontraktskjøretøy du har opprettet eller som brukes i dine avtaler",
   "register.contractual.empty": "Du har ingen kontraktskjøretøy ennå.",
