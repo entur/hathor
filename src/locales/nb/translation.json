@@ -530,6 +530,7 @@
   "register.change.undone": "Endringen er angret.",
   "register.change.failed": "Endringen mislyktes: {{error}}",
   "register.change.partial": "{{done}} Resten mislyktes: {{error}}",
+  "register.change.refreshFailed": "{{text}} Listene kunne ikke leses på nytt ({{error}}), så tabellen kan være utdatert.",
   "register.details.removeFrom": "Fjern {{reg}} fra {{fleet}}",
   "register.details.remove": "Fjern",
   "register.views.label": "Visninger i registeret",

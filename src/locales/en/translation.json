@@ -531,6 +531,7 @@
   "register.change.undone": "The change has been undone.",
   "register.change.failed": "The change failed: {{error}}",
   "register.change.partial": "{{done}} The rest failed: {{error}}",
+  "register.change.refreshFailed": "{{text}} The lists could not be read again ({{error}}), so the table may be out of date.",
   "register.details.removeFrom": "Remove {{reg}} from {{fleet}}",
   "register.details.remove": "Remove",
   "register.views.label": "Views in the register",

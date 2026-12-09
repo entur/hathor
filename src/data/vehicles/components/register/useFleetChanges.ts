@@ -90,8 +90,17 @@ export function useFleetChanges({ rows, refetch }: Options) {
       } catch (error) {
         result = { done: [], error };
       }
-      // Read again also after a failure: the steps before it went through.
-      await refetch().catch(() => {});
+      // Read again also after a failure: the steps before it went through. If that fails, the
+      // table is stale: the message says so, with the change's own outcome, instead of
+      // presenting it as a refreshed success. Undo stays: the change itself went through.
+      let refreshError: unknown;
+      await refetch().catch((e: unknown) => {
+        refreshError = e;
+      });
+      const stale = (text: string) =>
+        refreshError === undefined
+          ? text
+          : t('register.change.refreshFailed', { text, error: graphqlErrMsg(refreshError) });
       const { done, error } = result;
       // One sentence per set of vehicles: they did not all go into every fleet named.
       const doneText = groupSteps(done)
@@ -105,9 +114,11 @@ export function useFleetChanges({ rows, refetch }: Options) {
       if (error) {
         const reason = graphqlErrMsg(error);
         announce({
-          text: done.length
-            ? t('register.change.partial', { done: doneText, error: reason })
-            : t('register.change.failed', { error: reason }),
+          text: stale(
+            done.length
+              ? t('register.change.partial', { done: doneText, error: reason })
+              : t('register.change.failed', { error: reason })
+          ),
           where,
           about,
           // The panel's message sits where the user was; the bar's likewise.
@@ -120,9 +131,9 @@ export function useFleetChanges({ rows, refetch }: Options) {
       }
       announce(
         undoing
-          ? { text: t('register.change.undone'), where, about, focus: 'text' }
+          ? { text: stale(t('register.change.undone')), where, about, focus: 'text' }
           : {
-              text: doneText,
+              text: stale(doneText),
               where,
               about,
               focus,
