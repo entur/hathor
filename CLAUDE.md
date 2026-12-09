@@ -56,7 +56,7 @@ Each entity has two routes under the `PageShell` layout route (`src/pages/shell/
 
 Vehicle types have two kinds, each with its own routes: `/vehicle-types` (PHYSICAL) and `/contractual-vehicle-types` (CONTRACTUAL). One page set takes a `kind` prop; what differs (route, i18n keys, test ids, the Vehicles section) is in `vehicleTypeKindConfig.ts`.
 
-To add an entity: types + field mapping → data hook → `*CollectionConfig` + `*CollectionPage` → `*Sections` + `*Details` + `*DetailsPage` → routes in `App.tsx`. The old list's `?selected=<id>` deep link redirects to the form page.
+To add an entity: types + field mapping → data hook → `*CollectionConfig` + `*CollectionPage` → `*Sections` + `*Details` + `*DetailsPage` → routes in `App.tsx`.
 
 **Feature folder layout.** Each entity lives under `src/data/<feature>/` segmented bulletproof-react style — `api/` · `components/` · `hooks/` · `types/` · `utils/` (FORK_DECISIONS 2026-05-28). Each entity type is declared once, in its own feature (`Vehicle`, `VehicleType`, `DeckPlan`, `Organisation`); shared value objects sit in `data/netex/` (`MultilingualString`, `TransportMode`); GraphQL operation types (`<Op>Query`, `<Op>QueryVariables`, `<Op>Mutation`) sit next to their documents in `src/graphql/vehicles/`. Names follow graphql-codegen; the shapes are still hand-written and their drift from the schema is tracked in **#107**.
 
@@ -68,7 +68,6 @@ No state library — uses React Context API exclusively:
 - **EditingContext** — the mounted editor's dirty flag, read by the header's org picker (asks before an org switch drops edits)
 - **CustomizationContext** — the active theme out of `config.themeConfigs`, picked in Settings (≥ 2 listed), persisted to localStorage
 - **SessionContext** — OIDC token expiry monitoring
-- **NavRailContext** — the mobile side-navigation drawer's open state, the rail width and Linje's desktop breakpoint (#418)
 
 Data fetching uses custom hooks per entity with local `useState` (e.g. `useVehicleTypes`).
 
@@ -93,7 +92,7 @@ When in doubt about whether a single hathor query has drifted, grep the canonica
 
 ### Routing
 
-React Router v7 data router — `createBrowserRouter` in `src/main.tsx` with one splat route around the providers (so the signin callback can navigate, and a form page can `useBlocker`, #282), routes as descendant `<Routes>` in `src/App.tsx`, wrapped in the persistent left **Nav Rail** shell (`NavRailProvider` / `AppShell`, #65). Protected routes use `<ProtectedRoute>` (OIDC check). Entity editing is a form page at `/<entity>/:id`.
+React Router v7 data router — `createBrowserRouter` in `src/main.tsx` with one splat route around the providers (so the signin callback can navigate, and a form page can `useBlocker`, #282), routes as descendant `<Routes>` in `src/App.tsx`, with no side navigation: the lists of the vehicle registry (`/vehicles`, `/vehicle-types`, `/contractual-vehicle-types`, `/deck-plans`) share one bar, `RegisterNav` (`src/components/register/`), under the title (`CollectionShell`'s `nav`). Protected routes use `<ProtectedRoute>` (OIDC check). Entity editing is a form page at `/<entity>/:id`.
 
 ### Internationalization
 

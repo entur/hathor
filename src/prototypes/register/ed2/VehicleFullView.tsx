@@ -6,8 +6,8 @@
 import { ButtonBase, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import type { RegisterRow } from '../registerData.ts';
-import { P } from '../registerStyle.ts';
-import { PANEL_LINK_SX } from './panelStyle.ts';
+import { P } from '../../../components/register/registerStyle.ts';
+import { PANEL_LINK_SX } from '../../../components/register/panelStyle.ts';
 
 /**
  * The full view's placeholder.

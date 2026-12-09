@@ -5,7 +5,16 @@
  * search, filter, column and paging state, and filters and searches the rows itself before the
  * collection sees them (the collection's own tools are off).
  */
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Box,
   Button,
@@ -24,23 +33,50 @@ import {
   type EntityCollection,
   type EntityCollectionProps,
   type FieldEntry,
-} from '../../../components/collection/index.ts';
-import { useCollectionLabels } from '../../../hooks/useCollectionLabels.ts';
-import { andList } from './fleetActions.ts';
+} from '../collection/index.ts';
+import { useCollectionLabels } from '../../hooks/useCollectionLabels.ts';
 import { ColumnPicker, type PickerColumn, type PickerGroup } from './ColumnPicker.tsx';
-import { FilterChip } from './FilterChip.tsx';
-import { P } from '../registerStyle.ts';
+import { FilterChip, type FilterOption } from './FilterChip.tsx';
+import { P } from './registerStyle.ts';
 import { SMALL_BUTTON_SX } from './panelStyle.ts';
 import { useMeasuredWidth } from './useMeasuredWidth.ts';
 
 const asIs = (px: number) => px;
 
+/** The selection bar the page drew for the ticked rows, for the grid's toolbar to show. */
+const BarContext = createContext<ReactNode>(null);
+
+/**
+ * The grid's toolbar slot: the selection bar, in the grid's card above the header. Its own
+ * border and corners are the grid card's here.
+ *
+ * @returns {JSX.Element} the bar
+ */
+function SelectionToolbar() {
+  const bar = useContext(BarContext);
+  return (
+    <Box
+      sx={{
+        '& > [role="region"]': {
+          border: 0,
+          borderBottom: `1px solid ${P.border}`,
+          borderRadius: 0,
+        },
+      }}
+    >
+      {bar}
+    </Box>
+  );
+}
+
 /** A filter chip: its choices, and the values a row has for it (OR within, AND across). */
 export interface RegisterFilter<R> {
   key: string;
   label: string;
-  /** The choices; a function when they are translated, so they follow the current language. */
-  options: readonly string[] | (() => readonly string[]);
+  /** The choices; a function when their labels are translated, so they follow the current
+   *  language. A choice's value is kept in the address and matched against `values`, so it is
+   *  a stable key (an enum member), never a translated text; only its label is translated. */
+  options: readonly FilterOption[] | (() => readonly FilterOption[]);
   values: (row: R) => readonly string[];
 }
 
@@ -123,12 +159,13 @@ type NoHitsProps = NoRowsOverlayPropsOverrides;
  * (Klarspråk; Nielsen #9). The pager's status line says the same text to a screen reader.
  */
 function NoHits({ text, onClear }: NoHitsProps) {
+  const { t } = useTranslation();
   return (
     <Stack sx={{ height: '100%', alignItems: 'center', justifyContent: 'center', gap: 1.5, px: 2 }}>
       <Typography sx={{ fontSize: 14, color: P.text, textAlign: 'center' }}>{text}</Typography>
       {onClear && (
         <Button variant="outlined" size="small" sx={SMALL_BUTTON_SX} onClick={onClear}>
-          Nullstill søk og filtre
+          {t('register.table.reset')}
         </Button>
       )}
     </Stack>
@@ -175,6 +212,7 @@ export function RegisterTable<R, K extends string>({
   filters: givenFilters,
   onFiltersChange,
 }: RegisterTableProps<R, K>) {
+  const { t, i18n } = useTranslation();
   const labels = useCollectionLabels();
   const [search, setSearch] = useState('');
   const searchInput = useRef<HTMLInputElement>(null);
@@ -242,9 +280,13 @@ export function RegisterTable<R, K extends string>({
   const filterCount = Object.values(filters).reduce((n, picked) => n + picked.length, 0);
   const filtered = filterCount > 0;
   const noHits =
-    term || filtered
-      ? `Ingen ${config.noun} passer ${term ? `søket «${term}»` : 'filtrene'}${term && filtered ? ' og filtrene' : ''}.`
-      : null;
+    term && filtered
+      ? t('register.table.noHitsBoth', { noun: config.noun, term })
+      : term
+        ? t('register.table.noHitsSearch', { noun: config.noun, term })
+        : filtered
+          ? t('register.table.noHitsFilters', { noun: config.noun })
+          : null;
   // The button goes as the rows come back: focus goes to the search, where the reset began.
   const reset = useCallback(() => {
     setSearch('');
@@ -298,7 +340,10 @@ export function RegisterTable<R, K extends string>({
     .filter(c => panelHides.includes(c.field))
     .map(c => c.label ?? c.field);
   const hiddenNote = hiddenLabels.length
-    ? `${andList(hiddenLabels)} er skjult mens detaljene er åpne.`
+    ? t('register.table.hidden', {
+        count: hiddenLabels.length,
+        columns: new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(hiddenLabels),
+      })
     : null;
   // The card's last row: what is hidden while the panel is open, the view's footnote otherwise.
   const footnote = hiddenNote ?? config.footnote;
@@ -311,11 +356,11 @@ export function RegisterTable<R, K extends string>({
         // The collection's own grid is English for every page: a question for the shared
         // GridView, not fixed here.
         localeText: {
-          checkboxSelectionHeaderName: 'Velg',
-          checkboxSelectionSelectAllRows: 'Velg alle rader',
-          checkboxSelectionUnselectAllRows: 'Fjern valg av alle rader',
-          checkboxSelectionSelectRow: 'Velg rad',
-          checkboxSelectionUnselectRow: 'Fjern valg av rad',
+          checkboxSelectionHeaderName: t('register.table.select'),
+          checkboxSelectionSelectAllRows: t('register.table.selectAll'),
+          checkboxSelectionUnselectAllRows: t('register.table.unselectAll'),
+          checkboxSelectionSelectRow: t('register.table.selectRow'),
+          checkboxSelectionUnselectRow: t('register.table.unselectRow'),
         },
         columnHeaderHeight: HEADER_PX,
         rowHeight: config.rowHeight,
@@ -364,8 +409,13 @@ export function RegisterTable<R, K extends string>({
         },
       },
     }),
-    [config, widths, open, grows, minWidths]
+    [config, widths, open, grows, minWidths, t]
   );
+  // The ticked rows that are shown ("exclude": all but those ids, as the header checkbox
+  // ticks). Not the ones a search or filter hides: an action must not reach rows nobody sees.
+  // Cheap at the prototype's size, so not memoised.
+  const selected = selectable ? shownRows.filter(isTicked) : [];
+  const barShown = selected.length > 0;
   // The selection rides along with the grid's other props, so it survives a remount.
   const slots = useMemo<EntityCollectionProps<R, K>['slotProps']>(
     () => ({
@@ -373,7 +423,11 @@ export function RegisterTable<R, K extends string>({
         ...gridSlots?.dataGrid,
         rowSelectionModel: selection,
         onRowSelectionModelChange: setSelection,
-        slots: { noRowsOverlay: NoHits },
+        // The selection bar is the grid's own toolbar, above its header: part of the grid, in
+        // its reading order, and nothing covered. It is drawn from `BarContext`, so a new bar
+        // does not hand the grid new props.
+        slots: { noRowsOverlay: NoHits, toolbar: SelectionToolbar },
+        showToolbar: barShown,
         slotProps: {
           noRowsOverlay: {
             text: noHits ?? labels.empty,
@@ -382,12 +436,8 @@ export function RegisterTable<R, K extends string>({
         },
       },
     }),
-    [gridSlots, selection, noHits, labels.empty, reset]
+    [gridSlots, selection, barShown, noHits, labels.empty, reset]
   );
-  // The ticked rows that are shown ("exclude": all but those ids, as the header checkbox
-  // ticks). Not the ones a search or filter hides: an action must not reach rows nobody sees.
-  // Cheap at the prototype's size, so not memoised.
-  const selected = selectable ? shownRows.filter(isTicked) : [];
   const bar =
     selectable && selected.length > 0
       ? selectable.bar(
@@ -491,7 +541,9 @@ export function RegisterTable<R, K extends string>({
             onClick={() => setFiltersShown(s => !s)}
             sx={{ ...SMALL_BUTTON_SX, mt: '8px' }}
           >
-            Filtre{filterCount ? ` (${filterCount})` : ''}
+            {filterCount
+              ? t('register.table.filtersCount', { count: filterCount })
+              : t('register.table.filters')}
           </Button>
         )}
         {(!phone || filtersShown) &&
@@ -521,6 +573,13 @@ export function RegisterTable<R, K extends string>({
       </Stack>
       <Box
         sx={{
+          // Content-high, but never higher than what is left of the page: a long list scrolls
+          // its rows between the toolbar and the pager, which stays at the bottom, and a short
+          // one ends at its last row.
+          display: 'flex',
+          flexDirection: 'column',
+          flex: '0 1 auto',
+          minHeight: 0,
           '& [data-testid="collection-rows"]': { minHeight: rowsMinPx },
           '& .MuiDataGrid-root .MuiDataGrid-cell': {
             fontWeight: config.cellWeight,
@@ -562,25 +621,24 @@ export function RegisterTable<R, K extends string>({
               borderBottomLeftRadius: 0,
               borderBottomRightRadius: 0,
             }),
-            // The selection bar is the card's top (sketch 12): square top corners.
-            ...(bar && { borderTopLeftRadius: 0, borderTopRightRadius: 0 }),
           },
         }}
       >
-        {bar}
-        <Collection
-          // A new column set remounts the grid: its widths come from `initialState`, read only
-          // on mount. Sort and page are in `query`, so they stay.
-          key={`${panelOpen}:${columns.map(c => c.field).join()}`}
-          rows={shownRows}
-          columns={columns}
-          labels={viewLabels}
-          tools={false}
-          rowTitle={config.rowTitle}
-          slotProps={slots}
-          query={query}
-          onQueryChange={setQuery}
-        />
+        <BarContext.Provider value={bar}>
+          <Collection
+            // A new column set remounts the grid: its widths come from `initialState`, read only
+            // on mount. Sort and page are in `query`, so they stay.
+            key={`${panelOpen}:${columns.map(c => c.field).join()}`}
+            rows={shownRows}
+            columns={columns}
+            labels={viewLabels}
+            tools={false}
+            rowTitle={config.rowTitle}
+            slotProps={slots}
+            query={query}
+            onQueryChange={setQuery}
+          />
+        </BarContext.Provider>
         {footnote &&
           (footInCard ? (
             // The card's last row (sketch: inside the card, under the rows' own line).

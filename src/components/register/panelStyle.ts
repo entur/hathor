@@ -1,7 +1,7 @@
 /** The details panel's shared values (sketch 10), apart from its components so fast refresh
  *  keeps working. */
-import { CAN_HOVER, ring } from '../../../theme/createThemeFromConfig.ts';
-import { P } from '../registerStyle.ts';
+import { CAN_HOVER, ring } from '../../theme/createThemeFromConfig.ts';
+import { P } from './registerStyle.ts';
 
 /** What the panel shows for a value it does not have. */
 export const DASH = '–';
@@ -60,9 +60,6 @@ export const CHECKBOX_SX = {
   '&.Mui-disabled.Mui-checked': { color: P.text, opacity: 0.45 },
   '& svg': { fontSize: 20 },
 } as const;
-
-/** The full view's address (sketch 11), outside the register's list. */
-export const vehiclePath = (id: string) => `/register/kjoretoy/${encodeURIComponent(id)}`;
 
 /** The filled small button: the same size, in primær (the theme keeps its 2 px border,
  *  clear), so a button is as wide open as closed. */

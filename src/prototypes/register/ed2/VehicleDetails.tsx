@@ -7,11 +7,16 @@ import EditIcon from '@mui/icons-material/Edit';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { Button, ButtonBase, Stack, Typography } from '@mui/material';
 import { modeText, norwegianDate, type RegisterFleet, type RegisterRow } from '../registerData.ts';
-import { P } from '../registerStyle.ts';
+import { P } from '../../../components/register/registerStyle.ts';
 import type { FleetMode, FleetStatus } from './fleetActions.ts';
-import { FleetBadge } from './FleetChips.tsx';
+import { FleetBadge } from '../../../components/register/FleetBadge.tsx';
 import { FleetAction } from './FleetPicker.tsx';
-import { BODY, BOX_TITLE, PANEL_LINK_SX, SMALL_BUTTON_SX, vehiclePath } from './panelStyle.ts';
+import {
+  BODY,
+  BOX_TITLE,
+  PANEL_LINK_SX,
+  SMALL_BUTTON_SX,
+} from '../../../components/register/panelStyle.ts';
 import {
   FieldList,
   PanelBox,
@@ -19,8 +24,9 @@ import {
   PanelLink,
   PanelSection,
   SidePanel,
-} from './SidePanel.tsx';
-import { StatusLine } from './StatusLine.tsx';
+} from '../../../components/register/SidePanel.tsx';
+import { vehiclePath } from './vehiclePath.ts';
+import { StatusLine } from '../../../components/register/StatusLine.tsx';
 
 /** A week before an ISO date: when the prototype says the vehicle was registered. */
 const weekBefore = (iso: string) =>

@@ -5,18 +5,30 @@
  * status region (WCAG 4.1.3); this is the part to see and use.
  */
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ButtonBase, Stack, Typography } from '@mui/material';
-import { P } from '../registerStyle.ts';
-import type { FleetStatus } from './fleetActions.ts';
+import { P } from './registerStyle.ts';
 import { PANEL_LINK_SX } from './panelStyle.ts';
+
+/** What the line needs of a message; a page's own status type may carry more. */
+export interface StatusMessage {
+  /** Changes with every message, so the same words twice still count as new. */
+  id: number;
+  text: string;
+  undo?: () => void;
+  /** Where focus goes when it shows: to Undo when the control used is gone, to the message
+   *  after Undo. Otherwise it stays put. */
+  focus?: 'undo' | 'text';
+}
 
 /**
  * The message and its Undo.
  *
- * @param {{ status: FleetStatus }} props the message
+ * @param {{ status: StatusMessage }} props the message
  * @returns {JSX.Element} the line
  */
-export function StatusLine({ status }: { status: FleetStatus }) {
+export function StatusLine({ status }: { status: StatusMessage }) {
+  const { t } = useTranslation();
   const text = useRef<HTMLParagraphElement>(null);
   const undo = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -46,7 +58,7 @@ export function StatusLine({ status }: { status: FleetStatus }) {
           onClick={status.undo}
           sx={{ ...PANEL_LINK_SX, textDecoration: 'underline' }}
         >
-          Angre
+          {t('register.undo')}
         </ButtonBase>
       )}
     </Stack>

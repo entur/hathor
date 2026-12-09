@@ -12,9 +12,10 @@
 import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from 'react';
 import { Box, ButtonBase, IconButton, Stack, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
-import { APP_HEADER_HEIGHT_PX } from '../../../components/Menu.tsx';
-import { P } from '../registerStyle.ts';
+import { APP_HEADER_HEIGHT_PX } from '../layout.ts';
+import { P } from './registerStyle.ts';
 import { useRowOpen } from './rowOpen.ts';
 import { BODY, PANEL_LINK_SX, PANEL_PX, SMALL } from './panelStyle.ts';
 
@@ -156,6 +157,7 @@ export function SidePanel({
   onClose,
   fullWidth,
 }: SidePanelProps) {
+  const { t } = useTranslation();
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   // A new record (or the first): the heading takes focus, so a screen reader starts there.
@@ -219,7 +221,7 @@ export function SidePanel({
     >
       {fullWidth && (
         <ButtonBase onClick={onClose} sx={{ ...PANEL_LINK_SX, alignSelf: 'flex-start' }}>
-          ← Tilbake til listen
+          {t('register.panel.backToList')}
         </ButtonBase>
       )}
       <Stack direction="row" sx={{ gap: '12px', alignItems: 'flex-start' }}>
@@ -248,7 +250,7 @@ export function SidePanel({
         {!fullWidth && (
           <IconButton
             onClick={onClose}
-            aria-label="Lukk detaljene"
+            aria-label={t('register.panel.close')}
             sx={{ color: P.textSubdued, mt: '-6px', mr: '-8px' }}
           >
             <CloseIcon sx={{ fontSize: 20 }} />

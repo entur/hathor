@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Box,
   Button,
@@ -12,7 +13,7 @@ import {
 } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import ViewColumnOutlinedIcon from '@mui/icons-material/ViewColumnOutlined';
-import { P } from '../registerStyle.ts';
+import { P } from './registerStyle.ts';
 import { CHECKBOX_SX, POPUP_SX } from './panelStyle.ts';
 
 export interface PickerColumn {
@@ -62,6 +63,7 @@ const ROW_SX = {
  * @returns {JSX.Element} the button and its panel
  */
 export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: ColumnPickerProps) {
+  const { t } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   // Room under the button: the panel never taller, so it opens below the button, not over it.
   const [maxHeight, setMaxHeight] = useState(0);
@@ -122,7 +124,7 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
           '& .MuiButton-startIcon': { ml: 0, mr: 1 },
         }}
       >
-        Velg kolonner
+        {t('register.columns.button')}
       </Button>
       <Popover
         id={panelId}
@@ -151,17 +153,17 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
         <Box sx={{ pt: 2, px: '18px', pb: '12px' }}>
           <Stack direction="row" sx={{ alignItems: 'baseline', mb: 1.5 }}>
             <Typography id={titleId} component="h2" sx={{ fontWeight: 600, flexGrow: 1 }}>
-              Velg kolonner
+              {t('register.columns.button')}
             </Typography>
             <Typography sx={{ fontSize: 12, color: P.textSubdued }}>
-              {shown} av {fixed.length + all.length} vises
+              {t('register.columns.shown', { shown, total: fixed.length + all.length })}
             </Typography>
           </Stack>
           <TextField
             variant="filled"
             size="small"
             fullWidth
-            label="Søk etter felt"
+            label={t('register.columns.find')}
             value={find}
             onChange={e => setFind(e.target.value)}
             slotProps={{ inputLabel: { shrink: true } }}
@@ -170,7 +172,7 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
         <Divider />
         {/* The list scrolls when the panel runs out of room; title and buttons stay. */}
         <Stack sx={{ px: '10px', pb: 1, overflowY: 'auto', minHeight: 0, flex: 1, maxHeight: 380 }}>
-          {heading('Alltid synlig')}
+          {heading(t('register.columns.alwaysVisible'))}
           {fixed.filter(matches).map(c => (
             <FormControlLabel
               key={c.key}
@@ -186,7 +188,7 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
                     {c.label}
                   </Box>
                   <LockOutlinedIcon
-                    titleAccess="Låst"
+                    titleAccess={t('register.columns.locked')}
                     sx={{ fontSize: 14, color: P.textSubdued }}
                   />
                 </Stack>
@@ -219,7 +221,7 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
           })}
           {needle && fixed.concat(all).every(c => !matches(c)) && (
             <Typography sx={{ fontSize: 14, color: P.textSubdued, mt: 1.5, px: 1 }}>
-              Ingen felt heter «{find.trim()}».
+              {t('register.columns.noMatch', { find: find.trim() })}
             </Typography>
           )}
         </Stack>
@@ -230,7 +232,7 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
             onClick={() => onChange([...defaults])}
             sx={{ mr: 'auto', fontSize: 14, fontWeight: 500, px: '0 !important' }}
           >
-            Tilbakestill til standard
+            {t('register.columns.reset')}
           </Button>
           <Button
             variant="contained"
@@ -239,7 +241,7 @@ export function ColumnPicker({ fixed, groups, visible, defaults, onChange }: Col
             onClick={() => setAnchor(null)}
             sx={{ px: '14px !important' }}
           >
-            Ferdig
+            {t('register.columns.done')}
           </Button>
         </Stack>
       </Popover>

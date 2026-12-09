@@ -5,11 +5,11 @@
  */
 import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material';
 import type { RegisterFleet, RegisterRow } from '../registerData.ts';
-import { P } from '../registerStyle.ts';
+import { P } from '../../../components/register/registerStyle.ts';
 import type { FleetMode, FleetStatus } from './fleetActions.ts';
 import { FleetAction } from './FleetPicker.tsx';
-import { PANEL_LINK_SX, SMALL_BUTTON_SX } from './panelStyle.ts';
-import { StatusLine } from './StatusLine.tsx';
+import { PANEL_LINK_SX, SMALL_BUTTON_SX } from '../../../components/register/panelStyle.ts';
+import { StatusLine } from '../../../components/register/StatusLine.tsx';
 
 export interface SelectionBarProps {
   selected: readonly RegisterRow[];

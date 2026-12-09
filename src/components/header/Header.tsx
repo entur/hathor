@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { AppBar, Link, Toolbar, useTheme, useMediaQuery } from '@mui/material';
+import { AppBar, Link, Toolbar, useTheme } from '@mui/material';
 import SettingsDialog from '../dialogs/SettingsDialog.tsx';
 import UserDialog from '../dialogs/UserDialog.tsx';
 import { useAuth } from '../../auth';
 import { useConfig } from '../../contexts/configContext.ts';
-import { useNavRail, NAV_DESKTOP_PX } from '../../contexts/NavRailContext.tsx';
 import { useTranslation } from 'react-i18next';
 import HeaderBranding from './HeaderBranding.tsx';
 import HeaderActions from './HeaderActions.tsx';
@@ -13,7 +12,6 @@ import HeaderActions from './HeaderActions.tsx';
 export const MAIN_CONTENT_ID = 'main-content';
 
 export default function Header() {
-  const { toggleMobile } = useNavRail();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
 
@@ -22,7 +20,6 @@ export default function Header() {
   const { t } = useTranslation();
 
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down(NAV_DESKTOP_PX));
   return (
     <>
       <Link
@@ -51,10 +48,8 @@ export default function Header() {
         >
           <HeaderBranding />
           <HeaderActions
-            isMobile={isMobile}
             onUserIconClick={() => (auth.isAuthenticated ? setUserOpen(true) : auth.login())}
             onSettingsIconClick={() => setSettingsOpen(true)}
-            onMenuIconClick={toggleMobile}
             isAuthenticated={auth.isAuthenticated}
             authConfigured={!!oidcConfig}
           />
