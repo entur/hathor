@@ -73,13 +73,31 @@ const FILL_SX = { display: 'flex', flexDirection: 'column', '& > div': { flex: 1
 
 export default function RegisterPage() {
   const { t } = useTranslation();
-  const { allData, loading, error, refetch: refetchVehicles } = useVehicles();
-  const { allData: fleets, refetch: refetchFleets } = useFleets();
+  const {
+    allData,
+    loading: vehiclesLoading,
+    error: vehiclesError,
+    refetch: refetchVehicles,
+  } = useVehicles();
+  const {
+    allData: fleets,
+    loading: fleetsLoading,
+    error: fleetsError,
+    refetch: refetchFleets,
+  } = useFleets();
   const { data: organisations, currentOrganisation } = useOrganisationsContext();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const view: RegisterView = viewOfPath(location.pathname);
   const navigate = useNavigate();
+  // Each view stands on its own query: the shell's loading and error follow the view shown, so
+  // one query failing does not replace the other view's table. The other query's data is still
+  // there for what joins it in (the fleets a vehicle is in, the vehicles a fleet holds). Stale
+  // while it reads again after a change: only a first load, with nothing yet, is loading.
+  const vehiclesPending = vehiclesLoading && allData.length === 0;
+  const fleetsPending = fleetsLoading && fleets.length === 0;
+  const loading = view === 'vehicles' ? vehiclesPending : fleetsPending;
+  const error = view === 'vehicles' ? vehiclesError : fleetsError;
 
   const orgName = useMemo(() => {
     const names = new Map(organisations.map(o => [o.id, o.name?.value ?? o.id]));
@@ -260,6 +278,11 @@ export default function RegisterPage() {
     vehicles: vehicleRows.length,
     fleets: fleetRows.length,
   };
+  // The bar's counts: a view's own, once its query has answered, not a 0 for one that failed.
+  const navCounts: Partial<Record<RegisterView, number>> = {
+    vehicles: vehiclesPending || vehiclesError ? undefined : counts.vehicles,
+    fleets: fleetsPending || fleetsError ? undefined : counts.fleets,
+  };
   // Only Kjøretøy has a main action yet: registering a vehicle opens its form page.
   const action =
     view === 'vehicles' ? (
@@ -305,18 +328,11 @@ export default function RegisterPage() {
         >
           <CollectionShell
             titleKey={TITLE_KEY}
-            // Stale counts are not shown while the first load runs.
-            nav={
-              <RegisterNav
-                ref={segments}
-                current={view}
-                counts={loading && allData.length === 0 ? undefined : counts}
-                onShowView={show}
-              />
-            }
+            // A view's count is shown once its own query has answered.
+            nav={<RegisterNav ref={segments} current={view} counts={navCounts} onShowView={show} />}
             subtitle={t(`register.${view}.subtitle`, { count: counts[view] })}
             // Stale while it reads again after a change: the table keeps its ticks and search.
-            loading={loading && allData.length === 0}
+            loading={loading}
             error={error}
             actions={action}
             empty={
