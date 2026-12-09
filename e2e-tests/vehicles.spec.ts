@@ -77,8 +77,10 @@ test.describe('/vehicles/:id and the register', () => {
     await footerSave(page).click();
     await expect(page.getByText('No changes to save')).toBeVisible();
 
+    // Back returns to the register as it was left: the same row open (`?id=`), the filters kept.
     await page.getByTestId('editor-page-back').click();
-    await expect(page).toHaveURL(new RegExp(`${LIST}$`));
+    await expect(page).toHaveURL(url => url.pathname === LIST && url.searchParams.has('id'));
+    await expect(page.getByRole('link', { name: 'Edit vehicle' })).toBeVisible();
   });
 
   test('search narrows the rows by registration number', async ({ page }) => {
