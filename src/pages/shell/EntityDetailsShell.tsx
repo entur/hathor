@@ -4,9 +4,10 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useOrganisationsContext } from '../../contexts/useOrganisationsContext.ts';
 import { NEW_SELECTION, type EntityEditorHostProps } from '../../hooks/useEntityEditor.ts';
 import type { CollectionLinkState } from './CollectionShell.tsx';
+import { returnTarget, type ReturnState } from './returnTo.ts';
 
 /** Router state a create's own redirect carries. */
-export interface DetailsLinkState {
+export interface DetailsLinkState extends ReturnState {
   /** The re-mounted editor shows its "saved" toast. */
   created?: boolean;
 }
@@ -31,6 +32,8 @@ interface EntityDetailsShellProps {
 export default function EntityDetailsShell({ listPath, renderEditor }: EntityDetailsShellProps) {
   const { id = NEW_SELECTION } = useParams();
   const state = useLocation().state as DetailsLinkState | null;
+  // The list as the reader left it, with its filters, when the link carried it.
+  const closeTo = returnTarget(state, listPath);
   const navigate = useNavigate();
   const orgId = useOrganisationsContext().currentOrganisation?.id;
   const isNew = id === NEW_SELECTION;
@@ -45,11 +48,12 @@ export default function EntityDetailsShell({ listPath, renderEditor }: EntityDet
           // shortcut: the flag stays in this history entry, so a reload re-shows the toast; clear it if that bothers.
           initialSaved: state?.created,
           onClose: () =>
-            navigate(listPath, { state: { focusEditId: id } satisfies CollectionLinkState }),
+            navigate(closeTo, { state: { focusEditId: id } satisfies CollectionLinkState }),
           onCreated: newId =>
             navigate(`${listPath}/${encodeURIComponent(newId)}`, {
               replace: true,
-              state: { created: true } satisfies DetailsLinkState,
+              // The way back survives the create's own redirect.
+              state: { created: true, returnTo: state?.returnTo } satisfies DetailsLinkState,
             }),
         })}
       </Fragment>

@@ -12,6 +12,7 @@ import { Box, Button, Stack, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { returnState } from '../shell/returnTo.ts';
 import CollectionShell from '../shell/CollectionShell.tsx';
 import { PANEL_PX } from '../../components/register/panelStyle.ts';
 import {
@@ -76,7 +77,8 @@ export default function RegisterPage() {
   const { allData: fleets, refetch: refetchFleets } = useFleets();
   const { data: organisations, currentOrganisation } = useOrganisationsContext();
   const [params, setParams] = useSearchParams();
-  const view: RegisterView = viewOfPath(useLocation().pathname);
+  const location = useLocation();
+  const view: RegisterView = viewOfPath(location.pathname);
   const navigate = useNavigate();
 
   const orgName = useMemo(() => {
@@ -264,6 +266,7 @@ export default function RegisterPage() {
       <Button
         component={RouterLink}
         to="/vehicles/new"
+        state={returnState(location)}
         data-edit-id="new"
         variant="contained"
         disableElevation

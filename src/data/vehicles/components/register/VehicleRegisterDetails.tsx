@@ -6,7 +6,8 @@
 import EditIcon from '@mui/icons-material/Edit';
 import { Button, ButtonBase, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { returnState } from '../../../../pages/shell/returnTo.ts';
 import { FleetBadge } from '../../../../components/register/FleetBadge.tsx';
 import {
   BODY,
@@ -65,6 +66,7 @@ export function VehicleRegisterDetails({
   onChange,
 }: VehicleRegisterDetailsProps) {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const contractText = useFleetContractText();
   const mode = t(transportModeLabelKey(v.transportMode));
   const fields: [string, string][] = [
@@ -89,6 +91,8 @@ export function VehicleRegisterDetails({
           <Button
             component={RouterLink}
             to={`/vehicles/${encodeURIComponent(v.id)}`}
+            // Back returns to this view with its filters and this row open.
+            state={returnState(location)}
             variant="outlined"
             size="small"
             startIcon={<EditIcon aria-hidden />}
