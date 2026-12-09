@@ -23,14 +23,14 @@ const footerSave = (page: Page) => page.getByRole('button', { name: 'Save', exac
  * table and details panel · EntityDetailsShell form page at /vehicles/:id.
  *
  * Workflow:
- *   /vehicles → click a registration number → details panel → "Edit vehicle" → /vehicles/<id>,
+ *   /vehicles → click a registration number → details panel → "Edit unit" → /vehicles/<id>,
  *   ready to edit → Back returns to the register.
  * Covers:
  *   - panel → form page (h1 focused, Save has nothing to save); Back → the register
  *   - search narrows the rows by registration number (U1)
  *   - the vehicle's type links to its own form page (U2/F8) — not an orphan ref outside the
  *     org's types; a vehicle without a name shows its registration number (U4)
- *   - a deep link to an unknown id shows "Vehicle not found", not a stuck spinner or a form
+ *   - a deep link to an unknown id shows "Unit not found", not a stuck spinner or a form
  *   - create: the picture box says "Select type" until a type is picked, then draws the
  *     type; without a type Save says what is missing and the leave dialog offers no Save
  *     (Sobek hides a vehicle with none)
@@ -47,7 +47,7 @@ const openFirstVehiclePanel = async (page: Page) => {
     .getByRole('button', { name: /^Show details for / })
     .first()
     .click();
-  await expect(page.getByRole('link', { name: 'Edit vehicle' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Edit unit' })).toBeVisible();
 };
 
 test.describe('/vehicles/:id and the register', () => {
@@ -66,7 +66,7 @@ test.describe('/vehicles/:id and the register', () => {
     await page.goto(LIST);
     await selectFirstOrg(page);
     await openFirstVehiclePanel(page);
-    await page.getByRole('link', { name: 'Edit vehicle' }).click();
+    await page.getByRole('link', { name: 'Edit unit' }).click();
 
     await expect(page).toHaveURL(new RegExp(`${VEHICLE}/[^/]+$`));
     const title = page.getByTestId('vehicle-details-title');
@@ -80,13 +80,13 @@ test.describe('/vehicles/:id and the register', () => {
     // Back returns to the register as it was left: the same row open (`?id=`), the filters kept.
     await page.getByTestId('editor-page-back').click();
     await expect(page).toHaveURL(url => url.pathname === LIST && url.searchParams.has('id'));
-    await expect(page.getByRole('link', { name: 'Edit vehicle' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Edit unit' })).toBeVisible();
   });
 
   test('search narrows the rows by registration number', async ({ page }) => {
     test.skip(IS_LIVE, 'fixture registration number');
     await page.goto(LIST);
-    await page.getByLabel('Search vehicles').fill(FIXTURE_REG);
+    await page.getByLabel('Search units').fill(FIXTURE_REG);
     await expect(page.getByRole('button', { name: /^Show details for / })).toHaveCount(1);
     await expect(page.getByText(FIXTURE_REG, { exact: true })).toBeVisible();
   });
@@ -110,7 +110,7 @@ test.describe('/vehicles/:id and the register', () => {
         : mockVehicleById(id)
     );
     await page.goto(`${VEHICLE}/${encodeURIComponent(KNOWN)}`);
-    const open = page.getByRole('link', { name: 'Open vehicle type' });
+    const open = page.getByRole('link', { name: 'Open model' });
     await expect(open).toHaveAttribute(
       'href',
       `/vehicle-types/${encodeURIComponent('NMR:VehicleType:1')}`
@@ -147,7 +147,7 @@ test.describe('/vehicles/:id and the register', () => {
     await page.goto(LIST);
     await expect(page.getByRole('button', { name: 'Show details for NN-1' })).toBeVisible();
     await page.getByRole('button', { name: 'Show details for NN-1' }).click();
-    await page.getByRole('link', { name: 'Edit vehicle' }).click();
+    await page.getByRole('link', { name: 'Edit unit' }).click();
     await expect(page.getByTestId('vehicle-details-title')).toHaveText('NN-1');
   });
 
@@ -156,7 +156,7 @@ test.describe('/vehicles/:id and the register', () => {
     if (!IS_LIVE) await interceptVehicleByIdQuery(page, () => null);
     await page.goto(`${VEHICLE}/${encodeURIComponent('NMR:Vehicle:no-such-vehicle')}`);
     await selectFirstOrg(page);
-    await expect(page.getByText('Vehicle not found')).toBeVisible();
+    await expect(page.getByText('Unit not found')).toBeVisible();
     await expect(page.locator('#vehicle-name')).toHaveCount(0);
   });
 

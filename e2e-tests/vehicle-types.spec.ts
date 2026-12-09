@@ -208,7 +208,7 @@ test.describe('/vehicle-types page shell', () => {
     );
     await page.goto(LIST);
     const empty = page.getByTestId('collection-empty');
-    await expect(empty).toContainText('No vehicle types for Mock Org yet');
+    await expect(empty).toContainText('No models for Mock Org yet');
     await expect(empty.getByTestId('create-vehicle-type-fab')).toBeVisible();
     await expect(page.getByTestId('create-vehicle-type-fab')).toHaveCount(1);
   });
@@ -414,7 +414,7 @@ test.describe('/vehicle-types page shell', () => {
     expect(await page.getByTestId('editor-page-deactivate').count()).toBe(0);
     expect(await page.getByTestId('create-vehicle-type-fab').count()).toBe(0);
     await expect(toc(page).getByRole('button', { name: 'Environment' })).toBeVisible();
-    expect(await toc(page).getByRole('button', { name: 'Vehicles' }).count()).toBe(0);
+    expect(await toc(page).getByRole('button', { name: 'Units' }).count()).toBe(0);
   });
 
   test("the create page's Cancel waits for a change, then asks and returns to the list", async ({
@@ -510,7 +510,7 @@ test.describe('/vehicle-types page shell', () => {
     await name.hover();
     // Too short to reach the reading band: only the at-the-end rule can mark it.
     await wheelUntil(page, () =>
-      expect(toc(page).getByRole('button', { name: 'Vehicles' })).toHaveAttribute(
+      expect(toc(page).getByRole('button', { name: 'Units' })).toHaveAttribute(
         'aria-current',
         'location',
         { timeout: WHEEL_WAIT_MS }
