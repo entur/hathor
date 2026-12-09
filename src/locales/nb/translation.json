@@ -602,7 +602,7 @@
   "register.contractual.usedIn_other": "{{count}} kontraktsflåter",
   "register.contractual.unused": "Ikke i bruk",
   "register.contractual.noRequirements": "Ingen krav",
-  "register.contractual.footnote": "Kontraktskjøretøy er kravsett som gjenbrukes på tvers av avtaler. Antall settes i hver kontraktsflåte.",
+  "register.contractual.footnote": "Kontraktskjøretøy er kravsett som gjenbrukes på tvers av avtaler.",
   "register.contractual.req.lowFloor": "Lavgulv",
   "register.contractual.req.seating": "minst {{value}} sitteplasser",
   "register.contractual.req.standing": "minst {{value}} ståplasser",

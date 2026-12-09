@@ -603,7 +603,7 @@
   "register.contractual.usedIn_other": "{{count}} contract fleets",
   "register.contractual.unused": "Not in use",
   "register.contractual.noRequirements": "No requirements",
-  "register.contractual.footnote": "Contract vehicles are sets of requirements reused across agreements. The number is set in each contract fleet.",
+  "register.contractual.footnote": "Contract vehicles are sets of requirements reused across agreements.",
   "register.contractual.req.lowFloor": "Low floor",
   "register.contractual.req.seating": "at least {{value}} seats",
   "register.contractual.req.standing": "at least {{value}} standing places",
