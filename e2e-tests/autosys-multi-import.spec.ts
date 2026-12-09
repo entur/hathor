@@ -17,7 +17,7 @@ const IMPORT_BTN = 'home-bulk-import-svv';
  *   → Step 0: click "Skip" (no file upload)
  *   → Step 1 (Review): fill multi-import-add-input = REG_NR → click add-button → assert chip in multi-import-tags
  *   → click "Next" (triggers one bulk POST to shepet's …/autosys/vehicles)
- *   → Step 2 (Confirm): wait for success Alert → assert "1 of 1" and counts Vehicles 1 / Vehicle types 1 / Vehicle models 1
+ *   → Step 2 (Confirm): wait for success Alert → assert "1 of 1" and counts Units 1 / Models 1 / Vehicle models 1
  * Covers:
  *   - Three-step wizard navigation (Skip → add reg-nr → Next → Confirm).
  *   - Summary parsed from shepet's bulk response for REG_NR (1/1/1).
@@ -107,8 +107,8 @@ test.describe('Autosys multi-import dialog', () => {
     const contentText = await openConfirm(page);
 
     // Verify each label is followed by its count in the text content
-    expect(contentText).toMatch(/Vehicles\s*1/);
-    expect(contentText).toMatch(/Vehicle types\s*1/);
+    expect(contentText).toMatch(/Units\s*1/);
+    expect(contentText).toMatch(/Models\s*1/);
     expect(contentText).toMatch(/Vehicle models\s*1/);
   });
 
@@ -116,7 +116,7 @@ test.describe('Autosys multi-import dialog', () => {
     await seedAuth(context);
     const contentText = await openConfirm(page, [REG_NR, UNKNOWN_REG_NR]);
 
-    expect(contentText).toMatch(/Vehicles\s*1/);
+    expect(contentText).toMatch(/Units\s*1/);
     expect(contentText).toContain('1 failed');
     expect(contentText).toContain(`${UNKNOWN_REG_NR}: Unknown registration number`);
   });
