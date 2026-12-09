@@ -106,10 +106,12 @@ export function toContractualRows(
 /** Field mapping of the Kontraktskjøretøy collection: sort, filter and search read these. */
 export const contractualRegisterFields = {
   name: { kind: 'text', path: ['name'] },
+  id: { kind: 'text', path: ['id'] },
   transportMode: { kind: 'text', path: ['transportMode'] },
   requirements: { kind: 'number', path: ['requirementCount'] },
   usedIn: { kind: 'number', path: ['usedInCount'] },
   changed: { kind: 'text', path: ['changed'] },
+  changedBy: { kind: 'text', path: ['changedBy'] },
 } satisfies Record<string, FieldSpec>;
 
 export type ContractualRegisterField = keyof typeof contractualRegisterFields;

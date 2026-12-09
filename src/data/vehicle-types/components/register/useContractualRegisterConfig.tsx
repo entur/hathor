@@ -21,12 +21,17 @@ import { useRequirementText } from './useRequirementText.ts';
 /** One collection for every render: the grid keeps its identity. */
 const Collection = createEntityCollection(contractualRegisterFields);
 
-const COLUMNS = ['name', 'transportMode', 'requirements', 'usedIn', 'changed'] as const;
-/** The widths of the sketch's columns over the card, in column order. */
-const WIDTHS = [250, 140, 400, 220, 190] as const;
-
-/** A second, smaller line under a cell's text, as the sketch's "CVT:VehicleType:1". */
-const SUB_SX = { fontSize: 12, lineHeight: '16px', color: P.textSubdued } as const;
+const COLUMNS = [
+  'name',
+  'id',
+  'transportMode',
+  'requirements',
+  'usedIn',
+  'changed',
+  'changedBy',
+] as const;
+/** The widths of the columns over the card, in column order. */
+const WIDTHS = [200, 190, 130, 300, 200, 120, 130] as const;
 
 /**
  * The Kontraktskjøretøy view's config.
@@ -62,21 +67,14 @@ export function useContractualRegisterConfig(
         {
           field: 'name',
           label: t('register.contractual.col.name'),
-          // Opens the details panel; the id under it.
-          render: r => (
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                minWidth: 0,
-              }}
-            >
-              <Box sx={{ fontWeight: 500 }}>
-                <OpenRowButton id={r.id} text={r.name} />
-              </Box>
-              <Box sx={SUB_SX}>{r.id}</Box>
-            </Box>
-          ),
+          // Opens the details panel.
+          render: r => <OpenRowButton id={r.id} text={r.name} />,
+        },
+        {
+          field: 'id',
+          label: t('register.contractual.col.id'),
+          render: r => r.id,
+          text: r => r.id,
         },
         {
           field: 'transportMode',
@@ -93,48 +91,47 @@ export function useContractualRegisterConfig(
         {
           field: 'usedIn',
           label: t('register.contractual.col.usedIn'),
-          render: r => (
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-              }}
-            >
-              <Box>{usedText(r)}</Box>
-              {r.contractNumbers.length > 0 && (
-                <Box sx={SUB_SX}>{r.contractNumbers.join(', ')}</Box>
-              )}
-            </Box>
-          ),
+          render: r =>
+            r.contractNumbers.length ? (
+              <>
+                {usedText(r)}{' '}
+                <Box component="span" sx={{ color: P.textSubdued }}>
+                  ({r.contractNumbers.join(', ')})
+                </Box>
+              </>
+            ) : (
+              usedText(r)
+            ),
           text: r => [usedText(r), ...r.contractNumbers].join(' '),
         },
         {
           field: 'changed',
           label: t('register.contractual.col.changed'),
-          render: r => (
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-              }}
-            >
-              <Box>{formatDay(r.changed, language)}</Box>
-              {r.changedBy && (
-                <Box sx={SUB_SX}>{t('register.contractual.changedBy', { name: r.changedBy })}</Box>
-              )}
-            </Box>
-          ),
+          render: r => formatDay(r.changed, language),
           text: r => formatDay(r.changed, language),
+        },
+        {
+          field: 'changedBy',
+          label: t('register.contractual.col.changedBy'),
+          render: r => r.changedBy,
+          text: r => r.changedBy,
         },
       ],
       fixed: 1,
       groups: [{ label: t('register.contractual.group'), columns: COLUMNS.slice(1) }],
       widths: Object.fromEntries(COLUMNS.map((k, i) => [k, WIDTHS[i]])),
       wrapCells: true,
-      multiline: true,
-      minWidths: { name: 200, transportMode: 120, requirements: 220, usedIn: 160, changed: 140 },
+      minWidths: {
+        name: 160,
+        id: 150,
+        transportMode: 110,
+        requirements: 200,
+        usedIn: 140,
+        changed: 100,
+        changedBy: 100,
+      },
       selectable: false,
-      rowHeight: 56,
+      rowHeight: 48,
       cellWeight: 400,
       alignLeft: ['requirements', 'usedIn'],
       searchLabel: t('register.contractual.searchLabel'),
@@ -161,7 +158,14 @@ export function useContractualRegisterConfig(
       panel: {
         hides: ['requirements'],
         grows: 'usedIn',
-        widths: { name: 240, transportMode: 130, usedIn: 120, changed: 150 },
+        widths: {
+          name: 180,
+          id: 150,
+          transportMode: 130,
+          usedIn: 120,
+          changed: 110,
+          changedBy: 110,
+        },
       },
       footnote: t('register.contractual.footnote'),
     };

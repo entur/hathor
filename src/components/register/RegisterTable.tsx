@@ -98,9 +98,6 @@ export interface RegisterViewConfig<R, K extends string> {
   /** With minWidths: cells wrap to more lines and a row grows to hold them (long names,
    *  agreements). Left out: one line per row at the sketch's height (short values). */
   wrapCells?: boolean;
-  /** With wrapCells: the cells hold more than one line (a name with its id under it), so rows
-   *  grow to hold them also with the panel open, when the shared room (minWidths) is off. */
-  multiline?: boolean;
   widths: Partial<Record<K, number>>;
   /** A checkbox column (row selection), as the Kjøretøy view has. */
   selectable: boolean;
@@ -337,8 +334,7 @@ export function RegisterTable<R, K extends string>({
   // Shared room (minWidths) only with the panel shut: open, the panel's own rule decides
   // which columns step aside, by their fixed widths.
   const minWidths = panelOpen ? undefined : config.minWidths;
-  // Cells wrap and rows grow: in the shared room, or always for cells of more than one line.
-  const wraps = Boolean(config.wrapCells && (minWidths || config.multiline));
+  const wraps = Boolean(config.wrapCells && minWidths);
   // Said in the card's last row, so no one wonders where the columns went (sketch 02b, 17b).
   // In the table's column order, as the sketch says them (Motpart og Koblet til).
   const hiddenLabels = config.columns
@@ -414,7 +410,7 @@ export function RegisterTable<R, K extends string>({
         },
       },
     }),
-    [config, widths, open, grows, minWidths, t]
+    [config, widths, open, grows, minWidths, wraps, t]
   );
   // The ticked rows that are shown ("exclude": all but those ids, as the header checkbox
   // ticks). Not the ones a search or filter hides: an action must not reach rows nobody sees.
