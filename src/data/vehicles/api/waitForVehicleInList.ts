@@ -13,9 +13,8 @@ const DEFAULT_DELAY_MS = 250;
  *
  * The poll exists because the freshly-created vehicle from the import
  * endpoint isn't guaranteed to be in the next `vehicles(...)` GraphQL
- * response — without the wait, the slider deep-link from
- * `/vehicles?selected=<newId>` can land on the not-found body even when the
- * write has succeeded.
+ * response — without the wait, opening the new vehicle can land on the not-found
+ * body even when the write has succeeded.
  */
 export async function waitForVehicleInList(
   id: string,

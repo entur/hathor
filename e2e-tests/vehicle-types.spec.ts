@@ -108,7 +108,6 @@ const interceptRailRows = (page: Page, n: number) =>
  *   - Edit → details page, ready to edit; Back → back on the list
  *   - a deep link to /vehicle-types/<id> opens ready to edit: Cancel inert, Save has
  *     nothing to save
- *   - the old list's `?selected=<id>` deep link redirects to the record's form page
  *   - user test II: <main> + skip link; subtitle names the organisation and the count;
  *     empty list offers one New; New shortens to "New" on a phone; focus moves to the editor's
  *     h1 on open and back to the row's Edit link on close, also a row below the grid's fold
@@ -141,8 +140,7 @@ const interceptRailRows = (page: Page, n: number) =>
  *   - live (E2E_BACKEND=true): seedAuth JWT + org auto-select; runs on the org's real rows
  *   - live, the read-only form tests open the first row (openFirstRecord), not the fixture id;
  *     the deep link reloads that row's URL; a write the clean Save might send is aborted
- *   - skip-live: the writes (Deactivate, dialog Save, held save, Retry, create); the `?selected=`
- *     redirect and the `?filter=`
+ *   - skip-live: the writes (Deactivate, dialog Save, held save, Retry, create); the `?filter=`
  *     (fixture id); the org switch
  *     (a second, mocked organisation); the Vehicles
  *     chip (fixture vehicle); the last-section mark (needs a short last section); the
@@ -166,13 +164,6 @@ test.describe('/vehicle-types page shell', () => {
     expect(await searchIcon.count()).toBe(0);
     // innerText skips the hidden long label (textContent would include both).
     await expect.poll(() => page.getByTestId('create-vehicle-type-fab').innerText()).toBe('New');
-  });
-
-  test("the old list's ?selected=<id> deep link opens the record's form page", async ({ page }) => {
-    test.skip(IS_LIVE, 'fixture id');
-    await page.goto(`${LIST}?selected=${encodeURIComponent(FIXTURE_ID)}`);
-    await expect(page).toHaveURL(`${LIST}/${encodeURIComponent(FIXTURE_ID)}`);
-    await expect(page.getByTestId('vehicle-type-details-title')).toBeVisible();
   });
 
   test('Edit opens the details page ready to edit; Back returns to the list', async ({ page }) => {
