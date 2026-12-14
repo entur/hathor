@@ -1,7 +1,7 @@
 {
   "name": "hathor",
   "private": true,
-  "version": "0.162.0",
+  "version": "0.163.0",
   "type": "module",
   "scripts": {
     "predev": "run-p copy:theme copy:config && node scripts/local-nationale-setup.mjs --link",
