@@ -75,6 +75,11 @@ updates:
       timezone: "Europe/Oslo"
     open-pull-requests-limit: 100
     groups:
+      # Storybook packages must have the same major.
+      storybook:
+        applies-to: "version-updates"
+        patterns: ["storybook", "@storybook/*"]
+        update-types: ["major"]
       minor-and-patch:
         applies-to: "version-updates"
         patterns: ["*"]
