@@ -1,4 +1,4 @@
-import { applySpec, type BrokenRule, type BusSpec } from './busSpec.ts';
+import { isDoubleDecker, shapeOf } from './busShape.ts';
 import type { TransportMode } from '../../../data/netex/transportMode.ts';
 
 /** The outer dims a record may carry, as Sobek sends them: metres. */
@@ -7,8 +7,8 @@ export type BusDims = Partial<Record<BusDim, number | null>>;
 /** Which record the picture stands for: picks the body colour. */
 export type BusPaint = 'vehicleType' | 'vehicle';
 
-/** What {@link toBusInput} names in place of a dim: `shape` = the facts were drawn as the standard's. */
-export type BusFallback = BusDim | 'shape';
+/** What {@link toBusInput} names in place of a dim: the dim was drawn as the default. */
+export type BusFallback = BusDim;
 
 export interface DoorHint {
   zone: 'front_overhang' | 'between_axles' | 'rear_overhang';
@@ -28,33 +28,26 @@ export interface BusInput {
   schema_version: '3.0';
   width_mm: number;
   height_mm: number;
-  tyre: { size: string };
+  tyre: { size: string; rear_twin?: boolean };
   base_color: { hex: string };
   win_band_height_mm?: number;
   /** Present: two decks. */
   upper_win_band_height_mm?: number;
-  sections: [BusSection] | [BusSection, BusSection];
+  /** One for a rigid bus, two articulated, three bi-articulated. */
+  sections: [BusSection] | [BusSection, BusSection] | [BusSection, BusSection, BusSection];
 }
 
 const MM_PER_M = 1000;
 
 /**
- * What GraphQL can't give yet: a 12 m, two-axle, two-door city bus. A record's
- * outer dims replace `dimsMm`; the rest always comes from here.
+ * What a record without usable dims is drawn with: a 12 m, 2.55 m wide, 3.2 m high bus. A
+ * record's own dims replace these; the shape (sections, axles, doors) comes from `shapeOf`.
  */
 export const STANDARD_BUS = {
   dimsMm: { length: 12_000, width: 2_550, height: 3_200 },
   /** What can be drawn; a dim outside it is drawn as the default. The package schema's bounds,
    *  but no shorter than 7.5 m: below that two double doors run into the axles. */
   rangeMm: { length: [7_500, 30_000], width: [1_500, 4_000], height: [1_500, 6_000] },
-  /** Front axle at a fixed overhang (it holds the front door); rear axle as a share of the length. */
-  frontAxleMm: 2_700,
-  rearAxleAt: 0.717,
-  doors: [
-    { zone: 'front_overhang', leaves: 2 },
-    { zone: 'between_axles', leaves: 2 },
-  ],
-  tyre: '275/70 R22.5',
   color: { vehicleType: '#FFFFFF', vehicle: '#D32F2F' },
 } as const;
 
@@ -77,41 +70,41 @@ const usableMm = (dims: BusDims, dim: BusDim): number | undefined => {
   return mm >= min && mm <= max ? mm : undefined;
 };
 
+/** Facts beyond the outer dims; `doubleDecker` missing = inferred from the height. */
+export interface BusExtra {
+  lowFloor?: boolean | null;
+  doubleDecker?: boolean | null;
+}
+
 /**
- * Builds the bus a record is drawn as: its own outer dims where usable, its facts
- * (axles, doors, decks, …) where drawable, the {@link STANDARD_BUS} for everything else.
+ * Builds the bus a record is drawn as: its own outer dims where usable, the
+ * {@link STANDARD_BUS} dims for the rest, and the shape (sections, axles, doors, decks) derived
+ * from the length by `shapeOf`.
  *
  * @param {BusDims} dims length, width and height in metres; any may be missing
  * @param {BusPaint} paint body colour: white for a vehicle type, red for a vehicle
- * @param {BusSpec} [spec] the shape facts; none = the standard bus's shape
- * @returns {{ inp: BusInput, fallback: BusFallback[], broken: BrokenRule[] }} the input, what
- *   was drawn as the default, and the rules the spec broke (then the shape is the default)
+ * @param {BusExtra} [extra] low floor, and double-decker when the height should not decide
+ * @returns {{ inp: BusInput, fallback: BusFallback[] }} the input, and the dims drawn as the default
  */
 export const toBusInput = (
   dims: BusDims,
   paint: BusPaint,
-  spec?: BusSpec
-): { inp: BusInput; fallback: BusFallback[]; broken: BrokenRule[] } => {
+  extra: BusExtra = {}
+): { inp: BusInput; fallback: BusFallback[] } => {
   const mm = (d: BusDim) => usableMm(dims, d) ?? STANDARD_BUS.dimsMm[d];
-  const length = mm('length');
+  const heightMm = mm('height');
   const inp: BusInput = {
     schema_version: '3.0',
     width_mm: mm('width'),
-    height_mm: mm('height'),
-    tyre: { size: STANDARD_BUS.tyre },
+    height_mm: heightMm,
     base_color: { hex: STANDARD_BUS.color[paint] },
-    sections: [
-      {
-        length_mm: length,
-        axles_mm: [STANDARD_BUS.frontAxleMm, Math.round(length * STANDARD_BUS.rearAxleAt)],
-        doors_hint: STANDARD_BUS.doors.map(d => ({ ...d })),
-      },
-    ],
+    ...shapeOf({
+      lengthMm: mm('length'),
+      widthMm: mm('width'),
+      heightMm,
+      lowFloor: extra.lowFloor === true,
+      doubleDecker: isDoubleDecker(heightMm, extra.doubleDecker),
+    }),
   };
-  const fallback: BusFallback[] = DIMS.filter(d => usableMm(dims, d) === undefined);
-  if (!spec) return { inp, fallback, broken: [] };
-  const shaped = applySpec(inp, spec, !fallback.includes('length'));
-  return shaped.ok
-    ? { inp: shaped.inp, fallback, broken: [] }
-    : { inp, fallback: [...fallback, 'shape'], broken: shaped.errs };
+  return { inp, fallback: DIMS.filter(d => usableMm(dims, d) === undefined) };
 };

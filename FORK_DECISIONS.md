@@ -1052,3 +1052,25 @@ The register prototype (`src/prototypes/register/`) is one landing page with thr
 - **The `Register` flag is gone**, since a flag-off app would have no vehicle list. The page is on for everyone, with its fleet changes.
 - **The side navigation is gone.** The nav rail, its drawer and the header's menu button are removed. The lists share one bar, `RegisterNav` (Kjøretøy, Flåter, Vehicle types, Contractual vehicle types, Deck plans), shown under the title by `CollectionShell` on each list; Kjøretøy and Flåter are `/vehicles` and `/fleets`, one page with two views, and the others keep their own addresses. Home is reached by the header's logo, and a form page by its list or Back. The bar is not on the form pages or on Home.
 - **e2e:** `vehicles.spec.ts` enters the form page from the register's details panel; the Cards toggle and focus-ring tests belonged to the old list and are dropped. The import-state-refresh check no longer visits the vehicles list (no Edit links, filters in its own URL).
+
+---
+
+## BusPicture derives the bus's shape from its length _(2026-12-15)_
+
+### Context
+
+A bus picture was the standard 12 m bus with the record's length, width and height on top, so nearly every picture was a one-section, two-axle bus. Sobek's VehicleType has `length`, `width`, `height` and `lowFloor`, and nothing on sections, axles, doors or decks. `@entur/iteru-3dbus` (branch `simple-editor`) has `fromSpec`, which builds a complete input from a few facts, but the library should stay lean.
+
+### Decision
+
+The derivation lives in Hathor (`src/components/bus-picture/utils/busShape.ts`); `toBusInput` calls it for both `BusPicture` and `BusView`. Length decides the body: under 13 m rigid with 2 axles and doors 2+2; 13 m up to 15 m rigid with 3 axles, 2+2+2; 15 m to 20 m articulated (two sections, 3 axles, 2+2+2); **above 20 m three sections, 4 axles, doors 2+2+2+2**. A bus 4.0 m tall or more is a double-decker, drawn rigid; `doubleDecker` can be passed explicitly and then wins over the height. `fromSpec`'s rendering choices (tyre by length and decks, twin rear axle, window bands) are adopted. A dim a record lacks or Hathor can't draw (outside 7.5–30 m length) is still drawn as the default and named in the note.
+
+### Alternatives considered
+
+- Extend `applySpec` over the standard bus (the first port): keeps two layers and the generic baseline.
+- Import `fromSpec` from the package branch: grows the library.
+- Read double-decker from `keyValues` or a form field now: needs a convention agreed with Sobek; the explicit flag leaves room for it.
+
+### Consequences
+
+Every picture changes. The thresholds are a proposal tuned against the package's `validate` (the sweep in `busShape.test.ts`), not Nordic regulation data. A tall single-decker coach under 4.0 m is right, one over it is drawn with two decks until a record can say otherwise.
