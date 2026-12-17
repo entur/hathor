@@ -1,0 +1,24 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{$t as t,Hn as n,a as r,o as i}from"./iframe-DWZGtNDy.js";import{n as a,t as o}from"./Box-ixbS9rVx.js";import{n as s}from"./types-ng8KDNst.js";import{n as c,o as l,r as u,t as d,u as f,v as p}from"./form-layout-BgOI6n5O.js";import{i as m,o as h,r as g,s as _}from"./FormFields-B18FKxso.js";import{t as v}from"./collection-B9gWRSjG.js";import{n as y,t as b}from"./Paper-TZT-gXe6.js";import{n as x,t as S}from"./Typography-BtQ6gpF5.js";import{n as C,t as w}from"./vehicleTypeFields-DmG_7BiC.js";import{i as T,r as E,t as D}from"./deckPlanFields-BKT8MvVK.js";import{i as O,n as k,r as A,t as j}from"./vehicleTypeLayout-BjE0Vh73.js";import{n as M,r as N,t as P}from"./vehicleFields-DyE3M-tI.js";function F({kind:e,id:t,label:n}){let[r,i]=(0,I.useState)(``),[a,o]=(0,I.useState)(),[s,c]=(0,I.useState)(!1);return e===`switch`?(0,L.jsx)(g,{id:t,label:n,checked:s,onChange:c}):e===`number`?(0,L.jsx)(m,{id:t,label:n,value:a,onChange:o}):(0,L.jsx)(h,{id:t,label:n,type:e===`date`?`date`:`text`,value:r,onChange:i})}var I,L,R,z,B,V,H,U,W,G,K,q,J,Y,X;function Z(){return(Z=e((()=>{I=n(),a(),y(),x(),_(),v(),r(),w(),A(),P(),T(),d(),L=t(),{fn:R}=__STORYBOOK_MODULE_TEST__,z=72,B=1140,V=Object.fromEntries(j.map(e=>[i[k[e]],O[e]])),H=e=>({key:t,label:n})=>{let{kind:r}=e[t];return r===`grid`?(0,L.jsxs)(S,{variant:`body2`,sx:{color:`text.secondary`},children:[n,`: the host draws the related records here (chips today)`]}):(0,L.jsx)(F,{kind:r,id:`story-${t}`,label:n})},U=()=>(0,L.jsx)(o,{sx:{aspectRatio:s,border:`1px dashed`,borderColor:`divider`,borderRadius:1,display:`grid`,placeItems:`center`},children:(0,L.jsxs)(S,{variant:`caption`,sx:{color:`text.secondary`},children:[`3D bus · `,s]})}),W=({fields:e,layout:t,media:n,footer:r,dirty:i,loading:a})=>(0,L.jsxs)(o,{sx:{display:`grid`,gridTemplateColumns:`${z}px minmax(0, ${B}px)`,gap:3,alignItems:`start`,p:2},children:[(0,L.jsx)(b,{variant:`outlined`,sx:{position:`sticky`,top:0,height:`100vh`}}),(0,L.jsx)(o,{sx:{height:`calc(100vh - 32px)`,display:`flex`,flexDirection:`column`},children:a?(0,L.jsx)(c,{sections:f(e,t),fields:e,aside:n&&(0,L.jsx)(u,{})}):(0,L.jsx)(l,{sections:f(e,t),renderField:H(e),aside:n&&(0,L.jsx)(U,{}),footer:r&&(0,L.jsx)(p,{dirty:i,onSave:R(),onCancel:R()})})})]}),G={title:`components/form-layout/FormSections`,component:W,args:{media:!0,footer:!1,dirty:!1},argTypes:{media:{control:`boolean`},footer:{control:`boolean`},dirty:{control:`boolean`,if:{arg:`footer`}}},parameters:{layout:`fullscreen`,docs:{description:{component:"A form body laid out from a `Layout` (#267): stacked sections, field widths by kind or per-field override, a TOC from 3 sections up linked to scrolling both ways, and a picture slot above it (`aside`, toggle `media`). Toggle `footer` for the form page's `EditFooter`, last in the form column. From `lg` (in a fixed-height host) the form column scrolls while column 3 stays put (#293)."}}}},K={args:{fields:C,layout:V,footer:!0}},q={args:{fields:M,layout:N}},J={args:{fields:D,layout:E}},Y={args:{fields:C,layout:V,loading:!0}},X=[`VehicleType`,`Vehicle`,`DeckPlan`,`VehicleTypeLoading`],K.parameters={...K.parameters,docs:{...K.parameters?.docs,source:{originalSource:`{
+  args: {
+    fields: vehicleTypeFields,
+    layout: vehicleTypeLayout,
+    footer: true
+  }
+}`,...K.parameters?.docs?.source},description:{story:`Six sections → TOC in column 3; scrolling moves the mark, a pick scrolls the form. Footer on.`,...K.parameters?.docs?.description}}},q.parameters={...q.parameters,docs:{...q.parameters?.docs,source:{originalSource:`{
+  args: {
+    fields: vehicleFields,
+    layout: vehicleLayout
+  }
+}`,...q.parameters?.docs?.source},description:{story:"The vehicle form page's own section (#285): one → flat, no heading, no TOC; column 3 still holds the picture when `media` is on.",...q.parameters?.docs?.description}}},J.parameters={...J.parameters,docs:{...J.parameters?.docs,source:{originalSource:`{
+  args: {
+    fields: deckPlanFields,
+    layout: deckPlanLayout
+  }
+}`,...J.parameters?.docs?.source},description:{story:`The deck-plan form page's own section (#287): one → flat, no heading, no TOC.`,...J.parameters?.docs?.description}}},Y.parameters={...Y.parameters,docs:{...Y.parameters?.docs,source:{originalSource:`{
+  args: {
+    fields: vehicleTypeFields,
+    layout: vehicleTypeLayout,
+    loading: true
+  }
+}`,...Y.parameters?.docs?.source},description:{story:`The vehicle-type form loading: the same sections in skeleton blocks (48 px fields, 42 px
+ checkbox rows), so the page doesn't jump when the record lands.`,...Y.parameters?.docs?.description}}}})))()}Z();export{J as DeckPlan,q as Vehicle,K as VehicleType,Y as VehicleTypeLoading,X as __namedExportsOrder,G as default};
