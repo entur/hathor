@@ -3,7 +3,7 @@
  * is, what it is called and whether a flag gates it. The one table the bar, the register's
  * addresses and the lists' own routes read, so a place is named once.
  *
- * Two of them are views of the register page (`hostedBy: 'register'`), which switches between
+ * Three of them are views of the register page (`hostedBy: 'register'`), which switches between
  * them without leaving the page; the others are pages of their own.
  */
 import type { FeatureFlag } from '../../config/featureFlags.ts';
@@ -24,7 +24,8 @@ export const REGISTRY_PLACES = {
   vehicleTypes: { path: '/vehicle-types', labelKey: 'home.features.vehicletypes.headline' },
   contractualVehicleTypes: {
     path: '/contractual-vehicle-types',
-    labelKey: 'contractualVehicleTypes.menu',
+    labelKey: 'register.views.contractualVehicleTypes',
+    hostedBy: 'register',
   },
   deckPlans: {
     path: '/deck-plans',

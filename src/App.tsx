@@ -65,16 +65,13 @@ export default function App() {
                   element={<VehicleTypeDetailsPage kind="PHYSICAL" />}
                 />
                 <Route
-                  path="contractual-vehicle-types"
-                  element={<VehicleTypeCollectionPage key="CONTRACTUAL" kind="CONTRACTUAL" />}
-                />
-                <Route
                   path="contractual-vehicle-types/:id"
                   element={<VehicleTypeDetailsPage kind="CONTRACTUAL" />}
                 />
                 {/* The list is the register; the vehicle's own page stays until its editor is rebuilt there. */}
                 <Route path="vehicles" element={<RegisterPage />} />
                 <Route path="fleets" element={<RegisterPage />} />
+                <Route path="contractual-vehicle-types" element={<RegisterPage />} />
                 <Route path="vehicles/:id" element={<VehicleDetailsPage />} />
                 <Route path="register" element={<RegisterPage />} />
                 <Route path="deck-plans" element={deckPlans(<DeckPlanCollectionPage />)} />

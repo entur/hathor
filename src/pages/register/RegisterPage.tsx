@@ -38,6 +38,11 @@ import { FleetRegisterDetails } from '../../data/fleets/components/register/Flee
 import { toFleetRows } from '../../data/fleets/components/register/fleetRegisterRow.ts';
 import { useFleetRegisterConfig } from '../../data/fleets/components/register/useFleetRegisterConfig.tsx';
 import { useFleets } from '../../data/fleets/hooks/useFleets.ts';
+import { ContractualRegisterDetails } from '../../data/vehicle-types/components/register/ContractualRegisterDetails.tsx';
+import { toContractualRows } from '../../data/vehicle-types/components/register/contractualRegisterRow.ts';
+import { useContractualRegisterConfig } from '../../data/vehicle-types/components/register/useContractualRegisterConfig.tsx';
+import { useVehicleTypes } from '../../data/vehicle-types/hooks/useVehicleTypes.ts';
+import { VEHICLE_TYPE_KIND_CONFIG } from '../../data/vehicle-types/utils/vehicleTypeKindConfig.ts';
 import { useVehicles } from '../../data/vehicles/hooks/useVehicles.ts';
 import { SelectionBar } from '../../data/vehicles/components/register/SelectionBar.tsx';
 import {
@@ -53,6 +58,10 @@ import {
 
 const TITLE_KEY = 'register.vehicles.title';
 const PANEL_ID = 'register-details';
+/** A view's texts sit under `register.<this>`: its own key, but for the contract vehicles. */
+const copyOf = (view: RegisterView) => (view === 'contractualVehicleTypes' ? 'contractual' : view);
+/** The form page of a contractual vehicle type: the editor until the register has its own. */
+const CONTRACTUAL_PATH = VEHICLE_TYPE_KIND_CONFIG.CONTRACTUAL.path;
 
 /** A physical fleet's vehicles by model, the most first. */
 const modelsOf = (memberIds: readonly string[], vehicles: readonly VehicleRegisterRow[]) => {
@@ -64,7 +73,7 @@ const modelsOf = (memberIds: readonly string[], vehicles: readonly VehicleRegist
 };
 
 /**
- * The register page: the Kjøretøy and Flåter views.
+ * The register page: the Kjøretøy, Flåter and Kontraktskjøretøy views.
  *
  * @returns {JSX.Element} the page
  */
@@ -85,6 +94,11 @@ export default function RegisterPage() {
     error: fleetsError,
     refetch: refetchFleets,
   } = useFleets();
+  const {
+    allData: contractualTypes,
+    loading: typesLoading,
+    error: typesError,
+  } = useVehicleTypes('CONTRACTUAL');
   const { data: organisations, currentOrganisation } = useOrganisationsContext();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
@@ -96,8 +110,17 @@ export default function RegisterPage() {
   // while it reads again after a change: only a first load, with nothing yet, is loading.
   const vehiclesPending = vehiclesLoading && allData.length === 0;
   const fleetsPending = fleetsLoading && fleets.length === 0;
-  const loading = view === 'vehicles' ? vehiclesPending : fleetsPending;
-  const error = view === 'vehicles' ? vehiclesError : fleetsError;
+  const typesPending = typesLoading && contractualTypes.length === 0;
+  const loading = {
+    vehicles: vehiclesPending,
+    fleets: fleetsPending,
+    contractualVehicleTypes: typesPending,
+  }[view];
+  const error = {
+    vehicles: vehiclesError,
+    fleets: fleetsError,
+    contractualVehicleTypes: typesError,
+  }[view];
 
   const orgName = useMemo(() => {
     const names = new Map(organisations.map(o => [o.id, o.name?.value ?? o.id]));
@@ -108,8 +131,13 @@ export default function RegisterPage() {
     [allData, orgName]
   );
   const fleetRows = useMemo(() => toFleetRows(fleets, orgName), [fleets, orgName]);
+  const contractualRows = useMemo(
+    () => toContractualRows(contractualTypes, fleets),
+    [contractualTypes, fleets]
+  );
   const vehicleConfig = useVehicleRegisterConfig(vehicleRows);
   const fleetConfig = useFleetRegisterConfig(fleetRows);
+  const contractualConfig = useContractualRegisterConfig(contractualRows);
   // The fleets vehicles can be put in: the organisation's own physical ones. A fleet shared
   // with it is read only, and Sobek refuses a change to it.
   const ownFleets = useMemo(
@@ -128,10 +156,14 @@ export default function RegisterPage() {
 
   // The shown view's filters, read from the address and written back to it. Replaced, not
   // pushed: Back steps between views and panels, not through every filter click.
-  const filterKeys = useMemo(
-    () => (view === 'vehicles' ? vehicleConfig.filters : fleetConfig.filters).map(f => f.key),
-    [view, vehicleConfig.filters, fleetConfig.filters]
-  );
+  const filterKeys = useMemo(() => {
+    const config = {
+      vehicles: vehicleConfig,
+      fleets: fleetConfig,
+      contractualVehicleTypes: contractualConfig,
+    };
+    return config[view].filters.map(f => f.key);
+  }, [view, vehicleConfig, fleetConfig, contractualConfig]);
   // Keyed on the filters' own values, so opening a row (a new address) keeps the same object
   // and the table does not filter its rows again.
   const filterKey = JSON.stringify(Object.fromEntries(filterKeys.map(k => [k, params.getAll(k)])));
@@ -156,6 +188,10 @@ export default function RegisterPage() {
   const openVehicle =
     view === 'vehicles' && openId ? vehicleRows.find(r => r.id === openId) : undefined;
   const openFleet = view === 'fleets' && openId ? fleetRows.find(r => r.id === openId) : undefined;
+  const openContractual =
+    view === 'contractualVehicleTypes' && openId
+      ? contractualRows.find(r => r.id === openId)
+      : undefined;
   // The row last opened from the table: while it is the one shown, focus stays in the table.
   const [openedFromTable, setOpenedFromTable] = useState<string | null>(null);
   const setOpenId = useCallback(
@@ -181,7 +217,7 @@ export default function RegisterPage() {
   // Side by side when there is room for both; otherwise the panel takes the list's place.
   const wrap = useRef<HTMLDivElement>(null);
   const sideBySide = useMeasuredWidth(wrap, fitsSideBySide);
-  const panelOpen = Boolean(openVehicle || openFleet);
+  const panelOpen = Boolean(openVehicle || openFleet || openContractual);
   // Beside the table and opened from it: the table keeps focus. In the list's place, or opened
   // by a link or a shared address, the panel takes it.
   const panelTakesFocus = !sideBySide || openId !== openedFromTable;
@@ -277,30 +313,35 @@ export default function RegisterPage() {
   const counts: Record<RegisterView, number> = {
     vehicles: vehicleRows.length,
     fleets: fleetRows.length,
+    contractualVehicleTypes: contractualRows.length,
   };
   // The bar's counts: a view's own, once its query has answered, not a 0 for one that failed.
   const navCounts: Partial<Record<RegisterView, number>> = {
     vehicles: vehiclesPending || vehiclesError ? undefined : counts.vehicles,
     fleets: fleetsPending || fleetsError ? undefined : counts.fleets,
+    contractualVehicleTypes:
+      typesPending || typesError ? undefined : counts.contractualVehicleTypes,
   };
-  // Only Kjøretøy has a main action yet: registering a vehicle opens its form page.
-  const action =
-    view === 'vehicles' ? (
-      <Button
-        component={RouterLink}
-        to="/vehicles/new"
-        state={returnState(location)}
-        data-edit-id="new"
-        variant="contained"
-        disableElevation
-        startIcon={<AddIcon aria-hidden />}
-      >
-        {t('register.vehicles.register')}
-      </Button>
-    ) : undefined;
+  // Kjøretøy and Kontraktskjøretøy have a main action: it opens the record's form page.
+  const newPath = { vehicles: '/vehicles/new', contractualVehicleTypes: `${CONTRACTUAL_PATH}/new` }[
+    view as 'vehicles' | 'contractualVehicleTypes'
+  ];
+  const action = newPath ? (
+    <Button
+      component={RouterLink}
+      to={newPath}
+      state={returnState(location)}
+      data-edit-id="new"
+      variant="contained"
+      disableElevation
+      startIcon={<AddIcon aria-hidden />}
+    >
+      {t(view === 'vehicles' ? 'register.vehicles.register' : 'register.contractual.new')}
+    </Button>
+  ) : undefined;
   const openLabel = openVehicle
     ? openVehicle.registrationNumber || openVehicle.id
-    : openFleet?.name;
+    : (openFleet?.name ?? openContractual?.name);
 
   return (
     <RowOpenContext.Provider value={rowOpen}>
@@ -330,7 +371,7 @@ export default function RegisterPage() {
             titleKey={TITLE_KEY}
             // A view's count is shown once its own query has answered.
             nav={<RegisterNav ref={segments} current={view} counts={navCounts} onShowView={show} />}
-            subtitle={t(`register.${view}.subtitle`, { count: counts[view] })}
+            subtitle={t(`register.${copyOf(view)}.subtitle`, { count: counts[view] })}
             // Stale while it reads again after a change: the table keeps its ticks and search.
             loading={loading}
             error={error}
@@ -339,7 +380,7 @@ export default function RegisterPage() {
               counts[view] === 0 ? (
                 <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
                   <Typography sx={{ color: P.textSubdued }}>
-                    {t(`register.${view}.empty`)}
+                    {t(`register.${copyOf(view)}.empty`)}
                   </Typography>
                   {action}
                 </Stack>
@@ -377,10 +418,19 @@ export default function RegisterPage() {
                     ),
                   }}
                 />
-              ) : (
+              ) : view === 'fleets' ? (
                 <RegisterTable
                   config={fleetConfig}
                   rows={fleetRows}
+                  open={tableOpen}
+                  panelOpen={panelOpen && sideBySide}
+                  filters={urlFilters}
+                  onFiltersChange={setUrlFilters}
+                />
+              ) : (
+                <RegisterTable
+                  config={contractualConfig}
+                  rows={contractualRows}
                   open={tableOpen}
                   panelOpen={panelOpen && sideBySide}
                   filters={urlFilters}
@@ -409,6 +459,15 @@ export default function RegisterPage() {
             id={PANEL_ID}
             fleet={openFleet}
             models={modelsOf(openFleet.memberIds, vehicleRows)}
+            onClose={() => setOpenId(null)}
+            fullWidth={!sideBySide}
+          />
+        )}
+        {openContractual && (
+          <ContractualRegisterDetails
+            id={PANEL_ID}
+            type={openContractual}
+            editPath={CONTRACTUAL_PATH}
             onClose={() => setOpenId(null)}
             fullWidth={!sideBySide}
           />
