@@ -1,26 +1,17 @@
 import { Box, type SxProps, type Theme } from '@mui/material';
 import WarningAmberRounded from '@mui/icons-material/WarningAmberRounded';
 import { useTranslation } from 'react-i18next';
-import type { BrokenRule } from '../utils/busSpec.ts';
 import type { BusFallback } from '../utils/standardBus.ts';
 
 /**
- * "Drawn with standard length, shape: <why>": what of the picture is the standard bus's, not
- * the record's, and the rules that made the shape so. Nothing when all is the record's.
+ * "Drawn with standard length, width": which dims of the picture are the default's, not
+ * the record's. Nothing when all are the record's.
  *
- * @param {{ fallback: BusFallback[], broken?: BrokenRule[], sx?: SxProps<Theme> }} props
- *   `toBusInput`'s fallback and broken rules, and where the host places the note
+ * @param {{ fallback: BusFallback[], sx?: SxProps<Theme> }} props
+ *   `toBusInput`'s fallback, and where the host places the note
  * @returns {JSX.Element | null} the note
  */
-export function StandardNote({
-  fallback,
-  broken = [],
-  sx,
-}: {
-  fallback: BusFallback[];
-  broken?: BrokenRule[];
-  sx?: SxProps<Theme>;
-}) {
+export function StandardNote({ fallback, sx }: { fallback: BusFallback[]; sx?: SxProps<Theme> }) {
   const { t } = useTranslation();
   if (fallback.length === 0) return null;
   return (
@@ -45,7 +36,6 @@ export function StandardNote({
       {t('busPicture.standard', {
         dims: fallback.map(d => t(`busPicture.dim.${d}`)).join(', '),
       })}
-      {broken.length > 0 && `: ${broken.map(r => t(`busView.rule.${r.key}`, { ...r })).join('; ')}`}
     </Box>
   );
 }

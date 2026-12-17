@@ -63,7 +63,7 @@ const CARD_NO_DECK_PLAN = { ...CARD, fields: CARD.fields.filter(f => f !== 'deck
 // Cards: the type drawn as a bus, white; dims it lacks come from the standard bus.
 // Not a bus or coach: a line of text instead.
 const busMedia = (vt: VehicleType) => (
-  <BusPicture dims={vt} paint="vehicleType" mode={vt.transportMode} />
+  <BusPicture dims={vt} lowFloor={vt.lowFloor} paint="vehicleType" mode={vt.transportMode} />
 );
 
 // Relative: resolves under whichever route lists the collection.

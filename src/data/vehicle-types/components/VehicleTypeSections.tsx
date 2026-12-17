@@ -62,10 +62,10 @@ export default function VehicleTypeSections({
     return resolveSections(vehicleTypeFields, layout);
   }, [isCreate, showVehicles]);
   const { value } = form;
-  const { length, width, height } = value;
+  const { length, width, height, lowFloor } = value;
   // The picture follows the dims once typing pauses: each new one is a WebGL shot.
-  const dims = useDebouncedValue(
-    useMemo(() => ({ length, width, height }), [length, width, height]),
+  const { lowFloor: pictureLowFloor, ...dims } = useDebouncedValue(
+    useMemo(() => ({ length, width, height, lowFloor }), [length, width, height, lowFloor]),
     PICTURE_DEBOUNCE_MS
   );
 
@@ -77,7 +77,12 @@ export default function VehicleTypeSections({
       sectionLabel={id => t(VEHICLE_TYPE_SECTION_LABEL[id as VehicleTypeSection])}
       aside={
         busPictures ? (
-          <BusPictureFrame dims={dims} paint="vehicleType" mode={value.transportMode} />
+          <BusPictureFrame
+            dims={dims}
+            lowFloor={pictureLowFloor}
+            paint="vehicleType"
+            mode={value.transportMode}
+          />
         ) : undefined
       }
     />
