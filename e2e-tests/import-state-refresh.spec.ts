@@ -6,7 +6,7 @@ import { IS_LIVE, seedAuth, selectFirstOrg } from './live-auth-helpers';
 /**
  * #141 — after an Autosys import, its id filter (the redirect's `?filter=<typeIds>`) must stay on
  * /vehicle-types: the sibling lists /vehicles and /deck-plans show the org's full list, with no
- * filter chip, whether reached by a full load (F5) or the nav rail.
+ * filter chip, whether reached by a full load (F5) or the registry bar.
  *
  * Workflow:
  *   seedAuth → reach the post-import filtered state (/vehicle-types?filter=<typeIds>):
@@ -14,7 +14,7 @@ import { IS_LIVE, seedAuth, selectFirstOrg } from './live-auth-helpers';
  *     mock  — goto that URL directly (exactly what the import's onImportComplete navigate() does).
  *   → confirm the filter chip IS shown on /vehicle-types (the filter is genuinely applied)
  *   → for each sibling list (/vehicles, /deck-plans): record the full-reload (F5) Edit-link count,
- *     then re-establish the filtered state and client-nav via the nav rail (NOT page.goto — a full
+ *     then re-establish the filtered state and client-nav via the registry bar (NOT page.goto — a full
  *     load ≈ F5) and assert the same count and no filter chip.
  * Covers:
  *   - The #141 symptom on both sibling surfaces, asserted mode-agnostically as F5 count == client-nav count.
@@ -50,12 +50,12 @@ const IMPORT_BTN = 'home-bulk-import-svv';
 const atPath = (href: string) => (url: URL) => url.pathname === href;
 
 /**
- * Navigate via the persistent left nav-rail's real <a href> — a CLIENT-SIDE route change. This is
+ * Navigate via the registry bar's real <a href> (on every list) — a CLIENT-SIDE route change. This is
  * the crux: page.goto/page.reload do a full document load (≈ F5), which would hide a leak that only
  * survives SPA navigation.
  */
-async function railNavigate(page: Page, href: string): Promise<void> {
-  await page.locator(`[data-testid="nav-rail"] a[href="${href}"]`).click();
+async function barNavigate(page: Page, href: string): Promise<void> {
+  await page.locator(`[data-testid="register-nav"] a[href="${href}"]`).click();
   await expect(page).toHaveURL(atPath(href));
 }
 
@@ -129,7 +129,7 @@ test.describe('#141 import filter leaks into sibling lists', () => {
   test('post-import filter must not survive client-nav (F5 count == client-nav count)', async ({
     page,
   }) => {
-    // Five full page loads and two rail hops: past 30 s on a loaded Firefox run.
+    // Five full page loads and two bar hops: past 30 s on a loaded Firefox run.
     test.slow();
     // Reach the post-import filtered state and confirm the filter is genuinely applied here.
     const filterUrl = await establishFilteredState(page);
@@ -139,7 +139,8 @@ test.describe('#141 import filter leaks into sibling lists', () => {
     // prior hop. The #141 signature is exactly the report's: what a full reload (F5) shows must equal
     // what client-side navigation shows. A leak would filter the sibling list (count drops to 0/1)
     // while F5 shows the full org list — so the two counts would diverge.
-    for (const href of ['/vehicles', '/deck-plans']) {
+    // The register is not here: it keeps its filters in its own URL, and has no Edit links to count.
+    for (const href of ['/deck-plans']) {
       // Ground truth: a full reload of the list (F5 clears the leak).
       await page.goto(href);
       await selectFirstOrg(page);
@@ -149,7 +150,7 @@ test.describe('#141 import filter leaks into sibling lists', () => {
       await page.goto(filterUrl);
       await selectFirstOrg(page);
       await expect(filterChip(page)).toBeVisible();
-      await railNavigate(page, href);
+      await barNavigate(page, href);
       expect(
         await editCount(page),
         `#141: ${href} via client-nav must show all ${fullCount} rows (the F5 count) — the import filter leaked into it`

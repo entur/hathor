@@ -835,7 +835,7 @@ Sobek stores two vehicle-type kinds behind one GraphQL type, told apart by `vehi
 
 ### Decision
 
-- One page set (`VehicleTypeCollectionPage`, `VehicleTypeDetailsPage`) takes `kind`; each kind gets its own routes and menu item: `/vehicle-types`, `/contractual-vehicle-types` (`App.tsx`).
+- One page set (`VehicleTypeCollectionPage`, `VehicleTypeDetailsPage`) takes `kind`; each kind gets its own routes and menu item: `/vehicle-types`, `/contractual-vehicle-types` (`App.tsx`).  The contractual list later became a view of the register page (`/contractual-vehicle-types`); its form pages still use `VehicleTypeDetailsPage`.
 - What differs per kind — route, i18n keys, test ids, `showVehicles` — is one entry in `vehicleTypeKindConfig.ts`. Fetch, fetch-by-id and serialize pass the kind to Sobek.
 - `kind` defaults to `PHYSICAL`, so the vehicle form's type picker and the Autosys import are unchanged.
 - No Vehicles section on a contractual type: a vehicle may only refer to a physical one.
@@ -1007,3 +1007,70 @@ The usertest (#260) found the collapsed rail icon-only. Measured against Linje (
 - `NavRailContext` holds only the drawer's open state; the `hathor:navRailExpanded` localStorage key is no longer read or written.
 - From 800 px the content starts 21 rem in. Between 600 and 800 px, where the old rail stayed, the drawer is used.
 - Menu labels get re-measured when one grows (`linje-on-mui` `components.md`, SideNavigation).
+
+---
+
+## The register moves into the app piece by piece, Kjøretøy first, behind `sandboxFeatures.Register` _(2026-12-07)_
+
+### Context
+
+The register prototype (`src/prototypes/register/`) is one landing page with three views (Kjøretøy, Flåter, Kontraktskjøretøy), a details panel and fleet actions, on hard-coded rows and Norwegian text. Sobek now has `Fleet` (`fleets`, `Vehicle.fleets`, `addToFleet` / `removeFromFleet`), but still no agreement names, no requirement summaries and no link between an operator's fleet and a contract fleet.
+
+### Decision
+
+- **Generic parts move to `src/components/register/`**, translated through i18next: `RegisterTable`, `FilterChip`, `ColumnPicker`, `SidePanel`, `StatusLine`, `OpenRowButton`, `FleetBadge`, the page frame (`pageStyle.ts`) and the sketch's tokens (`registerStyle.ts`, `panelStyle.ts`). The prototype imports them from there, so the story and the app draw the same pieces.
+- **The app page is built on real data, one view at a time.** Kjøretøy is `/register` while it is flagged, then `/vehicles` (`data/vehicles/components/register/`): a `Vehicle` from the vehicles query folded into a row (`toRegisterRow`), with its fleets from `Vehicle.fleets`. Flåter and the fleet actions follow; Kontraktskjøretøy waits for Sobek's agreement model.
+- **Behind `sandboxFeatures.Register`**, route and nav item, alongside `/vehicles` and `/vehicle-types`, which stay until the register replaces them.
+- **Search and filters run in the browser** over the organisation's full list, as the prototype does and as `useVehicles` already fetches it. `VehicleFilter` has no filter on fleet or registration number.
+- **The row's model summary** ("Buss · 12,0 m · Lavgulv …") and the panel's history are left out: the vehicles query carries only the vehicle type's name and mode, and Sobek returns no per-vehicle history.
+
+### Alternatives considered
+
+| Option | Why rejected |
+|---|---|
+| Mount the prototype's `RegisterLanding` in a route | Its fleet changes are kept in memory and lost on reload; in the app they would look saved. |
+| Replace `/vehicles` straight away | The register has no create or edit of its own yet; the form pages stay the way in. |
+| One query for vehicles, fleets and types | Each is read on its own today; the register joins what the vehicles query already returns. |
+
+### Consequences
+
+- `Vehicle` gains `dataOwnerRef`, `changed` and `fleets`; the vehicles query and its fixtures carry them.
+- `useFleets` and the `Fleets` query feed the Flåter view and the fleet choices.
+
+### Fleets (added 2026-12-07)
+
+- **The page is `src/pages/register/RegisterPage.tsx`**: it spans vehicles and fleets, so it is not an entity's page. Kjøretøy and Flåter are `/vehicles` and `/fleets`; the open row and the filters are in the query string.
+- **Vehicles are put in fleets for real**, on `addToFleet` / `removeFromFleet`. A change is planned first (`planFleetChange`): a vehicle already in, or not in, a fleet is left out, so the message says only what changed and Undo is the same steps the other way round. Sobek takes one fleet per call, so several fleets are several calls, stopped at the first failure; the lists are read again afterwards, without the loading page, so the table keeps its ticks and search.
+- **Only the organisation's own physical fleets can be chosen**; a fleet shared with it is read only. A contract fleet holds requirements, not vehicles.
+- **"Koblet til" is a convention**: the physical fleet and the contract fleet that share a contract number. Sobek has no such relation; if it gets one, `toFleetRows` is the one place to change.
+- **Left out:** agreement names, "Kravdekning" (requirements met) and creating or editing a fleet, none of which Sobek's schema carries or the page offers yet. No button that does nothing.
+
+### The register replaces the vehicle list (added 2026-12-08)
+
+- **`/vehicles` is the register.** It was built at `/register`; the route is now the vehicles' list itself. `VehicleCollectionPage`, `vehicleCollectionConfig` and the vehicles collection story are removed; the nav rail and the home card keep pointing at `/vehicles`. `/register` was never released, so it has no redirect.
+- **`/vehicles/:id` stays** as the vehicle's own page (and `/vehicles/new`), until "edit one vehicle" is rebuilt in the register. Back returns to `/vehicles`, the register.
+- **The `Register` flag is gone**, since a flag-off app would have no vehicle list. The page is on for everyone, with its fleet changes.
+- **The side navigation is gone.** The nav rail, its drawer and the header's menu button are removed. The lists share one bar, `RegisterNav` (Kjøretøy, Flåter, Vehicle types, Contractual vehicle types, Deck plans), shown under the title by `CollectionShell` on each list; Kjøretøy and Flåter are `/vehicles` and `/fleets`, one page with two views, and the others keep their own addresses. Home is reached by the header's logo, and a form page by its list or Back. The bar is not on the form pages or on Home.
+- **e2e:** `vehicles.spec.ts` enters the form page from the register's details panel; the Cards toggle and focus-ring tests belonged to the old list and are dropped. The import-state-refresh check no longer visits the vehicles list (no Edit links, filters in its own URL).
+
+---
+
+## BusPicture derives the bus's shape from its length _(2026-12-15)_
+
+### Context
+
+A bus picture was the standard 12 m bus with the record's length, width and height on top, so nearly every picture was a one-section, two-axle bus. Sobek's VehicleType has `length`, `width`, `height` and `lowFloor`, and nothing on sections, axles, doors or decks. `@entur/iteru-3dbus` (branch `simple-editor`) has `fromSpec`, which builds a complete input from a few facts, but the library should stay lean.
+
+### Decision
+
+The derivation lives in Hathor (`src/components/bus-picture/utils/busShape.ts`); `toBusInput` calls it for both `BusPicture` and `BusView`. Length decides the body: under 13 m rigid with 2 axles and doors 2+2; 13 m up to 15 m rigid with 3 axles, 2+2+2; 15 m to 20 m articulated (two sections, 3 axles, 2+2+2); **above 20 m three sections, 4 axles, doors 2+2+2+2**. A bus 4.0 m tall or more is a double-decker, drawn rigid; `doubleDecker` can be passed explicitly and then wins over the height. `fromSpec`'s rendering choices (tyre by length and decks, twin rear axle, window bands) are adopted. A dim a record lacks or Hathor can't draw (outside 7.5–30 m length) is still drawn as the default and named in the note.
+
+### Alternatives considered
+
+- Extend `applySpec` over the standard bus (the first port): keeps two layers and the generic baseline.
+- Import `fromSpec` from the package branch: grows the library.
+- Read double-decker from `keyValues` or a form field now: needs a convention agreed with Sobek; the explicit flag leaves room for it.
+
+### Consequences
+
+Every picture changes. The thresholds are a proposal tuned against the package's `validate` (the sweep in `busShape.test.ts`), not Nordic regulation data. A tall single-decker coach under 4.0 m is right, one over it is drawn with two decks until a record can say otherwise.

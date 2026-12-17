@@ -15,7 +15,13 @@ import {
   type FleetRow,
   type RegisterRow,
 } from '../registerData.ts';
-import { BODY, BOX_TITLE, DASH, SMALL, SMALL_BUTTON_SX } from './panelStyle.ts';
+import {
+  BODY,
+  BOX_TITLE,
+  DASH,
+  SMALL,
+  SMALL_BUTTON_SX,
+} from '../../../components/register/panelStyle.ts';
 import { registerHref } from './registerHref.ts';
 import {
   FieldList,
@@ -24,7 +30,7 @@ import {
   PanelLink,
   PanelSection,
   SidePanel,
-} from './SidePanel.tsx';
+} from '../../../components/register/SidePanel.tsx';
 
 const NO_DETAIL: FleetDetail = { owner: DASH, description: DASH };
 

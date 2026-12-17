@@ -14,7 +14,7 @@ export const VEHICLE_TYPES_PATH = VEHICLE_TYPE_KIND_CONFIG.PHYSICAL.path;
 export const VEHICLE_TYPE_FILTER_PARAM = 'filter';
 
 /**
- * `/vehicle-types` (PHYSICAL) or `/contractual-vehicle-types` (CONTRACTUAL) — the vehicle-type
+ * `/vehicle-types` (PHYSICAL) — the vehicle-type
  * collection page: the org's vehicle types of that kind in grid or
  * cards, each with an Edit link to its details page. `?filter=<ids>` opens it narrowed to
  * those ids, as a chip; once the reader changes or removes it, the param goes too.
@@ -23,7 +23,7 @@ export const VEHICLE_TYPE_FILTER_PARAM = 'filter';
  * @returns {JSX.Element} The vehicle-type collection page.
  */
 export default function VehicleTypeCollectionPage({ kind }: { kind: VehicleTypeKind }) {
-  const { path, keys, newTestId } = VEHICLE_TYPE_KIND_CONFIG[kind];
+  const { path, place, keys, newTestId } = VEHICLE_TYPE_KIND_CONFIG[kind];
   const { allData, loading, error } = useVehicleTypes(kind);
   const focusEditId = useFocusEditId();
   const [params, setParams] = useSearchParams();
@@ -32,6 +32,7 @@ export default function VehicleTypeCollectionPage({ kind }: { kind: VehicleTypeK
     <CollectionPage
       listPath={path}
       keys={keys}
+      place={place}
       newTestId={newTestId}
       count={allData.length}
       loading={loading}

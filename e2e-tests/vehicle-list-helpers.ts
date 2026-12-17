@@ -132,6 +132,8 @@ const makeExtraVehicle = (id: string) =>
 export interface VehicleRow {
   netexId: string;
   version: number;
+  dataOwnerRef: string;
+  changed: string | null;
   name: { value: string } | null;
   registrationNumber: string;
   operationalNumber: string | null;
@@ -145,6 +147,12 @@ export interface VehicleRow {
     name: { value: string } | null;
     transportMode: string | null;
   } | null;
+  fleets: {
+    netexId: string;
+    name: { value: string } | null;
+    fleetKind: 'PHYSICAL' | 'CONTRACTUAL';
+    contractNumber: string | null;
+  }[];
 }
 
 /** Build a full single-vehicle row for `id`, with `over` patching any field.
@@ -153,6 +161,8 @@ export interface VehicleRow {
 export const vehicleRow = (id: string, over: Partial<VehicleRow> = {}): VehicleRow => ({
   netexId: id,
   version: 1,
+  dataOwnerRef: 'MOCK:Authority:1',
+  changed: null,
   name: null,
   registrationNumber: 'REG-001',
   operationalNumber: null,
@@ -166,6 +176,7 @@ export const vehicleRow = (id: string, over: Partial<VehicleRow> = {}): VehicleR
     name: { value: 'Rail Type' },
     transportMode: 'RAIL',
   },
+  fleets: [],
   ...over,
 });
 

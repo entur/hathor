@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Box, Stack } from '@mui/material';
-import { FleetBadge, FleetChips } from '../FleetChips.tsx';
-import { P } from '../../registerStyle.ts';
+import { FleetChips } from '../FleetChips.tsx';
+import { FleetBadge } from '../../../../components/register/FleetBadge.tsx';
+import { P } from '../../../../components/register/registerStyle.ts';
 
 const KRS = {
   name: 'Kristiansand bybuss',

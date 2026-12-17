@@ -12,7 +12,7 @@ import { IS_LIVE, seedAuth, selectFirstOrg } from './live-auth-helpers';
  *   links present / absent; goto /deck-plans with DeckPlans off → lands on /;
  *   goto /vehicle-types → assert the "Deck Plan" column header present / absent
  * Covers:
- *   - on: nav-rail item, Home's card and create action link to /deck-plans(/new);
+ *   - on: the registry bar's item, Home's card and create action link to /deck-plans(/new);
  *     the vehicle-type collection shows the Deck Plan column
  *   - off: no link into deck plans anywhere; a direct visit redirects to /; no Deck Plan column
  *   - (the multi-import deck-plan count is covered in autosys-multi-import.spec.ts)
@@ -26,21 +26,20 @@ import { IS_LIVE, seedAuth, selectFirstOrg } from './live-auth-helpers';
 const DECK_PLANS_OFF = { sandboxFeatures: { DeckPlans: false, AutosysImport: true } };
 const DECK_PLAN_COLUMN = 'Deck Plan';
 
-/** Any link into deck plans: the nav-rail item and Home's card and create action. */
+/** Any link into deck plans: Home's card and create action, and the registry bar's item. */
 const deckPlanLinks = (page: Page) => page.locator('a[href*="/deck-plans"]');
 
-/** The nav-rail item for /deck-plans. */
+/** The registry bar's item for /deck-plans (the bar is on the lists, not on Home). */
 const navDeckPlanLink = (page: Page) =>
-  page.getByTestId('nav-rail').locator('a[href="/deck-plans"]');
+  page.getByTestId('register-nav').locator('a[href="/deck-plans"]');
 
 /** The vehicle-type collection's Deck Plan column header. */
 const deckPlanColumn = (page: Page) => page.getByRole('columnheader', { name: DECK_PLAN_COLUMN });
 
-/** Home with an organisation selected — the org-gated vehicles links mark the nav and cards as rendered. */
+/** Home with an organisation selected — the org-gated vehicles card marks the cards as rendered. */
 const openHome = async (page: Page) => {
   await page.goto('/');
   await selectFirstOrg(page);
-  await expect(page.getByTestId('nav-rail').locator('a[href$="/vehicles"]')).toBeVisible();
   await expect(page.locator('.app-content a[href$="/vehicles"]')).toBeVisible();
 };
 
@@ -53,10 +52,11 @@ const openVehicleTypes = async (page: Page) => {
 };
 
 test.describe('sandboxFeatures.DeckPlans', () => {
-  test('on: nav rail and Home link to /deck-plans', async ({ context, page }) => {
+  test("on: the registry's bar and Home link to /deck-plans", async ({ context, page }) => {
     await seedAuth(context);
-    await openHome(page);
+    await openVehicleTypes(page);
     await expect(navDeckPlanLink(page)).toBeVisible();
+    await openHome(page);
     await expect(page.locator('.app-content a[href="/deck-plans"]')).toBeVisible();
     await expect(page.locator('.app-content a[href="/deck-plans/new"]')).toBeVisible();
   });
@@ -71,6 +71,10 @@ test.describe('sandboxFeatures.DeckPlans', () => {
     await seedAuth(context, DECK_PLANS_OFF);
     await openHome(page);
     await expect(deckPlanLinks(page)).toHaveCount(0);
+    // The registry's bar is there, without the deck-plan item.
+    await openVehicleTypes(page);
+    await expect(page.getByTestId('register-nav')).toBeVisible();
+    await expect(navDeckPlanLink(page)).toHaveCount(0);
   });
 
   test('off: a direct visit to /deck-plans redirects to /', async ({ context, page }) => {

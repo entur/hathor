@@ -5,6 +5,8 @@
         {
           "netexId": "NMR:Vehicle:rail-1",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-001"
           },
@@ -23,11 +25,23 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": [
+            {
+              "netexId": "NMR:Fleet:1",
+              "name": {
+                "value": "Kristiansand bybuss"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": "AVT-2025-114"
+            }
+          ]
         },
         {
           "netexId": "NMR:Vehicle:rail-2",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-002"
           },
@@ -46,11 +60,31 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": [
+            {
+              "netexId": "NMR:Fleet:1",
+              "name": {
+                "value": "Kristiansand bybuss"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": "AVT-2025-114"
+            },
+            {
+              "netexId": "NMR:Fleet:2",
+              "name": {
+                "value": "Reserve Agder"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": null
+            }
+          ]
         },
         {
           "netexId": "NMR:Vehicle:rail-3",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-003"
           },
@@ -69,11 +103,14 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": []
         },
         {
           "netexId": "NMR:Vehicle:rail-4",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-004"
           },
@@ -92,11 +129,23 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": [
+            {
+              "netexId": "NMR:Fleet:1",
+              "name": {
+                "value": "Kristiansand bybuss"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": "AVT-2025-114"
+            }
+          ]
         },
         {
           "netexId": "NMR:Vehicle:rail-5",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-005"
           },
@@ -115,11 +164,31 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": [
+            {
+              "netexId": "NMR:Fleet:1",
+              "name": {
+                "value": "Kristiansand bybuss"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": "AVT-2025-114"
+            },
+            {
+              "netexId": "NMR:Fleet:2",
+              "name": {
+                "value": "Reserve Agder"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": null
+            }
+          ]
         },
         {
           "netexId": "NMR:Vehicle:rail-6",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-006"
           },
@@ -138,11 +207,14 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": []
         },
         {
           "netexId": "NMR:Vehicle:rail-7",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-007"
           },
@@ -161,11 +233,23 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": [
+            {
+              "netexId": "NMR:Fleet:1",
+              "name": {
+                "value": "Kristiansand bybuss"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": "AVT-2025-114"
+            }
+          ]
         },
         {
           "netexId": "NMR:Vehicle:rail-8",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-008"
           },
@@ -184,11 +268,31 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": [
+            {
+              "netexId": "NMR:Fleet:1",
+              "name": {
+                "value": "Kristiansand bybuss"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": "AVT-2025-114"
+            },
+            {
+              "netexId": "NMR:Fleet:2",
+              "name": {
+                "value": "Reserve Agder"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": null
+            }
+          ]
         },
         {
           "netexId": "NMR:Vehicle:rail-9",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-009"
           },
@@ -207,11 +311,14 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": []
         },
         {
           "netexId": "NMR:Vehicle:rail-10",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-010"
           },
@@ -230,11 +337,23 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": [
+            {
+              "netexId": "NMR:Fleet:1",
+              "name": {
+                "value": "Kristiansand bybuss"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": "AVT-2025-114"
+            }
+          ]
         },
         {
           "netexId": "NMR:Vehicle:rail-11",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-011"
           },
@@ -253,11 +372,31 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": [
+            {
+              "netexId": "NMR:Fleet:1",
+              "name": {
+                "value": "Kristiansand bybuss"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": "AVT-2025-114"
+            },
+            {
+              "netexId": "NMR:Fleet:2",
+              "name": {
+                "value": "Reserve Agder"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": null
+            }
+          ]
         },
         {
           "netexId": "NMR:Vehicle:rail-12",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Rail Vehicle RAIL-012"
           },
@@ -276,11 +415,14 @@
               "value": "Rail Type"
             },
             "transportMode": "RAIL"
-          }
+          },
+          "fleets": []
         },
         {
           "netexId": "NMR:Vehicle:bus-1",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Bus Vehicle BUS-001"
           },
@@ -299,11 +441,23 @@
               "value": "Bus Type"
             },
             "transportMode": "BUS"
-          }
+          },
+          "fleets": [
+            {
+              "netexId": "NMR:Fleet:1",
+              "name": {
+                "value": "Kristiansand bybuss"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": "AVT-2025-114"
+            }
+          ]
         },
         {
           "netexId": "NMR:Vehicle:bus-2",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "Bus Vehicle BUS-002"
           },
@@ -322,11 +476,31 @@
               "value": "Bus Type"
             },
             "transportMode": "BUS"
-          }
+          },
+          "fleets": [
+            {
+              "netexId": "NMR:Fleet:1",
+              "name": {
+                "value": "Kristiansand bybuss"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": "AVT-2025-114"
+            },
+            {
+              "netexId": "NMR:Fleet:2",
+              "name": {
+                "value": "Reserve Agder"
+              },
+              "fleetKind": "PHYSICAL",
+              "contractNumber": null
+            }
+          ]
         },
         {
           "netexId": "NMR:Vehicle:unk-1",
           "version": 1,
+          "dataOwnerRef": "MOCK:Authority:1",
+          "changed": "2026-11-09T10:15:00",
           "name": {
             "value": "SomeUnknownNetexValue Vehicle UNK-001"
           },
@@ -345,7 +519,8 @@
               "value": "Mystery Type"
             },
             "transportMode": "UNKNOWN"
-          }
+          },
+          "fleets": []
         }
       ],
       "totalElements": 15,

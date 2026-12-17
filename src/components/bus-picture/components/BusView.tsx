@@ -10,7 +10,6 @@ import { useBusShot, useStageColours } from '../hooks/useBusShot.ts';
 import { mkMotion } from '../utils/busMotion.ts';
 import { themeStage, type StageColours } from '../utils/stageTheme.ts';
 import { CLOSER, VIEW, centredBus, type Lib, type ShotSize } from '../utils/busShots.ts';
-import type { BusSpec } from '../utils/busSpec.ts';
 import { DRAWN_MODES, toBusInput, type BusInput } from '../utils/standardBus.ts';
 import { CompactLine, type BusPictureProps } from './BusPicture.tsx';
 import { BusPictureFrame } from './BusPictureFrame.tsx';
@@ -30,8 +29,6 @@ const MODES = Object.keys(MODE_ICONS) as BusViewMode[];
 const SCENERY = 'scenery'; // the street toggle's one value
 
 export interface BusViewProps extends BusPictureProps {
-  /** Shape facts beyond the outer dims; what is missing is the standard bus's. */
-  spec?: BusSpec;
   /** Stands in the full-size box instead of the bus, e.g. "Select type" (#285). */
   placeholder?: string;
   /** The bitmap's capture size in css px; a card's 400×250 by default. Drawn to cover the
@@ -81,6 +78,8 @@ function Live({
     try {
       stage = lib.mkStage(el);
     } catch {
+      // `mkStage` throws without WebGL: a failure outside React, told once.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFailed(true);
       return;
     }
@@ -163,7 +162,7 @@ function Live({
  * mode the package can't draw, or a shot that can't be made (no WebGL) gets
  * `BusPictureFrame`'s text instead, with no switch.
  *
- * @param {BusViewProps} props dims, paint and spec, as `toBusInput`; mode and placeholder,
+ * @param {BusViewProps} props dims, paint, lowFloor and doubleDecker, as `toBusInput`; mode and placeholder,
  *   as `BusPictureFrame`; shotSize, the bitmap's
  * @returns {JSX.Element} the switch and the bus, or the text
  */
@@ -178,7 +177,8 @@ export function BusView(props: BusViewProps) {
 function Drawn({
   dims,
   paint,
-  spec,
+  lowFloor,
+  doubleDecker,
   mode,
   shotSize,
   scenery: sceneryAtStart = true,
@@ -188,12 +188,9 @@ function Drawn({
   const [scenery, setScenery] = useState(sceneryAtStart);
   const [view, setView] = useState<BusViewMode>('bitmap');
   const { length, width, height } = dims;
-  // Story controls and form pages hand a fresh `spec` object each render: key on its content.
-  const specKey = JSON.stringify(spec ?? null);
-  const { inp, fallback, broken } = useMemo(
-    () => toBusInput({ length, width, height }, paint, spec),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `spec` is read through specKey
-    [length, width, height, paint, specKey]
+  const { inp, fallback } = useMemo(
+    () => toBusInput({ length, width, height }, paint, { lowFloor, doubleDecker }),
+    [length, width, height, paint, lowFloor, doubleDecker]
   );
   const shot = useBusShot(inp, shotSize, colours.ground);
 
@@ -239,7 +236,7 @@ function Drawn({
             bgcolor: 'background.paper',
           }}
         >
-          <StandardNote fallback={fallback} broken={broken} sx={{ minWidth: 0 }} />
+          <StandardNote fallback={fallback} sx={{ minWidth: 0 }} />
           <Box sx={{ ml: 'auto', display: 'flex', gap: 1 }}>
             {view === '3d' && (
               <ToggleButtonGroup

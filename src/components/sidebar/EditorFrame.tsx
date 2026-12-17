@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import NetexId from '../NetexId.tsx';
 import BodyState from '../feedback/BodyState.tsx';
 import SaveToast from '../feedback/SaveToast.tsx';
-import { PAGE_GUTTER_VAR } from '../Menu.tsx';
+import { PAGE_GUTTER_VAR } from '../layout.ts';
 import type { EntityEditor } from '../../hooks/useEntityEditor.ts';
 import { useDiscardConfirm } from '../dialogs/useDiscardConfirm.tsx';
 import DeactivateDialog from '../dialogs/DeactivateDialog.tsx';

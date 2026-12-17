@@ -7,15 +7,15 @@ import {
   CentredText,
   KindBadge,
   LinkCell,
-  OpenRowButton,
   RequirementsCell,
   TwoLines,
   UsedInCell,
 } from './cells.tsx';
+import { OpenRowButton } from '../../../components/register/OpenRowButton.tsx';
 import { createEntityCollection, type FieldEntry } from '../../../components/collection/index.ts';
 import type { TransportMode } from '../../../data/netex/transportMode.ts';
 import { FleetChips } from './FleetChips.tsx';
-import type { RegisterViewConfig } from './RegisterTable.tsx';
+import type { RegisterViewConfig } from '../../../components/register/RegisterTable.tsx';
 import {
   CONTRACT_ROWS,
   contractFields,

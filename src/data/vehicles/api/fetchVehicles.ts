@@ -13,6 +13,8 @@ type VehicleRow = VehiclesQuery['vehicles']['content'][number];
 const projectVehicle = (v: VehicleRow): Vehicle => ({
   id: v.netexId || '',
   version: v.version,
+  dataOwnerRef: v.dataOwnerRef,
+  changed: v.changed ?? undefined,
   name: v.name || undefined,
   registrationNumber: v.registrationNumber,
   operationalNumber: v.operationalNumber ?? undefined,
@@ -28,6 +30,12 @@ const projectVehicle = (v: VehicleRow): Vehicle => ({
         transportMode: v.transportType.transportMode ?? UNKNOWN_TRANSPORT_MODE,
       }
     : undefined,
+  fleets: (v.fleets ?? []).map(f => ({
+    id: f.netexId,
+    name: f.name ?? undefined,
+    fleetKind: f.fleetKind,
+    contractNumber: f.contractNumber ?? undefined,
+  })),
 });
 
 /**

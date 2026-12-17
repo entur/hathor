@@ -2,6 +2,7 @@ import { request, gql } from 'graphql-request';
 import { authHeader, type AccessToken } from '../../../auth';
 import type { MultilingualString } from '../../../data/netex/multilingualString.ts';
 import type { TransportMode } from '../../../data/netex/transportMode.ts';
+import type { VehicleTypeKind } from '../../../data/vehicle-types/types/vehicleTypeTypes.ts';
 
 const vehiclesDocument = gql`
   query Vehicles($page: Int, $size: Int, $filter: VehicleFilter) {
@@ -9,6 +10,8 @@ const vehiclesDocument = gql`
       content {
         netexId
         version
+        dataOwnerRef
+        changed
         registrationNumber
         operationalNumber
         buildDate
@@ -27,6 +30,14 @@ const vehiclesDocument = gql`
             value
           }
           transportMode
+        }
+        fleets {
+          netexId
+          name {
+            value
+          }
+          fleetKind
+          contractNumber
         }
       }
       totalElements
@@ -56,6 +67,8 @@ export type VehiclesQuery = {
       buildDate: string | undefined;
       netexId?: string;
       version?: number;
+      dataOwnerRef: string;
+      changed?: string | null;
       name?: MultilingualString | undefined;
       registrationNumber: string;
       operationalNumber?: string | undefined;
@@ -68,6 +81,12 @@ export type VehiclesQuery = {
           }
         | null
         | undefined;
+      fleets: {
+        netexId: string;
+        name?: MultilingualString | null;
+        fleetKind: VehicleTypeKind;
+        contractNumber?: string | null;
+      }[];
     }[];
     totalElements: number;
     page: number;

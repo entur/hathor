@@ -34,7 +34,7 @@ export type SiteType = {
 const fakeCount = (n: number, i: number) => (): Promise<number> =>
   new Promise(r => setTimeout(() => r(n), FAKE_DELAY_MS * (i + 1)));
 
-// Entity types — paths + glyphs mirror Menu.tsx (the nav rail). Counts are sample figures.
+// Entity types — paths + glyphs mirror the registry's bar (`RegisterNav`). Counts are sample figures.
 export const TYPES: SiteType[] = [
   {
     id: 'vehicleTypes',

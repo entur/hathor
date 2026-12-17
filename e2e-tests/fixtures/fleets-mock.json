@@ -1,0 +1,114 @@
+{
+  "data": {
+    "fleets": {
+      "content": [
+        {
+          "netexId": "NMR:Fleet:1",
+          "version": "1",
+          "dataOwnerRef": "MOCK:Authority:1",
+          "fleetKind": "PHYSICAL",
+          "name": {
+            "value": "Kristiansand bybuss"
+          },
+          "contractNumber": "AVT-2025-114",
+          "transportOrganisationRef": null,
+          "sharedWithAll": false,
+          "sharedWith": [],
+          "members": [
+            {
+              "netexId": "NMR:Vehicle:rail-1"
+            },
+            {
+              "netexId": "NMR:Vehicle:rail-2"
+            },
+            {
+              "netexId": "NMR:Vehicle:rail-4"
+            },
+            {
+              "netexId": "NMR:Vehicle:rail-5"
+            },
+            {
+              "netexId": "NMR:Vehicle:rail-7"
+            },
+            {
+              "netexId": "NMR:Vehicle:rail-8"
+            },
+            {
+              "netexId": "NMR:Vehicle:rail-10"
+            },
+            {
+              "netexId": "NMR:Vehicle:rail-11"
+            },
+            {
+              "netexId": "NMR:Vehicle:bus-1"
+            },
+            {
+              "netexId": "NMR:Vehicle:bus-2"
+            }
+          ],
+          "transportTypes": [],
+          "changed": "2026-11-09T10:15:00"
+        },
+        {
+          "netexId": "NMR:Fleet:2",
+          "version": "1",
+          "dataOwnerRef": "MOCK:Authority:1",
+          "fleetKind": "PHYSICAL",
+          "name": {
+            "value": "Reserve Agder"
+          },
+          "contractNumber": null,
+          "transportOrganisationRef": null,
+          "sharedWithAll": false,
+          "sharedWith": [],
+          "members": [
+            {
+              "netexId": "NMR:Vehicle:rail-2"
+            },
+            {
+              "netexId": "NMR:Vehicle:rail-5"
+            },
+            {
+              "netexId": "NMR:Vehicle:rail-8"
+            },
+            {
+              "netexId": "NMR:Vehicle:rail-11"
+            },
+            {
+              "netexId": "NMR:Vehicle:bus-2"
+            }
+          ],
+          "transportTypes": [],
+          "changed": "2026-11-09T10:15:00"
+        },
+        {
+          "netexId": "CVT:Fleet:1",
+          "version": "1",
+          "dataOwnerRef": "MOCK:Authority:1",
+          "fleetKind": "CONTRACTUAL",
+          "name": {
+            "value": "Bybuss Kristiansand"
+          },
+          "contractNumber": "AVT-2025-114",
+          "transportOrganisationRef": null,
+          "sharedWithAll": false,
+          "sharedWith": [],
+          "members": [],
+          "transportTypes": [
+            {
+              "netexId": "NMR:VehicleType:rail",
+              "name": {
+                "value": "Rail Type"
+              },
+              "transportMode": "RAIL"
+            }
+          ],
+          "changed": "2026-11-09T10:15:00"
+        }
+      ],
+      "totalElements": 3,
+      "page": 0,
+      "size": 3
+    }
+  }
+}

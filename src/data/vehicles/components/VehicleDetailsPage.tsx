@@ -1,6 +1,8 @@
 import EntityDetailsShell from '../../../pages/shell/EntityDetailsShell.tsx';
 import VehicleDetails from './VehicleDetails.tsx';
-import { VEHICLES_PATH } from './VehicleCollectionPage.tsx';
+
+/** The vehicles' list is the register (`RegisterPage`); this page is one vehicle under it. */
+const VEHICLES_PATH = `/vehicles`;
 
 /**
  * `/vehicles/:id` — one vehicle's editor as a full page (#285).

@@ -1,14 +1,29 @@
 import { UNKNOWN_TRANSPORT_MODE, type TransportMode } from '../../netex/transportMode.ts';
 import type { MultilingualString } from '../../netex/multilingualString.ts';
+import type { VehicleTypeKind } from '../../vehicle-types/types/vehicleTypeTypes.ts';
 
 /**
  * Vehicle object — GQL-shaped to mirror the shape of the `vehicles(...)` GraphQL query response.
  * The `id` field is seeded from the NeTEx `netexId` because the UI relies on every object having an ID property
  *
  */
+/** A fleet a vehicle is a member of, as Sobek's `Vehicle.fleets` lists it. */
+export interface VehicleFleet {
+  id: string;
+  name?: MultilingualString;
+  fleetKind: VehicleTypeKind;
+  contractNumber?: string;
+}
+
 export interface Vehicle {
   id: string;
   version?: number;
+  /** The owning organisation's ref. */
+  dataOwnerRef?: string;
+  /** Last changed, ISO date-time. */
+  changed?: string;
+  /** The fleets in use now that the vehicle is a member of. */
+  fleets?: VehicleFleet[];
   name?: MultilingualString;
   registrationNumber?: string;
   operationalNumber?: string;

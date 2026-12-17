@@ -20,6 +20,9 @@ interface CollectionShellProps {
   subtitle?: ReactNode;
   loading: boolean;
   error: string | null;
+  /** A bar between the title row and the list: the registry's places (`RegisterNav`). Shown
+   *  whatever the list's state, so a page that is loading, failed or empty still leads on. */
+  nav?: ReactNode;
   /** Host buttons at the end of the title row (e.g. a New action). */
   actions?: ReactNode;
   /** Shown instead of the body (and `actions`) when set — the host sets it for an empty
@@ -44,6 +47,7 @@ export default function CollectionShell({
   subtitle,
   loading,
   error,
+  nav,
   actions,
   empty,
   children,
@@ -93,6 +97,7 @@ export default function CollectionShell({
         </Box>
         {!showEmpty && actions}
       </Box>
+      {nav}
       {/* A flex column, so the collection fills it and scrolls its own rows (#278). */}
       <Box
         sx={{

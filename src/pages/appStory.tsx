@@ -78,6 +78,7 @@ export const APP_STORY_META = {
     'query VehicleTypes': FIXTURES['vehicle-types'],
     'query Vehicles': FIXTURES['vehicles-list'],
     'query DeckPlans': FIXTURES['deck-plans'],
+    'query Fleets': FIXTURES['fleets'],
     'query CodeValues': { data: { codeValues: { content: [] } } },
   }),
 } satisfies Meta;

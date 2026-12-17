@@ -32,7 +32,7 @@ export const WithControls: Story = {
 /**
  * Reference grid — every menu glyph at preview size plus the actual rail sizes
  * (24px nav icon, 28px toggle). The last cell sits on a tinted surface to show
- * `currentColor` recolouring (the active-item behaviour in `Menu.tsx`).
+ * `currentColor` recolouring.
  */
 export const AllIcons: StoryObj = {
   render: () => (
