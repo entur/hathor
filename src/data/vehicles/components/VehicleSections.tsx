@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BusPictureFrame } from '../../../components/bus-picture/index.ts';
 import { useIsFeatureOn } from '../../../config/featureFlags.ts';
@@ -44,7 +43,8 @@ export default function VehicleSections(form: VehicleSectionsProps) {
   const type = vehicleTypes.allData.find(vt => vt.id === typeId);
   const { length, width, height } = type ?? {};
   // A type changes in one pick, not per keystroke: no debounce, one shot per type.
-  const dims = useMemo(() => ({ length, width, height }), [length, width, height]);
+  // (`BusPicture` reads the dims as numbers, so the object's identity does not matter.)
+  const dims = { length, width, height };
 
   return (
     <FormSections
@@ -54,6 +54,7 @@ export default function VehicleSections(form: VehicleSectionsProps) {
         busPictures ? (
           <BusPictureFrame
             dims={dims}
+            lowFloor={type?.lowFloor}
             paint="vehicle"
             mode={vehiclePictureMode(form.value, type)}
             placeholder={typeId ? undefined : t('vehicles.selectType')}

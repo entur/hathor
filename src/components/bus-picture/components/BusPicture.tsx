@@ -13,6 +13,10 @@ export interface BusPictureProps {
   /** Outer dims in metres; what is missing or can't be drawn comes from the standard bus. */
   dims: BusDims;
   paint: BusPaint;
+  /** Widens the side windows. */
+  lowFloor?: boolean | null;
+  /** Two decks; missing = taken from the height. */
+  doubleDecker?: boolean | null;
   /** Anything but a bus, a coach, a trolleybus or no mode gets a line of text, no picture. */
   mode?: TransportMode | null;
 }
@@ -37,12 +41,12 @@ export const CompactLine = ({ children }: { children: string }) => (
   </Typography>
 );
 
-function DrawnBus({ dims, paint }: Omit<BusPictureProps, 'mode'>) {
+function DrawnBus({ dims, paint, lowFloor, doubleDecker }: Omit<BusPictureProps, 'mode'>) {
   const { t } = useTranslation();
   const { length, width, height } = dims;
   const { inp, fallback } = useMemo(
-    () => toBusInput({ length, width, height }, paint),
-    [length, width, height, paint]
+    () => toBusInput({ length, width, height }, paint, { lowFloor, doubleDecker }),
+    [length, width, height, paint, lowFloor, doubleDecker]
   );
   const src = useBusShot(inp);
   // Nothing drawn (no WebGL, a failed shot): say so, not which dims a drawing would have used.

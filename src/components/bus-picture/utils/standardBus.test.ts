@@ -14,7 +14,8 @@ describe('toBusInput', () => {
   it('takes the dims a record has, metres to mm, and flags only the rest', () => {
     const { inp, fallback } = toBusInput({ length: 14.95, height: null }, 'vehicleType');
     expect(inp.sections[0].length_mm).toBe(14_950);
-    expect(inp.sections[0].axles_mm).toEqual([2700, 10719]);
+    expect(inp.sections).toHaveLength(1); // 14.95 m: rigid, three axles
+    expect(inp.sections[0].axles_mm).toHaveLength(3);
     expect(fallback).toEqual(['width', 'height']);
   });
 
@@ -23,6 +24,51 @@ describe('toBusInput', () => {
     expect(inp.sections[0].length_mm).toBe(STANDARD_BUS.dimsMm.length);
     expect(fallback).toEqual(['length']);
     expect(toBusInput({ length: 6 }, 'vehicleType').fallback).toContain('length');
+  });
+
+  it('draws no dims at all as the 12 m row: one section, two axles', () => {
+    const { inp } = toBusInput({}, 'vehicle');
+    expect(inp.sections).toHaveLength(1);
+    expect(inp.sections[0].axles_mm).toHaveLength(2);
+  });
+
+  it('draws a long record as three sections, nothing flagged', () => {
+    const { inp, fallback } = toBusInput({ length: 22, width: 2.55, height: 3.3 }, 'vehicle');
+    expect(inp.sections).toHaveLength(3);
+    expect(fallback).toEqual([]);
+  });
+
+  it('takes a tall record for a double-decker, an explicit flag winning', () => {
+    const tall = { length: 11, width: 2.55, height: 4.3 };
+    expect(toBusInput(tall, 'vehicle').inp.upper_win_band_height_mm).toBeDefined();
+    expect(
+      toBusInput(tall, 'vehicle', { doubleDecker: false }).inp.upper_win_band_height_mm
+    ).toBeUndefined();
+    const low = { length: 11, width: 2.55, height: 3.2 };
+    expect(
+      toBusInput(low, 'vehicle', { doubleDecker: true }).inp.upper_win_band_height_mm
+    ).toBeDefined();
+  });
+
+  it('draws a null low floor as not low floor', () => {
+    expect(toBusInput({}, 'vehicle', { lowFloor: null }).inp.win_band_height_mm).toBe(1_250);
+    expect(toBusInput({}, 'vehicle', { lowFloor: true }).inp.win_band_height_mm).toBe(1_500);
+  });
+
+  it('draws a missing length as the 12 m default, shape included, flagging only length', () => {
+    const { inp, fallback } = toBusInput({ width: 2.55, height: 3.2 }, 'vehicle');
+    expect(fallback).toEqual(['length']);
+    expect(inp.sections).toHaveLength(1);
+  });
+
+  it('every drawn record passes the package validate across the drawable range', () => {
+    const rejected: string[] = [];
+    for (let length = 7.5; length <= 30; length += 0.5)
+      for (const height of [1.5, 1.6, 3.2, 4, 4.3, 6]) {
+        const errs = validate(toBusInput({ length, width: 2.55, height }, 'vehicle').inp);
+        if (errs.length > 0) rejected.push(`${length} m, ${height} m high: ${errs[0]}`);
+      }
+    expect(rejected).toEqual([]);
   });
 
   it('paints a vehicle type white and a vehicle red', () => {
